@@ -1,0 +1,577 @@
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#080808"><title>IM</title><style>
+:root{--bk:#080808;--ag:#E8EBF0;--bl:#161599;--mid:#9BA2AD;--line:rgba(232,235,240,.17)}
+*{box-sizing:border-box}html{background:var(--bk);scroll-behavior:smooth}body{margin:0;color:var(--ag);background:var(--bk);font-family:Inter,"Helvetica Neue",Arial,"Microsoft JhengHei",sans-serif;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}button{color:inherit;font:inherit;cursor:pointer}button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(--bl);outline-offset:3px}.shell{max-width:1720px;margin:auto;overflow:hidden}.head{display:flex;justify-content:space-between;align-items:center;padding:23px clamp(20px,4.4vw,76px);height:84px;border-bottom:1px solid var(--line);gap:20px}.brand{font-size:21px;font-weight:790;letter-spacing:-.06em;white-space:nowrap}.brand em{font-style:normal;font:9px monospace;letter-spacing:.12em;margin-left:16px;color:#8c949f}.nav{display:flex;gap:clamp(14px,2.2vw,34px);align-items:center}.nav a{font:10px monospace;letter-spacing:.07em;white-space:nowrap}.nav a:hover{color:var(--bl)}
+.hero{height:clamp(610px,70vw,830px);min-height:610px;position:relative;isolation:isolate;overflow:hidden;background:#fff;color:var(--bl)}#field{position:absolute;inset:0;width:100%;height:100%;display:block;z-index:1;cursor:crosshair;touch-action:pan-y}#currentGlow{position:absolute;inset:0;width:100%;height:100%;display:block;z-index:1;pointer-events:none}.hero:after{content:"";position:absolute;z-index:2;inset:0;background:linear-gradient(90deg,#fff 0%,rgba(255,255,255,.98) 6%,rgba(255,255,255,.8) 23%,rgba(255,255,255,.1) 52%,transparent 70%);pointer-events:none}.copy{position:absolute;z-index:3;top:29%;left:clamp(23px,5vw,86px);pointer-events:none}.toplabel{font:11px/1.6 monospace;letter-spacing:.12em}.copy h1{font-weight:750;font-size:clamp(50px,6.2vw,99px);letter-spacing:-.084em;line-height:.96;margin:25px 0 26px}.copy h1 span{display:block}.copy p{font-size:14px;line-height:1.8;max-width:350px}.cta{pointer-events:auto;display:inline-flex;gap:30px;margin-top:31px;font:11px monospace;letter-spacing:.1em;border-bottom:1px solid currentColor;padding:0 0 11px}.cta:hover{gap:42px}.meta{position:absolute;z-index:3;font:10px/1.8 monospace;letter-spacing:.1em;pointer-events:none}.metatop{top:36px;right:clamp(23px,4.4vw,76px);text-align:right}.metabl{bottom:26px;left:clamp(23px,5vw,86px)}.metabr{bottom:26px;right:clamp(23px,4.4vw,76px);text-align:right}.hint{position:absolute;z-index:3;bottom:101px;right:clamp(23px,7.1vw,130px);font:10px monospace;letter-spacing:.12em;pointer-events:none}.status{position:absolute;z-index:3;top:69px;right:clamp(23px,4.4vw,76px);font:10px monospace;letter-spacing:.1em}
+.control{border-top:1px solid var(--line);padding:31px clamp(23px,5vw,86px) 37px;display:grid;grid-template-columns:minmax(220px,.8fr) minmax(320px,1.5fr);gap:40px}.control h2{font:11px monospace;letter-spacing:.14em;margin:3px 0 17px}.control p{font-size:12px;line-height:2;color:#949da9;max-width:390px}.buttonrow{display:flex;flex-wrap:wrap;gap:9px;margin-bottom:24px}.buttonrow button{background:transparent;border:1px solid rgba(232,235,240,.38);padding:11px 13px;font:11px monospace;min-height:43px}.buttonrow button:hover{background:#E8EBF0;color:#080808}.buttonrow .first{color:#080808;background:#E8EBF0}.ranges{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px 24px}.range{display:block;min-width:0}.range .label{display:flex;justify-content:space-between;font-size:11px;color:#aab2be;gap:8px;margin-bottom:11px}.range output{font:11px monospace;color:#E8EBF0}input[type=range]{width:100%;accent-color:#e8ebf0}.notes{display:flex;gap:25px;justify-content:space-between;padding:25px clamp(23px,5vw,86px) 60px;border-top:1px solid var(--line);flex-wrap:wrap}.notes span{font:10px monospace;color:#7d8794;letter-spacing:.07em}.notes b{color:#E8EBF0;font-weight:400}.fallback{position:absolute;z-index:7;top:12px;left:12px;color:#e8ebf0;font:12px monospace;pointer-events:none}
+@media(max-width:980px){.brand em{display:none}.nav{gap:15px}.control{grid-template-columns:1fr}.copy h1{font-size:clamp(47px,8vw,79px)}}
+@media(min-width:651px) and (max-width:1140px){.copy h1{font-size:clamp(44px,5.45vw,67px)}}
+@media(max-width:650px){.head{height:auto;display:block;padding:21px 18px 18px}.nav{justify-content:space-between;margin-top:23px;flex-wrap:wrap;gap:9px}.nav a{font-size:9px;letter-spacing:0}.hero{height:720px;min-height:700px}.copy{top:67px;left:21px}.copy h1{font-size:clamp(43px,10.5vw,65px)}.copy p{font-size:12px;max-width:290px}.hero:after{background:linear-gradient(#fff 0%,rgba(255,255,255,.64) 27%,transparent 50%,rgba(255,255,255,.3) 100%)}.metatop,.metabr{display:none}.hint{right:20px;bottom:111px;font-size:9px}.metabl{left:20px}.metabr{right:20px}.status{top:31px;right:20px}.control{padding:27px 20px}.ranges{grid-template-columns:1fr 1fr;gap:16px}.notes{padding:23px 20px 55px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+
+/* V9: collision-relief spacing, curvature-adaptive line offsets, light overscan */
+.hero{background:#fff}.hero:after{background:linear-gradient(90deg,#fff 0%,rgba(255,255,255,.98) 6%,rgba(255,255,255,.91) 21%,rgba(255,255,255,.30) 43%,transparent 68%)}@media(max-width:650px){.hero:after{background:linear-gradient(#fff 0%,rgba(255,255,255,.70) 22%,transparent 45%,rgba(255,255,255,.16) 100%)}}.control p{max-width:440px}.buttonrow button{border-color:rgba(232,235,240,.27)}.microcap{font:10px monospace;letter-spacing:.12em;color:#9eabb9}
+
+/* V10.11 — same-size blue headline characters circulate in a dynamically sized ring. */
+.hero .copy .toplabel,.hero .copy p,.hero .copy .cta,.hero .status{transition:opacity .38s ease}
+.hero.title-mode .copy .toplabel,.hero.title-mode .copy p,.hero.title-mode .copy .cta,.hero.title-mode .status{opacity:0;pointer-events:none}
+.copy h1{color:var(--bl);text-shadow:0 0 16px color-mix(in srgb,var(--bl) 13%,transparent);transition:opacity .56s cubic-bezier(.18,.8,.22,1),filter .56s cubic-bezier(.18,.8,.22,1),transform .56s cubic-bezier(.18,.8,.22,1)}
+.title-stage{position:relative;display:block;width:max-content;max-width:calc(100vw - 36px);isolation:isolate;cursor:crosshair;pointer-events:auto;outline-offset:8px}
+.title-stage:focus-visible{outline:1px solid var(--bl);border-radius:4px}
+.title-orbit{position:absolute;z-index:2;top:50%;left:50%;width:var(--orbit-size,270px);height:var(--orbit-size,270px);opacity:0;pointer-events:none;transform:translate(-50%,-50%) scale(.73);transition:transform .75s cubic-bezier(.2,.85,.18,1),opacity .55s ease;filter:drop-shadow(0 0 10px color-mix(in srgb,var(--bl) 17%,transparent))}
+.orbit-disc{position:absolute;inset:0;animation:fluid-title-orbit 10.5s linear infinite;animation-play-state:paused;will-change:transform}
+.orbit-glyph{position:absolute;left:50%;top:50%;font-family:var(--orbit-family,Inter,"Helvetica Neue",Arial,sans-serif);font-weight:var(--orbit-weight,750);font-size:var(--orbit-font,90px);line-height:1;letter-spacing:0;color:var(--bl);white-space:pre;text-shadow:0 0 10px color-mix(in srgb,var(--bl) 22%,transparent);transform:translate(-50%,-50%) rotate(var(--angle)) translateY(calc(-1 * var(--radius)));transform-origin:center center;user-select:none}
+.title-stage.is-orbiting h1{opacity:0;filter:blur(4px);transform:scale(.93)}
+.title-stage.is-orbiting .title-orbit{opacity:1;transform:translate(-50%,-50%) scale(1)}
+.title-stage.is-orbiting .orbit-disc{animation-play-state:running}
+@keyframes fluid-title-orbit{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
+@media(max-width:650px){.title-stage{max-width:calc(100vw - 42px)}.title-orbit{filter:drop-shadow(0 0 7px color-mix(in srgb,var(--bl) 20%,transparent))}}
+@media(prefers-reduced-motion:reduce){.orbit-disc{animation:none!important}.title-orbit,.copy h1{transition-duration:.01ms!important}}
+
+/* Mindfulness Pad / selected research */
+.research-feature {
+  padding: clamp(30px, 5vw, 64px) clamp(23px, 5vw, 86px);
+  border-top: 1px solid var(--line);
+}
+.research-feature h2 {
+  margin: 0 0 19px;
+  font: 11px/1.4 monospace;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+}
+.research-card {
+  display: grid;
+  grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(18px, 4vw, 44px);
+  border-block: 1px solid var(--line);
+  padding-block: 22px;
+}
+.research-card figure { margin: 0; min-width: 0; }
+.research-card img {
+  display: block;
+  width: 100%;
+  height: auto;
+  background: #fff;
+  padding: clamp(8px, 1.7vw, 22px);
+}
+.research-card figcaption { margin-top: 8px; color: #b5bdc8; font-size: 12px; }
+.research-copy { display: grid; justify-items: start; gap: 12px; }
+.research-copy h3 {
+  margin: 0;
+  color: var(--ag);
+  font-size: clamp(33px, 5vw, 64px);
+  line-height: 1;
+  font-weight: 760;
+  letter-spacing: -.065em;
+}
+.research-copy p { margin: 0; max-width: 39ch; color: #b5bdc8; font-size: 15px; line-height: 1.6; }
+.research-copy .research-venue { color: var(--bl); }
+.research-copy .research-venue, .research-link {
+  font: 11px/1.4 monospace;
+  letter-spacing: .11em;
+}
+.research-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 22px;
+  min-height: 44px;
+  border-bottom: 1px solid currentColor;
+}
+.research-link:hover, .research-link span { color: var(--bl); }
+@media (max-width: 650px) {
+  .research-feature { padding-inline: 20px; }
+  .research-card { grid-template-columns: minmax(0, 1fr); }
+}
+/* Selected work / KTG1 */
+.works-feature {
+  padding: clamp(30px, 5vw, 64px) clamp(23px, 5vw, 86px);
+  border-top: 1px solid var(--line);
+}
+.works-feature h2 {
+  margin: 0 0 19px;
+  font: 11px/1.4 monospace;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+}
+.work-feature-card {
+  display: grid;
+  grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(18px, 4vw, 44px);
+  border-block: 1px solid var(--line);
+  padding-block: 22px;
+}
+.work-feature-card img {
+  display: block;
+  width: 100%;
+  height: clamp(180px, 28vw, 410px);
+  object-fit: contain;
+  background: #f0f2f8;
+}
+.work-feature-copy { display: grid; align-content: center; gap: 12px; }
+.work-feature-copy h3 {
+  margin: 0;
+  font-size: clamp(36px, 6vw, 78px);
+  font-weight: 760;
+  line-height: 1;
+  letter-spacing: -.065em;
+}
+.work-feature-copy p { margin: 0; color: #b5bdc8; }
+.work-feature-label {
+  width: fit-content;
+  padding-bottom: 7px;
+  border-bottom: 1px solid currentColor;
+  font: 11px/1.5 monospace;
+  letter-spacing: .10em;
+}
+.work-feature-card:hover .work-feature-label { text-decoration: underline; text-underline-offset: 3px; }
+@media (max-width: 650px) {
+  .works-feature { padding-inline: 20px; }
+  .work-feature-card { grid-template-columns: minmax(0, 1fr); }
+}
+</style></head><body><div class="shell" id="top"><header class="head"><a class="brand" href="#top">IM<em>STUDY 10.11 / TYPE ORBIT</em></a><nav class="nav" aria-label="Main navigation"><a href="#research">RESEARCH</a><a href="#work">WORKS &amp; PROTOTYPES</a><a href="#contact">CONTACT</a><a href="#about">ABOUT</a></nav></header><main><section class="hero" id="hero" aria-label="Original V10 knot with real cylindrical chrome filament geometry and traveling current"><canvas id="field" aria-label="3D 圓管狀鉻金屬絲線：拖曳旋轉，點擊觸發藍色震波"></canvas><canvas id="currentGlow" aria-hidden="true"></canvas><div class="copy"><div class="toplabel">INDUSTRIAL DESIGN / INTERACTIVE TECHNOLOGY</div><div class="title-stage" id="titleStage" tabindex="0" role="button" aria-label="MINDFULNESS. ALWAYS. 靠近文字，會變成旋轉的圓形字環；按 Enter 或空白鍵切換效果"><h1 id="heroHeadline"><span>MINDFULNESS.</span><span>ALWAYS.</span></h1><div class="title-orbit" id="titleOrbit" aria-hidden="true"><div class="orbit-disc" id="orbitDisc"></div></div></div><p>Be present in everything you do.<br>Form, technology, and human experience — in motion.</p><a href="#work" class="cta">EXPLORE MY WORK ↗</a></div><div class="metatop meta">V10 SINGLE KNOT · ROUND CHROME WIRES<br>SEQUENTIAL BLUE LIGHT-TRAIL · SHOCKWAVE</div><div class="status" id="status">SYSTEM / CONVERGING</div><div class="hint">DRAG TO ORBIT · CLICK FOR SHOCKWAVE</div><div class="metabl meta">010.11 / SINGLE CONNECTED KNOT<br>ONE-TIME INWARD CONVERGENCE</div><div class="metabr meta">BLACK / CHROME / ELECTRIC BLUE<br>SCROLL TO EXPLORE ↓</div></section>
+<section class="research-feature" id="research" lang="en" aria-labelledby="research-title">
+  <h2 id="research-title">Selected research</h2>
+  <article class="research-card">
+    <figure>
+      <img src="research/assets/mindfulness-pad-system.svg" width="2370" height="850" loading="lazy" decoding="async"
+           alt="The sensing mat detects when a student picks up the phone, prompting a vibration from the phone-mounted module.">
+      <figcaption>Mindfulness Pad system overview · Fig. 1</figcaption>
+    </figure>
+    <div class="research-copy">
+      <p class="research-venue">IEEE GCCE 2026</p>
+      <h3>Mindfulness Pad</h3>
+      <p>A classroom prototype that uses a pressure-sensing mat and a vibration cue to make habitual phone pickups more noticeable.</p>
+      <a class="research-link" href="research/mindfulness-pad.html">VIEW RESEARCH <span aria-hidden="true">↗</span></a>
+    </div>
+  </article>
+</section>
+<section class="works-feature" id="work" lang="en" aria-labelledby="works-title">
+  <h2 id="works-title">Selected work</h2>
+  <a class="work-feature-card" href="works/ktg1.html" aria-labelledby="ktg1-card-title ktg1-card-link">
+    <img src="works/assets/ktg1-stainless-pcb.png" width="1200" height="840" loading="lazy" decoding="async"
+         alt="KTG1 gimbal with its camera suspended between the two metal arms.">
+    <div class="work-feature-copy">
+      <h3 id="ktg1-card-title">KTG1</h3>
+      <p>Gimbal mechanism design</p>
+      <span id="ktg1-card-link" class="work-feature-label">EXPLORE IN 3D ↗</span>
+    </div>
+  </a>
+</section>
+<section class="control" id="hero-controls"><div><h2>10.11 / FULL-SIZE BLUE TYPE ORBIT + 3D-LOCKED CHROME CURRENT</h2><p>保留 V10 的三圈連續結構。保留 V10 原本的單一連續三圈路徑，重新排列一條條真正具有圓形截面的鉻金屬微型絲線。透過開放式曲面排列、明確間距與不透明深度遮擋，避免靠太近時變成大片灰色薄片。電光藍流光直接附著在 3D 金屬圓管表面，旋轉時與絲線保持完全相同的空間變換與深度遮擋；每道流光具有亮點、拖尾及柔和光暈，一次只會有一組流光移動。點擊時保留藍色震波。</p><p class="microcap">SINGLE KNOT / 3 LOOPS · OPAQUE CYLINDRICAL WIRES · 3D SURFACE-LOCKED BLUE CURRENT</p></div><div><div class="buttonrow"><button class="first" type="button" id="replay">↺ 重播聚合</button><button type="button" id="burst">◎ 釋放藍色震波</button><button type="button" id="pause">Ⅱ 暫停</button><button type="button" id="reset">重設參數</button></div><div class="ranges"><label class="range"><span class="label">基準絲線數量 <output id="densityO">88</output></span><input id="density" type="range" min="48" max="240" value="88" step="8"></label><label class="range"><span class="label">絲線間距 <output id="spacingO">108%</output></span><input id="spacing" type="range" min="100" max="145" value="108" step="3"></label><label class="range"><span class="label">曲線複雜度 <output id="complexO">85%</output></span><input id="complex" type="range" min="30" max="130" value="85" step="5"></label><label class="range"><span class="label">透視強度 <output id="depthO">195%</output></span><input id="depth" type="range" min="80" max="260" value="195" step="5"></label><label class="range"><span class="label">金屬圓管直徑 <output id="widthO">125%</output></span><input id="width" type="range" min="65" max="240" value="125" step="5"></label><label class="range"><span class="label">避讓間距 <output id="openO">115%</output></span><input id="open" type="range" min="80" max="170" value="115" step="5"></label><label class="range"><span class="label">鏡面高光 <output id="reflectO">220%</output></span><input id="reflect" type="range" min="40" max="220" value="220" step="5"></label><label class="range"><span class="label">畫面延伸 <output id="zoomO">150%</output></span><input id="zoom" type="range" min="85" max="175" value="150" step="5"></label><label class="range"><span class="label">流動速度 <output id="speedO">0.72×</output></span><input id="speed" type="range" min="0" max="2" value=".72" step=".05"></label><label class="range"><span class="label">電流速度 <output id="currentSpeedO">135%</output></span><input id="currentSpeed" type="range" min="35" max="260" value="135" step="5"></label><label class="range"><span class="label">流光亮度 <output id="currentO">145%</output></span><input id="current" type="range" min="40" max="200" value="145" step="5"></label></div></div></section><section class="notes"><span id="contact"><b>CONTACT</b> — PLACEHOLDER</span><span id="about"><b>ABOUT</b> — IM</span></section></main></div>
+<script>
+(()=>{
+'use strict';
+const hero=document.querySelector('#hero'), canvas=document.querySelector('#field'), glowCanvas=document.querySelector('#currentGlow'), glowCtx=glowCanvas.getContext('2d'), status=document.querySelector('#status');
+const clamp=(x,a,b)=>Math.min(b,Math.max(a,x)), PI=Math.PI, TAU=PI*2;
+const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const blueHex=getComputedStyle(document.documentElement).getPropertyValue('--bl').trim();
+const blueRgb=[1,3,5].map(offset=>parseInt(blueHex.slice(offset,offset+2),16));
+const blueGlsl=blueRgb.map(channel=>(channel/255).toFixed(6)).join(',');
+const initial={density:88,spacing:1.08,complex:.85,depth:1.95,width:1.25,reflect:2.20,speed:.72,currentSpeed:1.35,current:1.45,open:1.15,zoom:1.50};
+let state={...initial},w=1100,h=730,dpr=1,time=0,intro=1,playing=!reduced,last=performance.now(),introStartedAt=performance.now(),raf=0;
+let yaw=.16,aimYaw=.16,pitch=.14,aimPitch=.14,wave=null,pressed=null;
+let gl=canvas.getContext('webgl2',{alpha:false,antialias:true,powerPreference:'high-performance'}),ctx=gl?null:canvas.getContext('2d');
+let shader=null,buffer=null,vao=null,vertCount=0,uniforms={},fallbackData=[],actualWireCount=0;
+// All filaments follow ONE continuous closed path, preserving V10 knot geometry.
+// Neither the filament bundles nor the central route split into separate independent objects.
+const groups=[{p:3,q:4,R:1.12,r:.48,scale:1,offset:[0,0,0],rotation:[-.35,.40,.0],phase:.13,amp:.7,count:0}];
+const v3=(x,y,z)=>[x,y,z],add=(a,b)=>[a[0]+b[0],a[1]+b[1],a[2]+b[2]],mul=(a,s)=>[a[0]*s,a[1]*s,a[2]*s],sub=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]],dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],len=a=>Math.hypot(...a),unit=a=>mul(a,1/(len(a)||1));
+function rotate(v,angles){let [x,y,z]=v,[ax,ay,az]=angles;let cy=Math.cos(ay),sy=Math.sin(ay),cx=Math.cos(ax),sx=Math.sin(ax),cz=Math.cos(az),sz=Math.sin(az);let nx=x*cy+z*sy,nz=-x*sy+z*cy;x=nx;z=nz;let ny=y*cx-z*sx;nz=y*sx+z*cx;y=ny;z=nz;nx=x*cz-y*sz;ny=x*sz+y*cz;return[nx,ny,z];}
+function center(t,g){
+ const o=groups[0],u=o.q*t+.13,rr=o.R+o.r*Math.cos(u);
+ // Smooth periodic Fourier perturbations keep the knot organic, not a literal infinity sign.
+ const detail=state.complex;
+ let x=rr*Math.cos(o.p*t)+.18*detail*Math.sin(3*t+.8);
+ let y=.86*rr*Math.sin(o.p*t)+.13*detail*Math.sin(2*t+.4);
+ let z=1.5*o.r*Math.sin(u)+.13*detail*Math.cos(5*t+.5);
+ return rotate([x,y,z],o.rotation);
+}
+function rotateAround(v,axis,ang){const c=Math.cos(ang),s=Math.sin(ang);return add(add(mul(v,c),mul(cross(axis,v),s)),mul(axis,dot(axis,v)*(1-c)));}
+// Smooth periodic paths + rotation-minimizing (parallel-transport) moving frames.
+function computeFrames(g,N){let P=[],T=[],Nrm=[],Bin=[];
+ for(let j=0;j<=N;j++){let t=j/N*TAU;P[j]=center(t,g);T[j]=unit(sub(center(t+.0008,g),center(t-.0008,g)));}
+ let start=unit(cross(T[0],Math.abs(T[0][2])<.8?[0,0,1]:[0,1,0]));Nrm[0]=start;
+ for(let j=1;j<=N;j++) {let a=T[j-1],b=T[j],axis=cross(a,b),m=len(axis);let n=Nrm[j-1];if(m>1e-8)n=rotateAround(n,mul(axis,1/m),Math.atan2(m,clamp(dot(a,b),-1,1)));Nrm[j]=unit(sub(n,mul(b,dot(n,b))));}
+ // Periodic-frame closure: distribute residual holonomy around a full lap, avoiding a visible seam.
+ let angle=Math.atan2(dot(cross(Nrm[N],Nrm[0]),T[0]),dot(Nrm[N],Nrm[0]));
+ for(let j=0;j<=N;j++){let n=rotateAround(Nrm[j],T[j],angle*j/N);Nrm[j]=unit(n);Bin[j]=unit(cross(T[j],n));}
+ return {P,T,Nrm,Bin};
+}
+const SEG=240; let geomTimer=null, indexBuffer=null, indexCount=0,wireSides=12;
+function makeData(){
+ const drawList=[],positions=[],normals=[],meta=[],idx=[];
+ const COUNT=Math.max(16,Math.round(state.density/state.spacing));
+ const frames=computeFrames(0,SEG),N=SEG;
+ let safeRad=[];
+ for(let j=0;j<=N;j++){
+  let p=frames.P[j],dMin=Infinity;
+  for(let q=0;q<N;q++){
+   let steps=Math.min(Math.abs(q-j),N-Math.abs(q-j));
+   if(steps<13)continue;
+   dMin=Math.min(dMin,len(sub(p,frames.P[q])));
+  }
+  let a=frames.P[(j-1+N)%N],b=frames.P[(j+1)%N];
+  let ds=len(sub(b,a))*.5;
+  let dT=len(sub(frames.T[(j+1)%N],frames.T[(j-1+N)%N]))*.5;
+  const curveRad=ds/Math.max(.00001,dT);
+  safeRad.push(clamp(Math.min(.208,dMin/(2.55*state.open),curveRad*.45),.045,.208));
+ }
+ const radArray=safeRad.map((v,j)=>{
+  let sum=0,weight=0;
+  for(let k=-6;k<=6;k++){let w=7-Math.abs(k);sum+=safeRad[(j+k+N)%N]*w;weight+=w;}
+  return sum/weight;
+ });
+ // Each of the filament centerlines is a different closed 3D curve.
+ // The GPU renders a genuine circular tube around it (not a camera-facing ribbon).
+ const mobile=w<650;
+ const actualCount=mobile?Math.min(COUNT,120):COUNT;actualWireCount=actualCount;
+ const SIDES=mobile?8:12; wireSides=SIDES;
+ for(let k=0;k<actualCount;k++){
+  const frac=(k+.5)/actualCount;
+  const theta=2.25*(frac-.5)+.035*Math.sin(4*TAU*frac);
+  const lane=[];
+  for(let j=0;j<=N;j++){
+   let t=j/N*TAU,p=frames.P[j],n=frames.Nrm[j],b=frames.Bin[j];
+   const rad=radArray[j]*1.40*(.95+.025*Math.sin(t*2.0+theta));
+   const point=add(add(p,mul(n,rad*Math.cos(theta))),mul(b,rad*.87*Math.sin(theta)));
+   lane.push({p:point,t,phase:frac,group:0,tan:frames.T[j]});
+  }
+  drawList.push(lane);
+  if(!gl)continue;
+  for(let j=0;j<=N;j++){
+   const point=lane[j].p;
+   const prev=lane[(j-1+N)%N].p, next=lane[(j+1)%N].p;
+   const tangent=unit(sub(next,prev));
+   let n=unit(sub(frames.Nrm[j],mul(tangent,dot(frames.Nrm[j],tangent))));
+   let b=unit(cross(tangent,n));
+   // Radius is limited by adjacent wire separation to keep individual microtubes distinct.
+   const spacingWorld=2.25*radArray[j]*1.4/actualCount;
+   const tubeR=clamp(spacingWorld*.205,.00082,.0058);
+   for(let side=0;side<SIDES;side++){
+    let phi=TAU*side/SIDES;
+    let surfNormal=unit(add(mul(n,Math.cos(phi)),mul(b,Math.sin(phi))));
+    let surfPos=add(point,mul(surfNormal,tubeR));
+    positions.push(surfPos[0],surfPos[1],surfPos[2]);
+    normals.push(...surfNormal);
+    meta.push(j/N,frac,k/actualCount);
+   }
+  }
+  const offset=k*(N+1)*SIDES;
+  for(let j=0;j<N;j++)for(let side=0;side<SIDES;side++){
+   const a=offset+j*SIDES+side,b=offset+j*SIDES+(side+1)%SIDES;
+   const c=a+SIDES,d=b+SIDES;
+   idx.push(a,b,c,b,d,c);
+  }
+ }
+ fallbackData=drawList;
+ if(gl&&buffer){
+  const vcount=positions.length/3;
+  const packed=new Float32Array(vcount*9);
+  for(let i=0;i<vcount;i++){
+   packed.set(positions.slice(i*3,i*3+3),i*9);
+   packed.set(normals.slice(i*3,i*3+3),i*9+3);
+   packed.set(meta.slice(i*3,i*3+3),i*9+6);
+  }
+  gl.bindVertexArray(vao);
+  gl.bindBuffer(gl.ARRAY_BUFFER,buffer);
+  gl.bufferData(gl.ARRAY_BUFFER,packed,gl.STATIC_DRAW);
+  if(!indexBuffer)indexBuffer=gl.createBuffer();
+  gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,indexBuffer);
+  gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,new Uint32Array(idx),gl.STATIC_DRAW);
+  indexCount=idx.length;
+ }
+ status.textContent=`SYSTEM / ${actualCount} ROUND CHROME MICRO-TUBES`;
+}
+
+const vertex=`#version 300 es
+ precision highp float;
+ layout(location=0) in vec3 aPos;
+ layout(location=1) in vec3 aNormal;
+ layout(location=2) in vec3 aMeta; // arc, lane, group
+ uniform vec2 uRes,uClick;
+ uniform float uTime,uIntro,uDepth,uWidth,uReflect,uYaw,uPitch,uWaveAge,uZoom,uCurrent,uCurrentSpeed,uWireCount,uPass;
+ out vec3 vNorm,vView,vPos;
+ out float vDepth,vBlue,vCharge,vHot,vArc,vLane,vReflect;
+ vec3 rot(vec3 p){float cy=cos(uYaw),sy=sin(uYaw),cx=cos(uPitch),sx=sin(uPitch);p=vec3(p.x*cy+p.z*sy,p.y,-p.x*sy+p.z*cy);return vec3(p.x,p.y*cx-p.z*sx,p.y*sx+p.z*cx);}
+ vec2 proj(vec3 q){float ar=uRes.x/uRes.y,mob=step(ar,.80);float zf=4.25/max(1.8,5.25-uDepth*q.z*.91);float scale=mix(.59,.37,mob)*uZoom;return vec2(q.x/ar,q.y)*zf*scale+mix(vec2(.34,-.02),vec2(.0,-.24),mob);}
+ void main(){
+  float arc=aMeta.x,lane=aMeta.y,g=aMeta.z;
+  vec3 normal=normalize(rot(aNormal));
+  vec3 p=rot(aPos);
+  // Larger tube radius where near the camera, without sacrificing the underlying centerline curve.
+  vec3 base=p-normal*.0011;
+  p=base+(p-base)*uWidth*(uPass>0.5?2.35:1.0);
+  p+=rot(vec3(.024*sin(6.283185*arc*2.0+uTime*.25+g),.021*cos(6.283185*arc*2.0-uTime*.18+g),.010*sin(6.283185*arc*3.0+uTime*.17)));
+  vec2 P=proj(p);
+  float introScale=1.0+1.5*pow(1.0-uIntro,2.2);
+  vec2 center=mix(vec2(.34,-.02),vec2(0.,-.24),step(uRes.x/uRes.y,.80));
+  P=center+(P-center)*introScale;
+  float dist=length(P-uClick),age=uWaveAge,radius=.04+age*.53;
+  float shock=age<2.3?exp(-pow((dist-radius)/.29,2.0))*exp(-age*.20):0.0;
+  P+=normalize(P-uClick+vec2(.001))*shock*.083;
+  float znear=clamp((p.z+1.7)/3.55,0.,1.);
+  gl_Position=vec4(P,-p.z*.23,1.);
+  vNorm=normal;
+  vView=normalize(vec3(0.0,0.0,5.0)-p);
+  vPos=p;
+  vDepth=znear;vArc=arc;vLane=lane;vReflect=uReflect;
+  // One travelling comet-like pulse: the luminous head leads a long, fading tail.
+  // Wire selection changes only after a full lap, so no simultaneous scattered currents.
+  float progress=uTime*uCurrentSpeed*.23;
+  float loopId=floor(progress);
+  float activeWire=mod(loopId*17.0+12.0,uWireCount);
+  float wireId=floor(lane*uWireCount);
+  float wireGap=abs(wireId-activeWire);
+  float wireGate=exp(-pow(wireGap/1.20,2.0));
+  float head=fract(progress);
+  float behind=fract(head-arc+1.0);
+  float tail=exp(-behind*24.0)*(1.0-smoothstep(.13,.20,behind));
+  float hotspot=exp(-pow(behind/.018,2.0));
+  vCharge=clamp(wireGate*tail*uCurrent,0.0,1.4);
+  vHot=clamp(wireGate*hotspot*uCurrent,0.0,1.4);
+  float delay=fract(wireId*.618034)*.80;
+  float lag=uWaveAge-delay;
+  float blueGate=smoothstep(.0,.10,lag)*(1.0-smoothstep(.40,.78,lag));
+  float blueHead=fract(arc-lag*.58+wireId*.013);
+  float blueCharge=blueGate*exp(-pow((blueHead-.53)/.051,2.0));
+  vBlue=shock*.19+((uWaveAge<2.5)?blueCharge*1.65:0.0);
+ }
+`;
+const frag=`#version 300 es
+ precision highp float;
+ in vec3 vNorm,vView,vPos;
+ in float vDepth,vBlue,vCharge,vHot,vArc,vLane,vReflect;
+ uniform float uPass;
+ out vec4 outColor;
+ const vec3 accentBlue=vec3(${blueGlsl});
+ void main(){
+  // TRUE ROUND METALLIC TUBE: normal varies around the circular cross-section.
+  // Glow shares the tube's 3D vertex transform (camera rotation, wobble, perspective,
+  // and shockwave displacement). The existing depth buffer masks hidden parts.
+  if(uPass>0.5){
+   float power=clamp(vCharge*.70+vHot*.36,0.,1.);
+   if(power<.015)discard;
+   float soft=pow(abs(dot(normalize(vNorm),normalize(vView))),.85);
+   float alpha=clamp(power*(.10+.18*soft),0.,.33);
+   outColor=vec4(accentBlue,alpha);
+   return;
+  }
+  vec3 N=normalize(vNorm), V=normalize(vView);
+  vec3 R=reflect(-V,N);
+  float facing=max(dot(N,V),0.0);
+  // Two virtual elongated white softboxes with dark gaps create chrome-like reflections.
+  float stripA=pow(max(dot(R,normalize(vec3(-.63,.78,.20))),0.0),22.0);
+  float stripB=pow(max(dot(R,normalize(vec3(.70,.25,.66))),0.0),45.0);
+  float stripC=pow(max(dot(R,normalize(vec3(-.22,-.71,.66))),0.0),56.0);
+  float environment=.17+.56*stripA+.79*stripB+.37*stripC;
+  float axialReflect=.14+.36*pow(.5+.5*sin(vArc*18.85-vLane*2.9),9.0);
+  float rim=pow(1.0-facing,2.6)*.26;
+  float chrome=clamp((environment+axialReflect*.08+rim)*vReflect,0.0,1.0);
+  chrome*=mix(.42,1.27,pow(vDepth,1.28));
+  vec3 metal=mix(vec3(.055,.065,.082),vec3(.93,.945,.97),pow(chrome,.76));
+  // One electric-blue current moving along a small group of chrome strands.
+  // The core wire remains chrome; only the short moving charge turns blue.
+  // Saturated electric-blue trail with a near-white-blue specular head.
+  // A separate transparent canvas adds the physically soft bloom around it.
+  metal=mix(metal,accentBlue,clamp(vCharge*1.15,0.0,1.0));
+  metal=mix(metal,accentBlue,clamp(vBlue*1.8,0.0,1.0));
+  metal=mix(metal,mix(accentBlue,vec3(1.0),.86),clamp(vHot*1.05,0.0,.90));
+  outColor=vec4(metal,1.0);
+ }
+`;
+function setupGL(){try{let csh=(kind,src)=>{let s=gl.createShader(kind);gl.shaderSource(s,src);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(s));return s;};shader=gl.createProgram();gl.attachShader(shader,csh(gl.VERTEX_SHADER,vertex));gl.attachShader(shader,csh(gl.FRAGMENT_SHADER,frag));gl.linkProgram(shader);if(!gl.getProgramParameter(shader,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(shader));vao=gl.createVertexArray();gl.bindVertexArray(vao);buffer=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,buffer);const stride=9*4;gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,3,gl.FLOAT,false,stride,0);gl.enableVertexAttribArray(1);gl.vertexAttribPointer(1,3,gl.FLOAT,false,stride,12);gl.enableVertexAttribArray(2);gl.vertexAttribPointer(2,3,gl.FLOAT,false,stride,24);
+ for(const k of ['uRes','uClick','uTime','uIntro','uDepth','uWidth','uReflect','uYaw','uPitch','uWaveAge','uZoom','uCurrent','uCurrentSpeed','uWireCount','uPass'])uniforms[k]=gl.getUniformLocation(shader,k);
+ gl.disable(gl.BLEND);gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LESS);gl.clearColor(1,1,1,1);return true;
+ }catch(e){console.warn('WebGL2 unavailable, Canvas fallback',e);return false;}}
+if(gl&&!setupGL()){gl=null;ctx=canvas.getContext('2d');}
+function size(){const r=hero.getBoundingClientRect();w=r.width;h=r.height;dpr=Math.min(devicePixelRatio||1,w<650?1.2:1.5);canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);glowCanvas.width=canvas.width;glowCanvas.height=canvas.height;glowCtx.setTransform(dpr,0,0,dpr,0,0);if(gl)gl.viewport(0,0,canvas.width,canvas.height);else ctx?.setTransform(dpr,0,0,dpr,0,0);}
+let CY=Math.cos(yaw),SY=Math.sin(yaw),CX=Math.cos(pitch),SX=Math.sin(pitch);
+const cam=(p)=>{const cy=CY,sy=SY,cx=CX,sx=SX;let v=[p[0]*cy+p[2]*sy,p[1],-p[0]*sy+p[2]*cy];return[v[0],v[1]*cx-v[2]*sx,v[1]*sx+v[2]*cx];};
+const project=(p)=>{let q=cam(p),mob=w/h<.8,zf=4.25/Math.max(1.8,5.25-state.depth*q[2]*.91),zoom=(mob?.37:.59)*state.zoom,px=q[0]/(w/h)*zoom*zf+(mob?0:.34),py=q[1]*zoom*zf+(mob?-.24:-.02);const center=mob?[0,-.24]:[.34,-.02],introScale=1+1.5*Math.pow(1-intro,2.2);px=center[0]+(px-center[0])*introScale;py=center[1]+(py-center[1])*introScale;
+ const age=wave?.age??20,dist=Math.hypot(px-(wave?.x??center[0]),py-(wave?.y??center[1])),shock=age<2.3?Math.exp(-Math.pow((dist-(.04+age*.53))/.29,2))*Math.exp(-age*.20):0;
+ px+=(px-(wave?.x??center[0]))/(dist||1)*shock*.083;py+=(py-(wave?.y??center[1]))/(dist||1)*shock*.083;
+ return [(px*.5+.5)*w,(-py*.5+.5)*h,q[2],shock];};
+function paint2D(){
+ CY=Math.cos(yaw);SY=Math.sin(yaw);CX=Math.cos(pitch);SX=Math.sin(pitch);
+ ctx.globalCompositeOperation='source-over';ctx.fillStyle='#fff';ctx.fillRect(0,0,w,h);ctx.globalCompositeOperation='source-over';
+ const chunks=[];
+ // Segment-level depth sort matters: a full-lane average cannot respect front/back crossings.
+ // Sort small portions of individual strands, not whole strands.
+ const step=4;
+ for(const lane of fallbackData){
+  let pts=lane.map(v=>{
+   let p=[v.p[0]+.024*Math.sin(v.t*2+time*.25),v.p[1]+.021*Math.cos(v.t*2-time*.18),v.p[2]+.010*Math.sin(v.t*3+time*.17)];
+   return project(p);
+  }),count=pts.length-1;
+  for(let j=0;j<count;j+=step){
+   let end=Math.min(count,j+step),z=(pts[j][2]+pts[end][2])*.5;
+   chunks.push({pts,lane,j,end,z});
+  }
+ }
+ chunks.sort((a,b)=>a.z-b.z);
+ for(const o of chunks){
+  let {pts,lane,j,end,z}=o,a=pts[j],b=pts[end];
+  let front=clamp((z+1.7)/3.55,0,1),c=lane[j];
+  let glint=Math.pow(.5+.5*Math.cos(c.t*3.1-time*.92+c.group*.62+c.phase*2),14);
+  let ribbon=Math.exp(-Math.pow((c.phase-(.22+.07*Math.sin(c.t*2.2-time*.42+c.group)))/.045,2));
+  let shade=clamp((.12+.37*front+.74*ribbon+.70*glint)*state.reflect,0,1);
+  // Traveling electric-blue current occupies a short arc segment, not the whole wire.
+  const wireId=Math.floor(c.phase*actualWireCount);
+  const progress=time*state.currentSpeed*.23;
+  const activeWire=(Math.floor(progress)*17+12)%actualWireCount;
+  const diff=Math.abs(wireId-activeWire);
+  const gate=Math.exp(-Math.pow(diff/1.20,2));
+  const behind=((progress%1-c.t/TAU+1)%1);
+  const charge=clamp(gate*Math.exp(-behind*24)*(1-clamp((behind-.13)/.07,0,1))*state.current,0,1);
+  shade=clamp(shade+charge*.12,0,1);
+  let val=Math.round((52+203*shade)*(.62+.47*Math.pow(front,1.3)));
+  const age=wave?.age??20;
+  const delay=(((wireId*.618034)%1)+1)%1*.80;
+  const lag=age-delay;
+  const smooth=(lo,hi,v)=>{const x=clamp((v-lo)/(hi-lo),0,1);return x*x*(3-2*x);};
+  const blueGate=smooth(0,.10,lag)*(1-smooth(.40,.78,lag));
+  const bluePos=(((c.t/TAU-lag*.58+wireId*.013)%1)+1)%1;
+  const blueCharge=age<2.5?blueGate*Math.exp(-Math.pow((bluePos-.53)/.051,2)):0;
+  let blue=clamp(a[3]*.24+blueCharge*1.65,0,1),opacity=clamp(.34+.61*Math.pow(front,1.6)+charge*.20,0,1);
+  ctx.strokeStyle=`rgba(${Math.round(val*(1-blue)+blueRgb[0]*blue)},${Math.round(val*(1-blue)+blueRgb[1]*blue)},${Math.round(val*(1-blue)+blueRgb[2]*blue)},${opacity})`;
+  // Approximate the cylindrical wire cross-section when WebGL2 is unavailable:
+  // shaded edges, narrower reflective center and short independent electric-blue current pulses.
+  const diameter=(.38+state.width*.66*Math.pow(front,2.1));
+  const main=ctx.strokeStyle;
+  ctx.lineJoin='round';ctx.lineCap='round';
+  const path=()=>{ctx.beginPath();ctx.moveTo(a[0],a[1]);for(let m=j+1;m<=end;m++)ctx.lineTo(pts[m][0],pts[m][1]);};
+  ctx.strokeStyle='rgba(11,13,20,0.45)';ctx.lineWidth=diameter*1.38;path();ctx.stroke();
+  ctx.strokeStyle=main;ctx.lineWidth=diameter*.68;path();ctx.stroke();
+  // Paint charge in the SAME depth-sorted segment as its silver tube.
+  // This avoids a screen-space glow floating above closer tubes when orbiting.
+  if(charge>.008){
+   const core=Math.pow(charge,.82);
+   ctx.shadowBlur=diameter*3.0;
+   ctx.shadowColor=`rgba(${blueRgb.join(",")},.80)`;
+   ctx.strokeStyle=`rgba(${blueRgb.join(",")},${clamp(core*.78,0,.94)})`;
+   ctx.lineWidth=diameter*(1.2+.36*core);path();ctx.stroke();
+   ctx.shadowBlur=0;
+   const head=Math.exp(-Math.pow(behind/.024,2));
+   if(head>.15){
+    ctx.strokeStyle=`rgba(232,235,240,${clamp(head*.82,0,1)})`;
+    ctx.lineWidth=diameter*.40;path();ctx.stroke();
+   }
+  }
+
+ }
+}
+// A restrained, single electric-blue travelling light trail above the round tubes.
+// The three strokes simulate soft bloom + saturated blue + a bright tip without
+// recolouring the rest of the chrome strand or multiplying simultaneous currents.
+function paint(){if(gl){gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.useProgram(shader);gl.bindVertexArray(vao);const center=w/h<.8?[0,-.24]:[.34,-.02],values={uRes:[canvas.width,canvas.height],uClick:wave?[wave.x,wave.y]:center,uTime:time,uIntro:intro,uDepth:state.depth,uWidth:state.width,uReflect:state.reflect,uYaw:yaw,uPitch:pitch,uWaveAge:wave?.age??20,uZoom:state.zoom,uCurrent:state.current,uCurrentSpeed:state.currentSpeed,uWireCount:actualWireCount};for(const [name,value] of Object.entries(values)){let u=uniforms[name];if(Array.isArray(value))gl.uniform2f(u,...value);else gl.uniform1f(u,value);}// Base and glow are both generated from the SAME 3D tube vertices.
+  // The second pass expands the current-bearing tube just enough for a soft bloom,
+  // retaining depth testing so hidden/backside current cannot float over foreground tubes.
+  gl.uniform1f(uniforms.uPass,0);
+  gl.disable(gl.BLEND);gl.depthMask(true);gl.depthFunc(gl.LESS);
+  gl.drawElements(gl.TRIANGLES,indexCount,gl.UNSIGNED_INT,0);
+  gl.uniform1f(uniforms.uPass,1);
+  gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE);
+  gl.depthMask(false);gl.depthFunc(gl.LEQUAL);
+  // Render ONLY the active strand and its two neighbours for the glow pass.
+  // The tube mesh is indexed consecutively per wire; the halo never projects
+  // separately from the tube and respects all foreground depth occlusion.
+  const active=Math.floor(time*state.currentSpeed*.23)*17+12;
+  const activeWire=((active%actualWireCount)+actualWireCount)%actualWireCount;
+  const indicesPerWire=SEG*wireSides*6;
+  for(let k=Math.max(0,activeWire-1);k<=Math.min(actualWireCount-1,activeWire+1);k++){
+   gl.drawElements(gl.TRIANGLES,indicesPerWire,gl.UNSIGNED_INT,k*indicesPerWire*4);
+  }
+  gl.depthMask(true);gl.depthFunc(gl.LESS);gl.disable(gl.BLEND);
+ }else paint2D();
+ // No independent 2D overlay in either mode: blue current is surface-bound,
+ // drawn in the GPU tube shader or inside Canvas depth-sorted tube segments.
+ glowCtx.clearRect(0,0,w,h);
+}
+function frame(now){const rawDt=Math.min(.25,Math.max(0,(now-last)/1000));const dt=Math.min(.05,rawDt);last=now;if(playing){time+=dt*state.speed;intro=Math.min(1,(now-introStartedAt)/1650);if(wave){wave.age+=dt;if(wave.age>2.5)wave=null;}}yaw+=(aimYaw-yaw)*Math.min(1,dt*5);pitch+=(aimPitch-pitch)*Math.min(1,dt*5);paint();status.textContent=(intro<1?'SYSTEM / CONVERGING':wave?'SYSTEM / SHOCKWAVE':'SYSTEM / FREE-FLOW')+(gl?' · WEBGL2':' · CANVAS');if(!reduced)raf=requestAnimationFrame(frame);}
+function redraw(){if(reduced)frame(performance.now());}
+function shock(x,y){const center=w/h<.8?[0,-.24]:[.34,-.02];wave={x:x??center[0],y:y??center[1],age:0};redraw();}
+function replay(){intro=0;introStartedAt=performance.now();wave=null;time=0;redraw();}
+const mappings={density:v=>Math.round(v),spacing:v=>v/100,complex:v=>v/100,depth:v=>v/100,width:v=>v/100,reflect:v=>v/100,speed:v=>v,currentSpeed:v=>v/100,current:v=>v/100,open:v=>v/100,zoom:v=>v/100};
+for(const key of Object.keys(mappings)){let el=document.getElementById(key),out=document.getElementById(key+'O');el.addEventListener('input',()=>{state[key]=mappings[key](Number(el.value));out.textContent=key==='density'?el.value:key==='speed'?Number(el.value).toFixed(2)+'×':el.value+'%';if(key==='density'||key==='spacing'||key==='complex'||key==='open'){clearTimeout(geomTimer);geomTimer=setTimeout(()=>{makeData();redraw();},120);}else redraw();});}
+document.getElementById('replay').addEventListener('click',replay);document.getElementById('burst').addEventListener('click',()=>shock());document.getElementById('pause').addEventListener('click',()=>{playing=!playing;document.getElementById('pause').textContent=playing?'Ⅱ 暫停':'▶ 繼續';last=performance.now();redraw();});
+document.getElementById('reset').addEventListener('click',()=>{for(let[k,v]of Object.entries(initial)){const el=document.getElementById(k);el.value=k==='complex'||k==='depth'||k==='width'||k==='reflect'||k==='open'||k==='zoom'||k==='spacing'||k==='currentSpeed'||k==='current'?Math.round(v*100):v;el.dispatchEvent(new Event('input'));}aimYaw=.16;aimPitch=.14;replay();});
+canvas.addEventListener('pointerdown',e=>{pressed={x:e.clientX,y:e.clientY,lastX:e.clientX,lastY:e.clientY,total:0};try{canvas.setPointerCapture(e.pointerId)}catch(_){}});
+canvas.addEventListener('pointermove',e=>{if(!pressed)return;const dx=e.clientX-pressed.lastX,dy=e.clientY-pressed.lastY;pressed.lastX=e.clientX;pressed.lastY=e.clientY;pressed.total+=Math.hypot(dx,dy);aimYaw+=dx*.004;aimPitch=clamp(aimPitch+dy*.003,-.95,.95);});
+canvas.addEventListener('pointerup',e=>{if(!pressed)return;const moved=pressed.total;pressed=null;if(moved<12){const r=canvas.getBoundingClientRect();shock((e.clientX-r.left)/r.width*2-1,1-(e.clientY-r.top)/r.height*2);}});
+canvas.addEventListener('pointercancel',()=>pressed=null);
+size();makeData();introStartedAt=performance.now();new ResizeObserver(size).observe(hero);raf=requestAnimationFrame(frame);
+})();
+</script>
+<script>
+(()=>{
+  'use strict';
+  const stage=document.getElementById('titleStage');
+  const disc=document.getElementById('orbitDisc');
+  const hero=document.getElementById('hero');
+  if(!stage||!disc||!hero)return;
+  // The circular glyphs use the EXACT computed font size and weight of the original headline.
+  // Enlarge the orbit, not shrink the text, whenever the lettering needs more circumference.
+  const heading=document.getElementById('heroHeadline');
+  const inscription='MINDFULNESS.   ALWAYS.   ';
+  const glyphs=[...inscription].map(char=>{
+    const glyph=document.createElement('span');
+    glyph.className='orbit-glyph';
+    glyph.textContent=char===' '?'\u00a0':char;
+    disc.appendChild(glyph);
+    return glyph;
+  });
+  const measuringCanvas=document.createElement('canvas');
+  const measure=measuringCanvas.getContext('2d');
+  let active=false, manual=false;
+  function resizeOrbit(){
+    const computed=getComputedStyle(heading);
+    const px=parseFloat(computed.fontSize)||80;
+    const family=computed.fontFamily;
+    const weight=computed.fontWeight;
+    stage.style.setProperty('--orbit-font',px+'px');
+    stage.style.setProperty('--orbit-family',family);
+    stage.style.setProperty('--orbit-weight',weight);
+    measure.font=weight+' '+px+'px '+family;
+    // Account for the actual width of each letter (W and I need different arc lengths).
+    const tracking=px*.078;
+    const advances=glyphs.map((g,i)=>{
+      const c=inscription[i];
+      return measure.measureText(c).width+(c===' '?px*.16:tracking);
+    });
+    const fullArc=advances.reduce((a,b)=>a+b,0);
+    const radius=Math.max(px*1.45,fullArc/(2*Math.PI));
+    const diameter=Math.ceil(2*(radius+px*.72));
+    stage.style.setProperty('--orbit-size',diameter+'px');
+    stage.style.setProperty('--radius',radius+'px');
+    let travelled=0;
+    for(let i=0;i<glyphs.length;i++){
+      const angle=(travelled+advances[i]*.5)/radius;
+      glyphs[i].style.setProperty('--angle',angle+'rad');
+      travelled+=advances[i];
+    }
+  }
+  function setOrbit(v){active=v;stage.classList.toggle('is-orbiting',v);hero.classList.toggle('title-mode',v);stage.setAttribute('aria-pressed',String(v));}
+  function distanceToRect(x,y,r){const dx=Math.max(r.left-x,0,x-r.right),dy=Math.max(r.top-y,0,y-r.bottom);return Math.hypot(dx,dy);}
+  // A proximity trigger rather than requiring an exact text hover.
+  document.addEventListener('pointermove',e=>{
+    if(e.pointerType==='touch'||manual)return;
+    const d=distanceToRect(e.clientX,e.clientY,stage.getBoundingClientRect());
+    if(!active&&d<65)setOrbit(true);
+    else if(active&&d>120&&document.activeElement!==stage)setOrbit(false);
+  },{passive:true});
+  hero.addEventListener('pointerleave',()=>{if(!manual&&document.activeElement!==stage)setOrbit(false);});
+  stage.addEventListener('click',e=>{if(e.detail===0)return;manual=!manual;setOrbit(manual);});
+  stage.addEventListener('keydown',e=>{
+    if(e.key==='Enter'||e.key===' '){e.preventDefault();manual=!manual;setOrbit(manual);}
+    if(e.key==='Escape'){manual=false;setOrbit(false);}
+  });
+  stage.addEventListener('blur',()=>{if(!manual)setOrbit(false);});
+  document.addEventListener('pointerdown',e=>{if(manual&&!stage.contains(e.target)){manual=false;setOrbit(false);}});
+  resizeOrbit();
+  window.addEventListener('resize',resizeOrbit,{passive:true});
+  if(typeof ResizeObserver!=='undefined')new ResizeObserver(resizeOrbit).observe(stage);
+})();
+</script>
+</body></html>

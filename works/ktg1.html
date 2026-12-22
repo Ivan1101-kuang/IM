@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Explore the KTG1 gimbal mechanism in matte black anodized aluminum. Move your pointer to see the camera pan and tilt.">
+  <meta name="theme-color" content="#080808">
+  <title>KTG1 — IM</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --black: #080808;
+      --silver: #e8ebf0;
+      --muted: #afb7c4;
+      --blue: #161599;
+      --rule: rgba(232,235,240,.17);
+      --gutter: clamp(18px, 5vw, 76px);
+      --mono: ui-monospace, Consolas, monospace;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--black);
+      color: var(--silver);
+      font: 15px/1.6 Inter, "Helvetica Neue", Arial, sans-serif;
+    }
+    h1, h2, p, dl, dd { margin: 0; }
+    a { color: inherit; text-underline-offset: .25em; }
+    a:focus-visible { outline: 2px solid var(--silver); outline-offset: 4px; }
+    .header {
+      display: flex;
+      min-height: 78px;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px 18px;
+      flex-wrap: wrap;
+      padding: 10px var(--gutter);
+      border-bottom: 1px solid var(--rule);
+    }
+    .header a { display: inline-flex; align-items: center; min-height: 44px; text-decoration: none; }
+    .brand { font-size: 21px; font-weight: 780; letter-spacing: -.06em; }
+    .back { font: 11px/1.4 var(--mono); letter-spacing: .08em; }
+    .project {
+      max-width: 1380px;
+      margin-inline: auto;
+      padding: clamp(28px, 5vw, 60px) var(--gutter) 70px;
+    }
+    .intro {
+      display: flex;
+      align-items: end;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px 24px;
+      margin-bottom: 22px;
+    }
+    h1 { font-size: clamp(48px, 10vw, 108px); line-height: .9; letter-spacing: -.085em; }
+    .subtitle { color: var(--muted); font-size: clamp(16px, 2vw, 22px); }
+    .viewer-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px 20px;
+      margin-bottom: 10px;
+    }
+    .viewer-toolbar[hidden] { display: none; }
+    .viewer-toolbar [role="group"] { display: flex; flex-wrap: wrap; gap: 4px; }
+    .viewer-toolbar button {
+      min-height: 44px;
+      padding: 7px 11px;
+      border: 1px solid var(--rule);
+      background: transparent;
+      color: var(--silver);
+      font: 11px/1.35 var(--mono);
+      cursor: pointer;
+    }
+    .viewer-toolbar button:hover { border-color: var(--silver); }
+    .viewer-toolbar button[aria-pressed="true"] {
+      border-color: var(--silver);
+      background: var(--silver);
+      color: var(--blue);
+    }
+    .viewer-toolbar button:focus-visible { outline: 2px solid var(--silver); outline-offset: 2px; }
+    .viewer {
+      position: relative;
+      isolation: isolate;
+      min-height: 340px;
+      height: clamp(340px, 55vw, 550px);
+      overflow: hidden;
+      color-scheme: light;
+      background: #f0f2f8;
+      color: var(--blue);
+      cursor: crosshair;
+      touch-action: pan-y;
+    }
+    .viewer.orbit { cursor: grab; touch-action: none; }
+    .viewer.dragging { cursor: grabbing; }
+    .viewer:focus-visible { outline: 2px solid var(--silver); outline-offset: 4px; }
+    .viewer canvas, .poster { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
+    .viewer canvas { opacity: 0; }
+    .poster { object-fit: contain; }
+    .viewer.ready canvas { opacity: 1; }
+    .viewer.ready .poster { visibility: hidden; }
+    .reticle {
+      position: absolute;
+      z-index: 1;
+      width: 23px;
+      height: 23px;
+      border: 1px solid currentColor;
+      border-radius: 50%;
+      transform: translate(-50%, -50%);
+      pointer-events: none;
+    }
+    .reticle::before, .reticle::after {
+      content: "";
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 29px;
+      height: 1px;
+      background: currentColor;
+      transform: translate(-50%, -50%);
+    }
+    .reticle::after { transform: translate(-50%, -50%) rotate(90deg); }
+    .viewer-status, .angles {
+      position: absolute;
+      z-index: 2;
+      left: clamp(10px, 2vw, 24px);
+      right: clamp(10px, 2vw, 24px);
+      pointer-events: none;
+    }
+    .viewer-status {
+      top: 13px;
+      width: fit-content;
+      max-width: calc(100% - 20px);
+      padding: 3px 6px;
+      background: #f0f2f8;
+      font: 11px/1.5 var(--mono);
+    }
+    .angles {
+      bottom: 13px;
+      display: flex;
+      justify-content: space-between;
+      gap: 5px 12px;
+      flex-wrap: wrap;
+      font: 12px/1.5 var(--mono);
+      font-variant-numeric: tabular-nums;
+    }
+    .angles div { display: flex; gap: 8px; padding: 3px 6px; background: #f0f2f8; }
+    .caption { margin-top: 11px; color: var(--muted); font-size: 13px; }
+    .mechanism {
+      display: grid;
+      grid-template-columns: minmax(0,.8fr) minmax(0,1.2fr);
+      gap: 12px 28px;
+      margin-top: clamp(32px, 6vw, 70px);
+      padding-top: 22px;
+      border-top: 1px solid var(--rule);
+    }
+    .mechanism h2 { font-size: clamp(23px, 4vw, 42px); line-height: 1.15; letter-spacing: -.05em; }
+    .mechanism p { color: var(--muted); max-width: 55ch; }
+    @media (max-width: 620px) {
+      .header { min-height: 62px; }
+      .mechanism { grid-template-columns: minmax(0, 1fr); }
+      .viewer { height: 380px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="header">
+    <a class="brand" href="../index.html">IM</a>
+    <a class="back" href="../index.html#work">← SELECTED WORK</a>
+  </header>
+  <main class="project">
+    <header class="intro">
+      <h1>KTG1</h1>
+      <p class="subtitle">Gimbal mechanism design · Matte black anodized finish</p>
+    </header>
+    <div id="ktg1-controls" class="viewer-toolbar" hidden>
+      <div role="group" aria-label="Interaction mode">
+        <button type="button" data-mode="aim" aria-controls="ktg1-viewer" aria-pressed="true">AIM CAMERA</button>
+        <button type="button" data-mode="orbit" aria-controls="ktg1-viewer" aria-pressed="false">ORBIT MODEL</button>
+      </div>
+      <div role="group" aria-label="Preset model views">
+        <button type="button" data-view="isometric" aria-controls="ktg1-viewer" aria-pressed="false">ISOMETRIC</button>
+        <button type="button" data-view="top" aria-controls="ktg1-viewer" aria-pressed="false">TOP</button>
+        <button type="button" data-view="front" aria-controls="ktg1-viewer" aria-pressed="false">FRONT</button>
+        <button type="button" data-view="right" aria-controls="ktg1-viewer" aria-pressed="false">RIGHT</button>
+      </div>
+    </div>
+    <div id="ktg1-viewer" class="viewer" role="region" tabindex="0" aria-label="Interactive KTG1 gimbal" aria-describedby="ktg1-instructions">
+      <img class="poster" src="assets/ktg1-stainless-pcb.png" width="1200" height="840" alt="Angled view of the KTG1 camera, gimbal arms, motors and upper housing.">
+      <p id="ktg1-status" class="viewer-status" role="status">Loading 3D model…</p>
+      <span id="ktg1-reticle" class="reticle" aria-hidden="true" hidden></span>
+      <dl class="angles" aria-label="Gimbal angle" aria-live="off">
+        <div><dt>Z · PAN</dt><dd id="ktg1-pan">0°</dd></div>
+        <div><dt>X · TILT</dt><dd id="ktg1-tilt">0°</dd></div>
+      </dl>
+    </div>
+    <p id="ktg1-instructions" class="caption">Move your pointer or tap near the viewport edges to reach the gimbal’s limits. Use the arrow keys to adjust the aim or Home to center it.</p>
+    <section class="mechanism">
+      <h2>Two axes of motion</h2>
+      <p>The Z axis pans up to 75° in either direction. The X axis tilts up or down by up to 35°. The upper housing stays fixed while the camera and its supports move.</p>
+    </section>
+    <section class="mechanism">
+      <h2>Matte black anodized finish</h2>
+      <p>A matte black housing and yoke frame satin stainless steel screws and a deep green PCB. The 3D lens shows recessed optical glass, a stepped retaining ring, and a subtle coating tint.</p>
+    </section>
+  </main>
+  <script defer src="assets/ktg1-renderer.js"></script>
+  <script defer src="assets/ktg1-model-data.js"></script>
+  <script defer src="ktg1.js"></script>
+</body>
+</html>

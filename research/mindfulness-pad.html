@@ -1,0 +1,333 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#080808">
+  <meta name="description" content="Mindfulness Pad is a classroom prototype using pressure sensing and a haptic cue to make habitual phone pickups more noticeable.">
+  <title>Mindfulness Pad — IM</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --background: #080808;
+      --silver: #e8ebf0;
+      --muted: #b5bdc8;
+      --blue: #161599;
+      --rule: rgba(232, 235, 240, .17);
+      --gutter: clamp(20px, 5vw, 86px);
+      --mono: ui-monospace, Consolas, monospace;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--background);
+      color: var(--silver);
+      font: 15px/1.6 Inter, "Helvetica Neue", Arial, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: inherit; text-decoration: none; }
+    a:focus-visible { outline: 2px solid var(--blue); outline-offset: 4px; }
+    a:hover { color: var(--blue); }
+    h1, h2, h3, p, figure, ol { margin: 0; }
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px 24px;
+      flex-wrap: wrap;
+      min-height: 84px;
+      padding: 10px var(--gutter);
+      border-bottom: 1px solid var(--rule);
+    }
+    .header a { display: inline-flex; align-items: center; min-height: 44px; }
+    .brand { font-size: 21px; font-weight: 790; letter-spacing: -.06em; }
+    .back, .label { font: 11px/1.4 var(--mono); letter-spacing: .10em; }
+    .label { color: var(--blue); }
+    .case-study {
+      max-width: 1280px;
+      margin-inline: auto;
+      padding: clamp(36px, 7vw, 96px) var(--gutter) 80px;
+    }
+    .intro { display: grid; gap: 18px; margin-bottom: 36px; }
+    h1 {
+      font-size: clamp(42px, 9vw, 108px);
+      font-weight: 760;
+      line-height: .99;
+      letter-spacing: -.065em;
+    }
+    .lede {
+      max-width: 38ch;
+      font-size: clamp(20px, 3vw, 30px);
+      line-height: 1.3;
+    }
+    .authors, .topic p, figcaption { color: var(--muted); }
+    .authors { font-size: 13px; }
+    .contents {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0 22px;
+      margin-bottom: 24px;
+      border-block: 1px solid var(--rule);
+    }
+    .contents a {
+      display: inline-flex;
+      min-height: 44px;
+      align-items: center;
+      font-size: 13px;
+    }
+    .image-well {
+      display: block;
+      background: #fff;
+      padding: clamp(8px, 1.5vw, 20px);
+    }
+    img { display: block; width: 100%; height: auto; }
+    figcaption {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 0 12px;
+      margin-top: 4px;
+      font-size: 12px;
+      line-height: 1.45;
+    }
+    figcaption a {
+      display: inline-flex;
+      min-height: 44px;
+      align-items: center;
+      color: var(--blue);
+    }
+    figcaption a:hover { text-decoration: underline; }
+    .topic {
+      margin-top: clamp(32px, 5vw, 64px);
+      padding-top: 24px;
+      border-top: 1px solid var(--rule);
+      scroll-margin-top: 20px;
+    }
+    h2 {
+      margin-bottom: 17px;
+      font-size: clamp(24px, 4vw, 38px);
+      font-weight: 730;
+      letter-spacing: -.04em;
+      line-height: 1.15;
+    }
+    h3 {
+      margin-bottom: 8px;
+      font-size: clamp(18px, 2vw, 22px);
+      line-height: 1.25;
+      letter-spacing: -.025em;
+    }
+    .topic > p { max-width: 72ch; }
+    .topic > p + p { margin-top: 12px; }
+    .reasoning, .steps, .checks {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px 28px;
+      margin-top: 20px;
+    }
+    .steps {
+      list-style: none;
+      padding: 0;
+    }
+    .reasoning > div, .steps li, .checks > div {
+      border-top: 1px solid var(--rule);
+      padding-top: 12px;
+    }
+    .steps h3 { color: var(--blue); }
+    .technical-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.85fr);
+      align-items: start;
+      gap: 14px clamp(18px, 4vw, 52px);
+      margin-top: 26px;
+    }
+    .technical-layout p + p { margin-top: 10px; }
+    .technical-layout + .technical-layout {
+      padding-top: 22px;
+      border-top: 1px solid var(--rule);
+    }
+    .module-diagram .image-well {
+      display: grid;
+      place-items: center;
+    }
+    .module-diagram img { max-width: 430px; }
+    .timing { margin-top: 22px; }
+    .note { margin-top: 18px; }
+    .publication cite { color: var(--silver); }
+    @media (max-width: 640px) {
+      .header { min-height: 62px; }
+      .reasoning, .steps, .checks, .technical-layout {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="header">
+    <a class="brand" href="../index.html">IM</a>
+    <a class="back" href="../index.html#research">← SELECTED RESEARCH</a>
+  </header>
+  <main class="case-study">
+    <header class="intro">
+      <p class="label">IEEE GCCE 2026 · CONFERENCE PAPER</p>
+      <h1>Mindfulness Pad</h1>
+      <p class="lede">Can a vibration at the moment of pickup make a student notice why they reached for their phone?</p>
+      <p class="authors">Chih-Hsien Kuang · Kao-Hua Liu</p>
+    </header>
+    <nav class="contents" aria-label="On this page">
+      <a href="#rationale">Design rationale</a>
+      <a href="#interaction">Interaction</a>
+      <a href="#hardware">Hardware</a>
+      <a href="#haptics">Haptic cue</a>
+      <a href="#evaluation">Evaluation</a>
+    </nav>
+    <figure>
+      <div class="image-well">
+        <img src="assets/mindfulness-pad-system.svg" width="2370" height="850"
+             alt="A phone rests on a sensing mat in classroom mode. When the student picks it up, the mat signals the phone-mounted module, which vibrates in the student's hand.">
+      </div>
+      <figcaption>
+        <span>System overview · Fig. 1</span>
+        <a href="assets/mindfulness-pad-system.svg" target="_blank" rel="noopener" aria-label="Open system overview at full size (new tab)">Open full-size figure ↗</a>
+      </figcaption>
+    </figure>
+
+    <section class="topic" id="rationale">
+      <h2>Design rationale</h2>
+      <p>In a university classroom, a student may reach for their phone out of habit or because they expect a reply. The design leaves the phone available for intentional use and adds a tactile cue while the student is holding it.</p>
+      <div class="reasoning">
+        <div>
+          <h3>Interrupt the habitual pickup</h3>
+          <p>The mat detects the physical act of lifting the phone. A vibration at the grip gives the student a moment to decide whether to continue using it or put it back.</p>
+        </div>
+        <div>
+          <h3>Change when notifications arrive</h3>
+          <p>Classroom mode holds incoming notifications and releases them together at the end of the session. The design aims to reduce the urge to keep checking for the next notification.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="topic" id="interaction">
+      <h2>From placement to pickup</h2>
+      <ol class="steps" role="list">
+        <li>
+          <h3>Place the phone</h3>
+          <p>An NFC tag on the mat activates an Android automation profile. It mutes the ringer, dims the screen, queues notifications, and enables logging of placement and pickup times.</p>
+        </li>
+        <li>
+          <h3>Detect a pickup</h3>
+          <p>The mat compares pressure readings with the baseline taken at placement. It waits for the drop to persist for 500 ms before broadcasting the pickup over Bluetooth Low Energy (BLE).</p>
+        </li>
+        <li>
+          <h3>Deliver the cue</h3>
+          <p>The module on the back of the phone receives the pickup signal and vibrates. The confirmation window places the cue after the phone is already in the student's hand, plus the time needed for wireless communication.</p>
+        </li>
+        <li>
+          <h3>End the session</h3>
+          <p>If the phone stays off the mat and out of BLE range for over 30 seconds, the automation ends classroom mode and releases the queued notifications together.</p>
+        </li>
+      </ol>
+    </section>
+
+    <section class="topic" id="hardware">
+      <h2>Hardware design</h2>
+      <p>The sensing mat detects phone placement and pickup. A separate module delivers the cue at the student's grip, while an Android automation profile manages classroom mode.</p>
+      <div class="technical-layout">
+        <div>
+          <h3>Three-layer sensing mat</h3>
+          <p>A protective contact surface covers the sensing electronics and NFC tag. A supporting base holds the assembly in place and keeps the sensing surface stable as the phone is set down and lifted.</p>
+        </div>
+        <figure>
+          <div class="image-well">
+            <img src="assets/mindfulness-pad-mat-layers.svg" width="2403" height="850" loading="lazy" decoding="async"
+                 alt="Exploded view of the sensing mat showing its top cover, middle sensor and electronics layer, and supporting base.">
+          </div>
+          <figcaption>
+            <span>Sensing mat layers · Fig. 3</span>
+            <a href="assets/mindfulness-pad-mat-layers.svg" target="_blank" rel="noopener" aria-label="Open sensing mat layers at full size (new tab)">Open full-size figure ↗</a>
+          </figcaption>
+        </figure>
+      </div>
+      <div class="technical-layout">
+        <div>
+          <h3>20 × 20 cm prototype</h3>
+          <p>The smaller prototype uses four FSR402 force-sensitive resistors and an Arduino Nano ESP32. The sensors report changes in load through voltage-divider circuits.</p>
+          <p>The software uses the baseline captured when the phone is placed to account for variation in sensor readings. The pickup threshold still needs to be calibrated experimentally.</p>
+        </div>
+        <figure>
+          <div class="image-well">
+            <img src="assets/mindfulness-pad-prototype-wiring.svg" width="2351" height="1191" loading="lazy" decoding="async"
+                 alt="Wiring layout of the 20 by 20 centimeter sensing mat, with four FSR402 sensors, a controller, and an inset showing the resistor connections.">
+          </div>
+          <figcaption>
+            <span>20 × 20 cm prototype wiring · Fig. 4</span>
+            <a href="assets/mindfulness-pad-prototype-wiring.svg" target="_blank" rel="noopener" aria-label="Open prototype wiring at full size (new tab)">Open full-size figure ↗</a>
+          </figcaption>
+        </figure>
+      </div>
+      <div class="technical-layout">
+        <div>
+          <h3>Phone-mounted haptic module</h3>
+          <p>A Seeed XIAO ESP32C3 listens for the mat's pickup signal and drives an ERM 1027 coin motor. A 3.7 V, 150 mAh battery powers the module.</p>
+          <p>The module attaches near the natural grip so the vibration travels through the phone case into the palm and fingers. It scans for BLE signals at intervals to conserve power.</p>
+        </div>
+        <figure class="module-diagram">
+          <div class="image-well">
+            <img src="assets/mindfulness-pad-haptic-wiring.svg" width="595" height="595" loading="lazy" decoding="async"
+                 alt="Haptic module circuit diagram connecting the battery, Seeed XIAO ESP32C3, and 1027 coin vibration motor.">
+          </div>
+          <figcaption>
+            <span>Haptic module wiring · Fig. 5 detail</span>
+            <a href="assets/mindfulness-pad-haptic-wiring.svg" target="_blank" rel="noopener" aria-label="Open haptic module wiring at full size (new tab)">Open full-size figure ↗</a>
+          </figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="topic" id="haptics">
+      <h2>Why three short pulses and one long?</h2>
+      <p>The cue lasts 1.8 seconds. It begins with three 150 ms pulses and ends with one 950 ms pulse. The changing rhythm is intended to feel distinct from a familiar single notification vibration.</p>
+      <p>The diagram shows the timing of the cue after it starts. The 500 ms pickup confirmation window happens before that sequence.</p>
+      <figure class="timing">
+        <div class="image-well">
+          <img src="assets/mindfulness-pad-haptic-timing.svg" width="2403" height="850" loading="lazy" decoding="async"
+               alt="Vibration timing diagram showing pulses at 0–150, 250–400, 500–650, and 850–1,800 milliseconds.">
+        </div>
+        <figcaption>
+          <span>Vibration timing · Fig. 6</span>
+          <a href="assets/mindfulness-pad-haptic-timing.svg" target="_blank" rel="noopener" aria-label="Open vibration timing at full size (new tab)">Open full-size figure ↗</a>
+        </figcaption>
+      </figure>
+    </section>
+
+    <section class="topic" id="evaluation">
+      <h2>What remains to be tested</h2>
+      <p>The conference paper describes the prototype and its evaluation plan. It reports no empirical results on cue perception or changes in student behavior.</p>
+      <div class="checks">
+        <div>
+          <h3>System reliability</h3>
+          <p>Measure pickup detection accuracy, false triggers from other objects, wireless delay, and battery life. The module targets 8–10 hours per charge.</p>
+        </div>
+        <div>
+          <h3>Disruption in class</h3>
+          <p>Measure how clearly the holder feels the cue and whether nearby students can hear it.</p>
+        </div>
+        <div>
+          <h3>Ease of use</h3>
+          <p>Assess the comfort of gripping a phone with the module attached and the effort required to set up classroom mode.</p>
+        </div>
+        <div>
+          <h3>Behavior over time</h3>
+          <p>Check whether students notice habitual pickups, how they respond to delayed notifications, and whether repeated exposure makes the cue less noticeable.</p>
+        </div>
+      </div>
+      <p class="note">Phone automation currently relies on MacroDroid for Android. The paper does not describe an iOS implementation.</p>
+    </section>
+
+    <section class="topic publication">
+      <h2>Publication</h2>
+      <p>Chih-Hsien Kuang and Kao-Hua Liu. <cite>Mindfulness Pad: Designing Pressure Sensing and Haptic Cues for Classroom Problematic Smartphone Use Intervention</cite>. IEEE GCCE 2026, pp. 696–700.</p>
+    </section>
+  </main>
+</body>
+</html>
