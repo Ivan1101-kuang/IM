@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Explore the KTG1 gimbal mechanism in matte black anodized aluminum. Move your pointer to see the camera pan and tilt.">
+  <meta name="description" content="Explore the KTG1 thermal imaging gimbal. Aim the camera, orbit the model, or open the exploded view.">
   <meta name="theme-color" content="#080808">
   <title>KTG1 — IM</title>
   <style>
@@ -147,6 +147,7 @@
       font-variant-numeric: tabular-nums;
     }
     .angles div { display: flex; gap: 8px; padding: 3px 6px; background: #f0f2f8; }
+    .angles[hidden] { display: none; }
     .caption { margin-top: 11px; color: var(--muted); font-size: 13px; }
     .mechanism {
       display: grid;
@@ -173,12 +174,13 @@
   <main class="project">
     <header class="intro">
       <h1>KTG1</h1>
-      <p class="subtitle">Gimbal mechanism design · Matte black anodized finish</p>
+      <p class="subtitle">Two-axis thermal imaging gimbal</p>
     </header>
     <div id="ktg1-controls" class="viewer-toolbar" hidden>
       <div role="group" aria-label="Interaction mode">
         <button type="button" data-mode="aim" aria-controls="ktg1-viewer" aria-pressed="true">AIM CAMERA</button>
         <button type="button" data-mode="orbit" aria-controls="ktg1-viewer" aria-pressed="false">ORBIT MODEL</button>
+        <button type="button" id="ktg1-explode" aria-controls="ktg1-viewer" aria-pressed="false">EXPLODED VIEW</button>
       </div>
       <div role="group" aria-label="Preset model views">
         <button type="button" data-view="isometric" aria-controls="ktg1-viewer" aria-pressed="false">ISOMETRIC</button>
@@ -188,7 +190,7 @@
       </div>
     </div>
     <div id="ktg1-viewer" class="viewer" role="region" tabindex="0" aria-label="Interactive KTG1 gimbal" aria-describedby="ktg1-instructions">
-      <img class="poster" src="assets/ktg1-stainless-pcb.png" width="1200" height="840" alt="Angled view of the KTG1 camera, gimbal arms, motors and upper housing.">
+      <img class="poster" src="assets/ktg1-isometric.webp" width="1600" height="1120" alt="Front-left isometric view of the KTG1 thermal imaging gimbal and its blue bracket.">
       <p id="ktg1-status" class="viewer-status" role="status">Loading 3D model…</p>
       <span id="ktg1-reticle" class="reticle" aria-hidden="true" hidden></span>
       <dl class="angles" aria-label="Gimbal angle" aria-live="off">
@@ -199,11 +201,11 @@
     <p id="ktg1-instructions" class="caption">Move your pointer or tap near the viewport edges to reach the gimbal’s limits. Use the arrow keys to adjust the aim or Home to center it.</p>
     <section class="mechanism">
       <h2>Two axes of motion</h2>
-      <p>The Z axis pans up to 75° in either direction. The X axis tilts up or down by up to 35°. The upper housing stays fixed while the camera and its supports move.</p>
+      <p>The Z axis pans up to 75° in either direction. The X axis tilts up or down by up to 35°. The upper housing stays fixed while the thermal imaging camera and its supports move.</p>
     </section>
     <section class="mechanism">
-      <h2>Matte black anodized finish</h2>
-      <p>A matte black housing and yoke frame satin stainless steel screws and a deep green PCB. The 3D lens shows recessed optical glass, a stepped retaining ring, and a subtle coating tint.</p>
+      <h2>Materials and finishes</h2>
+      <p>Matte black anodized aluminum and satin stainless steel frame a deep green circuit board with ivory plastic connector housings. The blue PCB bracket supports the thermal imaging module assembly.</p>
     </section>
   </main>
   <script defer src="assets/ktg1-renderer.js"></script>

@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Explore KTG PRO, the next generation of the KTG1 thermal imaging gimbal, in an interactive 3D exploded view.">
+  <meta name="theme-color" content="#080808">
+  <title>KTG PRO — IM</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --silver: #e8ebf0;
+      --muted: #afb7c4;
+      --blue: #161599;
+      --rule: rgba(232, 235, 240, .17);
+      --gutter: clamp(18px, 5vw, 76px);
+      --mono: ui-monospace, Consolas, monospace;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: #080808;
+      color: var(--silver);
+      font: 15px/1.6 Inter, "Helvetica Neue", Arial, sans-serif;
+    }
+    h1, p { margin: 0; }
+    a { color: inherit; text-decoration: none; }
+    a:focus-visible, button:focus-visible, .viewer:focus-visible {
+      outline: 2px solid var(--silver);
+      outline-offset: 3px;
+    }
+    .header, .intro {
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px 24px;
+    }
+    .header {
+      min-height: 78px;
+      align-items: center;
+      padding: 10px var(--gutter);
+      border-bottom: 1px solid var(--rule);
+    }
+    .header a { display: inline-flex; align-items: center; min-height: 44px; }
+    .brand { font-size: 21px; font-weight: 780; letter-spacing: -.06em; }
+    .back { font: 11px/1.4 var(--mono); letter-spacing: .08em; }
+    .project {
+      max-width: 1380px;
+      margin-inline: auto;
+      padding: clamp(28px, 5vw, 60px) var(--gutter) 70px;
+    }
+    .intro { align-items: end; margin-bottom: 22px; }
+    h1 { font-size: clamp(48px, 10vw, 108px); line-height: .9; letter-spacing: -.085em; }
+    .subtitle { color: var(--muted); font-size: clamp(16px, 2vw, 22px); }
+    .viewer-toolbar, .viewer-toolbar [role="group"] { display: flex; flex-wrap: wrap; }
+    .viewer-toolbar { justify-content: space-between; gap: 8px 20px; margin-bottom: 10px; }
+    .viewer-toolbar[hidden] { display: none; }
+    .viewer-toolbar [role="group"] { gap: 4px; }
+    .viewer-toolbar button {
+      min-height: 44px;
+      padding: 7px 10px;
+      border: 1px solid var(--rule);
+      background: transparent;
+      color: var(--silver);
+      font: 11px/1.35 var(--mono);
+      cursor: pointer;
+    }
+    .viewer-toolbar button:hover { border-color: var(--silver); }
+    .viewer-toolbar button[aria-pressed="true"] {
+      border-color: var(--silver);
+      background: var(--silver);
+      color: var(--blue);
+    }
+    .viewer {
+      position: relative;
+      min-height: 340px;
+      height: clamp(340px, 55vw, 550px);
+      overflow: hidden;
+      background: #abb6c8;
+      color: var(--blue);
+    }
+    .viewer.ready { cursor: grab; touch-action: none; }
+    .viewer.ready.aim { cursor: crosshair; touch-action: pan-y; }
+    .viewer.dragging { cursor: grabbing; }
+    .viewer canvas, .poster { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
+    .viewer canvas, .viewer.ready .poster { visibility: hidden; }
+    .viewer.ready canvas { visibility: visible; }
+    .poster { object-fit: contain; }
+    .viewer-status {
+      position: absolute;
+      top: 13px;
+      left: clamp(10px, 2vw, 24px);
+      padding: 3px 6px;
+      background: #abb6c8;
+      font: 11px/1.5 var(--mono);
+      text-transform: uppercase;
+      pointer-events: none;
+    }
+    .reticle {
+      position: absolute;
+      width: 25px;
+      height: 25px;
+      border: 1px solid currentColor;
+      border-radius: 50%;
+      transform: translate(-50%, -50%);
+      pointer-events: none;
+    }
+    .reticle::before, .reticle::after {
+      content: "";
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      background: currentColor;
+      transform: translate(-50%, -50%);
+    }
+    .reticle::before { width: 31px; height: 1px; }
+    .reticle::after { width: 1px; height: 31px; }
+    .viewer-angles {
+      position: absolute;
+      right: clamp(10px, 2vw, 24px);
+      bottom: 13px;
+      left: clamp(10px, 2vw, 24px);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 4px;
+      margin: 0;
+      font: 11px/1.5 var(--mono);
+      font-variant-numeric: tabular-nums;
+      pointer-events: none;
+    }
+    .viewer-angles[hidden] { display: none; }
+    .viewer-angles div { display: flex; gap: 6px; padding: 3px 6px; background: #abb6c8; }
+    .viewer-angles dd { min-width: 4ch; margin: 0; text-align: end; }
+    .caption { margin-top: 11px; color: var(--muted); font-size: 13px; }
+    .project-notes { max-width: 65ch; margin-top: 28px; color: var(--muted); }
+    @media (max-width: 620px) {
+      .header { min-height: 62px; }
+      .viewer { height: 380px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="header">
+    <a class="brand" href="../index.html">IM</a>
+    <a class="back" href="../index.html#work">← SELECTED WORK</a>
+  </header>
+  <main class="project">
+    <header class="intro">
+      <h1>KTG PRO</h1>
+      <p class="subtitle">Next-generation thermal imaging gimbal</p>
+    </header>
+    <div id="ktg-pro-controls" class="viewer-toolbar" hidden>
+      <div role="group" aria-label="Interaction mode">
+        <button type="button" data-mode="aim" aria-pressed="true" aria-controls="ktg-pro-viewer">AIM CAMERA</button>
+        <button type="button" data-mode="orbit" aria-pressed="false" aria-controls="ktg-pro-viewer">ORBIT MODEL</button>
+        <button type="button" data-mode="explode" aria-pressed="false" aria-controls="ktg-pro-viewer">EXPLODED VIEW</button>
+      </div>
+      <div role="group" aria-label="Preset model views">
+        <button type="button" data-view="isometric" aria-pressed="true" aria-controls="ktg-pro-viewer">ISOMETRIC</button>
+        <button type="button" data-view="top" aria-pressed="false" aria-controls="ktg-pro-viewer">TOP</button>
+        <button type="button" data-view="front" aria-pressed="false" aria-controls="ktg-pro-viewer">FRONT</button>
+        <button type="button" data-view="right" aria-pressed="false" aria-controls="ktg-pro-viewer">RIGHT</button>
+      </div>
+    </div>
+    <div id="ktg-pro-viewer" class="viewer" role="region" tabindex="0" aria-label="Interactive KTG PRO gimbal" aria-describedby="ktg-pro-instructions">
+      <img class="poster" src="assets/ktg-pro-isometric.webp" width="1600" height="1120" alt="Front-right isometric view of the matte black KTG PRO thermal imaging gimbal inside its clear enclosure.">
+      <p id="ktg-pro-status" class="viewer-status" role="status">Loading 3D model…</p>
+      <span id="ktg-pro-reticle" class="reticle" aria-hidden="true" hidden></span>
+      <dl id="ktg-pro-angles" class="viewer-angles" aria-label="Gimbal angles" hidden>
+        <div><dt>Z · PAN</dt><dd id="ktg-pro-pan">0°</dd></div>
+        <div><dt>X · TILT</dt><dd id="ktg-pro-tilt">0°</dd></div>
+      </dl>
+    </div>
+    <p id="ktg-pro-instructions" class="caption">Move the pointer or tap to aim. Use the arrow keys to move or Home to center the camera.</p>
+    <p class="project-notes">KTG PRO is the next generation of KTG1 and uses the same thermal imaging camera. Within the clear enclosure, the matte black anodized gimbal pans ±75° on the Z axis and tilts ±45° on the X axis.</p>
+  </main>
+  <script defer src="assets/ktg1-renderer.js"></script>
+  <script defer src="assets/ktg-pro-model-data.js"></script>
+  <script defer src="ktg-pro.js"></script>
+</body>
+</html>

@@ -28,6 +28,12 @@ a{color:inherit;text-decoration:none}button{color:inherit;font:inherit;cursor:po
 @media(max-width:650px){.title-stage{max-width:calc(100vw - 42px)}.title-orbit{filter:drop-shadow(0 0 7px color-mix(in srgb,var(--bl) 20%,transparent))}}
 @media(prefers-reduced-motion:reduce){.orbit-disc{animation:none!important}.title-orbit,.copy h1{transition-duration:.01ms!important}}
 
+#contact h2 { margin: 0 0 10px; color: var(--ag); font: 10px/1.4 monospace; letter-spacing: .07em; }
+#contact p { margin: 0 0 5px; color: var(--ag); font-size: 14px; line-height: 1.5; }
+#contact p:last-child { margin-bottom: 0; }
+#contact p span { margin-inline-end: .45em; font: inherit; color: inherit; letter-spacing: normal; }
+#contact a { text-decoration: underline; text-underline-offset: .22em; overflow-wrap: anywhere; }
+
 /* Mindfulness Pad / selected research */
 .research-feature {
   padding: clamp(30px, 5vw, 64px) clamp(23px, 5vw, 86px);
@@ -109,6 +115,8 @@ a{color:inherit;text-decoration:none}button{color:inherit;font:inherit;cursor:po
   object-fit: contain;
   background: #f0f2f8;
 }
+.work-feature-card + .work-feature-card { border-top: 0; }
+.work-feature-card--pro img { background: #abb6c8; }
 .work-feature-copy { display: grid; align-content: center; gap: 12px; }
 .work-feature-copy h3 {
   margin: 0;
@@ -150,16 +158,29 @@ a{color:inherit;text-decoration:none}button{color:inherit;font:inherit;cursor:po
 <section class="works-feature" id="work" lang="en" aria-labelledby="works-title">
   <h2 id="works-title">Selected work</h2>
   <a class="work-feature-card" href="works/ktg1.html" aria-labelledby="ktg1-card-title ktg1-card-link">
-    <img src="works/assets/ktg1-stainless-pcb.png" width="1200" height="840" loading="lazy" decoding="async"
-         alt="KTG1 gimbal with its camera suspended between the two metal arms.">
+    <img src="works/assets/ktg1-isometric.webp" width="1600" height="1120" loading="lazy" decoding="async"
+         alt="Front-left isometric view of the KTG1 thermal imaging gimbal and its blue bracket.">
     <div class="work-feature-copy">
       <h3 id="ktg1-card-title">KTG1</h3>
       <p>Gimbal mechanism design</p>
       <span id="ktg1-card-link" class="work-feature-label">EXPLORE IN 3D ↗</span>
     </div>
   </a>
+  <a class="work-feature-card work-feature-card--pro" href="works/ktg-pro.html" aria-labelledby="ktg-pro-card-title ktg-pro-card-link">
+    <img src="works/assets/ktg-pro-isometric.webp" width="1600" height="1120" loading="lazy" decoding="async"
+         alt="Front-right isometric view of the matte black KTG PRO thermal imaging gimbal.">
+    <div class="work-feature-copy">
+      <h3 id="ktg-pro-card-title">KTG PRO</h3>
+      <p>Next-generation thermal imaging gimbal</p>
+      <span id="ktg-pro-card-link" class="work-feature-label">EXPLORE IN 3D &#8599;</span>
+    </div>
+  </a>
 </section>
-<section class="notes"><span id="contact"><b>CONTACT</b> — PLACEHOLDER</span><span id="about"><b>ABOUT</b> — IM</span></section></main></div>
+<section class="notes"><section id="contact" aria-labelledby="contact-title">
+  <h2 id="contact-title">CONTACT</h2>
+  <p><span lang="zh-Hant">匡智顯</span> CHIH HSIEN KUANG</p>
+  <p><a href="mailto:kuang552688@gmail.com">kuang552688@gmail.com</a></p>
+</section><span id="about"><b>ABOUT</b> — IM</span></section></main></div>
 <script>
 (()=>{
 'use strict';
