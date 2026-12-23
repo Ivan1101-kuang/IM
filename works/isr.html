@@ -1,0 +1,263 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Aim the ISR gimbal with your pointer, orbit its 3D model, and compare four lens illustrations.">
+  <meta name="theme-color" content="#080808">
+  <title>ISR — IM</title>
+  <link rel="stylesheet" href="assets/gimbal-views.css">
+  <style>
+    :root {
+      color-scheme: dark;
+      --silver: #e8ebf0;
+      --muted: #afb7c4;
+      --blue: #161599;
+      --rule: rgba(232, 235, 240, .17);
+      --gutter: clamp(18px, 5vw, 76px);
+      --mono: ui-monospace, Consolas, monospace;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: #080808;
+      color: var(--silver);
+      font: 15px/1.6 Inter, "Helvetica Neue", Arial, sans-serif;
+    }
+    h1, p { margin: 0; }
+    a { color: inherit; text-decoration: none; }
+    :focus-visible { outline: 2px solid var(--silver); outline-offset: 3px; }
+    .header, .intro {
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px 24px;
+    }
+    .header {
+      min-height: 78px;
+      align-items: center;
+      padding: 10px var(--gutter);
+      border-bottom: 1px solid var(--rule);
+    }
+    .header a { display: inline-flex; align-items: center; min-height: 44px; }
+    .brand { font-size: 21px; font-weight: 780; letter-spacing: -.06em; }
+    .back { font: 11px/1.4 var(--mono); letter-spacing: .08em; }
+    .project {
+      max-width: 1380px;
+      margin-inline: auto;
+      padding: clamp(28px, 5vw, 60px) var(--gutter) 70px;
+    }
+    .intro { align-items: end; margin-bottom: 22px; }
+    h1 { font-size: clamp(48px, 10vw, 108px); line-height: .9; letter-spacing: -.085em; }
+    .subtitle { color: var(--muted); font-size: clamp(16px, 2vw, 22px); }
+    .viewer-toolbar, .viewer-toolbar [role="group"] { display: flex; flex-wrap: wrap; gap: 4px; }
+    .viewer-toolbar { justify-content: space-between; gap: 8px 12px; margin-bottom: 10px; }
+    .viewer-toolbar[hidden] { display: none; }
+    .viewer-toolbar button {
+      min-height: 44px;
+      padding: 7px 10px;
+      border: 1px solid var(--rule);
+      background: transparent;
+      color: var(--silver);
+      font: 11px/1.35 var(--mono);
+      cursor: pointer;
+    }
+    .viewer-toolbar button:hover { border-color: var(--silver); }
+    .viewer-toolbar button[aria-pressed="true"] {
+      border-color: var(--silver);
+      background: var(--silver);
+      color: var(--blue);
+    }
+    .instrument { display: grid; grid-template-columns: minmax(0, 2.25fr) minmax(270px, 1fr); gap: clamp(16px, 2vw, 26px); align-items: start; }
+    .viewer {
+      position: relative;
+      height: clamp(360px, 58vw, 640px);
+      overflow: hidden;
+      background: #f0f2f8;
+      color: var(--blue);
+    }
+    .viewer.ready { cursor: grab; touch-action: none; }
+    .viewer.ready.aim { cursor: crosshair; touch-action: pan-y; }
+    .viewer.dragging { cursor: grabbing; }
+    .viewer canvas, .poster { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
+    .viewer canvas, .viewer.ready .poster { visibility: hidden; }
+    .viewer.ready canvas { visibility: visible; }
+    .poster { object-fit: contain; }
+    .viewer-status {
+      position: absolute;
+      top: 13px;
+      left: clamp(10px, 2vw, 24px);
+      padding: 3px 6px;
+      background: #f0f2f8;
+      font: 11px/1.5 var(--mono);
+      text-transform: uppercase;
+      pointer-events: none;
+    }
+    .caption { margin-top: 11px; color: var(--muted); font-size: 13px; }
+    .aim-reticle {
+      position: absolute;
+      width: 22px;
+      height: 22px;
+      transform: translate(-50%, -50%);
+      border: 1px solid currentColor;
+      border-radius: 50%;
+      pointer-events: none;
+    }
+    .aim-reticle::after {
+      content: "";
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 4px;
+      height: 4px;
+      transform: translate(-50%, -50%);
+      border-radius: 50%;
+      background: currentColor;
+    }
+    .lens-picker {
+      position: absolute;
+      z-index: 1;
+      top: 12px;
+      right: clamp(8px, 2vw, 18px);
+      display: flex;
+      gap: 4px;
+    }
+    .lens-picker[hidden] { display: none; }
+    .lens-picker button {
+      display: grid;
+      place-items: center;
+      width: clamp(35px, 5vw, 44px);
+      height: 44px;
+      padding: 0;
+      border: 1px solid rgba(22, 21, 153, .24);
+      border-radius: 4px;
+      background: rgba(240, 242, 248, .96);
+      color: var(--blue);
+      cursor: pointer;
+    }
+    .lens-picker button:hover { border-color: var(--blue); }
+    .lens-picker button[aria-pressed="true"] { background: var(--blue); color: white; }
+    .lens-picker button:focus-visible { outline-color: var(--blue); }
+    .lens-picker svg { width: 22px; height: 22px; pointer-events: none; }
+    .lens-panel { min-width: 0; padding: clamp(14px, 1.5vw, 20px); border: 1px solid var(--rule); }
+    .lens-panel:focus-within { border-color: #525461; }
+    .lens-panel h2 { margin: 0 0 12px; font-size: clamp(19px, 2vw, 25px); line-height: 1.15; }
+    .lens-compare {
+      min-height: 44px;
+      padding: 6px 9px;
+      border: 1px solid var(--rule);
+      background: transparent;
+      color: var(--silver);
+      text-align: left;
+      font: 11px/1.4 var(--mono);
+      cursor: pointer;
+    }
+    .lens-compare[aria-pressed="true"] {
+      border-color: var(--silver);
+      background: var(--silver);
+      color: var(--blue);
+    }
+    .lens-compare:hover { border-color: var(--silver); }
+    .lens-copy h3 { margin: 0 0 4px; font-size: 17px; line-height: 1.2; }
+    .lens-copy p, .lens-note { color: var(--muted); font-size: 13px; }
+    .lens-frames { display: grid; grid-template-columns: minmax(0, 1fr); gap: 9px; margin-top: 14px; }
+    .lens-frames.compare { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .lens-frames figure { min-width: 0; margin: 0; }
+    .lens-frames canvas { display: block; width: 100%; height: auto; background: #242732; }
+    .lens-frames figcaption { padding-top: 5px; color: var(--silver); font: 10px/1.4 var(--mono); }
+    .lens-compare { width: 100%; margin-top: 12px; text-align: center; }
+    .thermal-key { margin-top: 12px; font: 10px/1.4 var(--mono); color: var(--muted); }
+    .thermal-key:not([hidden]) { display: flex; align-items: center; justify-content: space-between; gap: 9px; }
+    .thermal-key span { flex: 1; height: 6px; background: linear-gradient(90deg, #241451, #673394, #bc4278, #f68552, #fff4ab); }
+    .lens-note { margin-top: 10px; }
+    .lens-credit { margin-top: 9px; color: var(--muted); font-size: 11px; }
+    .lens-credit a { text-decoration: underline; text-underline-offset: 2px; }
+    @media (max-width: 850px) {
+      .instrument { grid-template-columns: minmax(0, 1fr); }
+    }
+    @media (max-width: 620px) {
+      .header { min-height: 62px; }
+      .viewer-status { top: auto; bottom: 13px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="header">
+    <a class="brand" href="../index.html">IM</a>
+    <a class="back" href="../index.html#work">← SELECTED WORK</a>
+  </header>
+  <main class="project">
+    <header class="intro">
+      <h1>ISR</h1>
+      <p class="subtitle">Gimbal mechanism design</p>
+    </header>
+    <div class="instrument">
+      <div>
+        <div id="isr-controls" class="viewer-toolbar" hidden>
+          <div role="group" aria-label="Interaction mode">
+            <button type="button" data-mode="aim" aria-pressed="true" aria-controls="isr-viewer">AIM CAMERA</button>
+            <button type="button" data-mode="orbit" aria-pressed="false" aria-controls="isr-viewer">ORBIT MODEL</button>
+          </div>
+        </div>
+        <div class="viewer-layout">
+          <div id="isr-viewer" class="viewer" role="region" tabindex="0" aria-label="Interactive ISR gimbal" aria-describedby="isr-instructions">
+            <img class="poster" src="assets/isr-isometric.webp" width="1600" height="1120" alt="Front-left isometric view of the ISR gimbal.">
+            <p id="isr-status" class="viewer-status" role="status">Loading 3D model…</p>
+            <span id="isr-reticle" class="aim-reticle" aria-hidden="true" hidden></span>
+            <div class="lens-picker" role="group" aria-label="Select a lens" hidden>
+              <button type="button" data-lens="tele" aria-label="CEO Tele" title="CEO Tele" aria-controls="isr-lenses">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10" cy="10" r="5.5"/><path d="m14 14 5 5M8 10h4m-2-2v4"/></svg>
+              </button>
+              <button type="button" data-lens="thermal" aria-label="CEO Thermal" title="CEO Thermal" aria-controls="isr-lenses">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M7 19c-1.7-2.2-1.7-4.4 0-7s1.7-4.8 0-7m5 14c-1.7-2.2-1.7-4.4 0-7s1.7-4.8 0-7m5 14c-1.7-2.2-1.7-4.4 0-7s1.7-4.8 0-7"/></svg>
+              </button>
+              <button type="button" data-lens="ct35" aria-label="CT11 35 mm, narrower view" title="CT11 35 mm · Narrower view" aria-controls="isr-lenses">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2" opacity=".48"/><rect x="8" y="9" width="8" height="6" rx=".7"/></svg>
+              </button>
+              <button type="button" data-lens="ct13" aria-label="CT11 13.4 mm, wider view" title="CT11 13.4 mm · Wider view" aria-controls="isr-lenses">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M11 12H6m2-2-2 2 2 2m5-2h5m-2-2 2 2-2 2"/></svg>
+              </button>
+            </div>
+          </div>
+          <div class="view-thumbnails" role="group" aria-label="Preset model views" hidden>
+            <button type="button" data-view="isometric" aria-controls="isr-viewer" aria-pressed="false" aria-label="Isometric view">
+              <img src="assets/isr-view-isometric.webp" width="240" height="180" alt="">
+            </button>
+            <button type="button" data-view="top" aria-controls="isr-viewer" aria-pressed="false" aria-label="Top view">
+              <img src="assets/isr-view-top.webp" width="240" height="180" alt="">
+            </button>
+            <button type="button" data-view="front" aria-controls="isr-viewer" aria-pressed="false" aria-label="Front view">
+              <img src="assets/isr-view-front.webp" width="240" height="180" alt="">
+            </button>
+            <button type="button" data-view="right" aria-controls="isr-viewer" aria-pressed="false" aria-label="Right view">
+              <img src="assets/isr-view-right.webp" width="240" height="180" alt="">
+            </button>
+          </div>
+        </div>
+        <p id="isr-instructions" class="caption" hidden></p>
+        <noscript><p class="caption">Enable JavaScript to rotate the model.</p></noscript>
+      </div>
+      <section id="isr-lenses" class="lens-panel" aria-labelledby="isr-lenses-title" hidden>
+        <h2 id="isr-lenses-title">Lens preview</h2>
+        <div class="lens-copy" aria-live="polite">
+          <h3 id="isr-lens-title"></h3>
+          <p id="isr-lens-description"></p>
+        </div>
+        <div class="lens-frames" id="isr-lens-frames">
+          <figure><canvas width="640" height="360" role="img"></canvas><figcaption></figcaption></figure>
+          <figure hidden><canvas width="640" height="360" role="img"></canvas><figcaption></figcaption></figure>
+        </div>
+        <button type="button" class="lens-compare" id="isr-lens-compare" aria-controls="isr-lens-frames">COMPARE 13.4 MM AND 35 MM</button>
+        <div class="thermal-key" id="isr-thermal-key" hidden>COOL <span aria-hidden="true"></span> WARM</div>
+        <p class="lens-note" id="isr-lens-note"></p>
+        <p class="lens-credit">Kingfisher photo by <a href="https://commons.wikimedia.org/wiki/File:Common_kingfisher_on_a_branch_01.jpg">Alexis Lours</a> · <a href="https://creativecommons.org/licenses/by/2.0/">CC BY 2.0</a> · Cropped and recolored for demonstration</p>
+      </section>
+    </div>
+  </main>
+  <script defer src="assets/ktg1-renderer.js"></script>
+  <script defer src="assets/isr-model-data.js"></script>
+  <script defer src="isr-scene.js"></script>
+  <script defer src="assets/gimbal-views.js"></script>
+  <script defer src="isr.js"></script>
+</body>
+</html>

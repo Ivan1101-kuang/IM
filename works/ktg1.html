@@ -3,9 +3,10 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Explore the KTG1 thermal imaging gimbal. Aim the camera, orbit the model, or open the exploded view.">
+  <meta name="description" content="Explore the KTG thermal imaging gimbal. Aim the camera, orbit the model, or open the exploded view.">
   <meta name="theme-color" content="#080808">
-  <title>KTG1 — IM</title>
+  <title>KTG — IM</title>
+  <link rel="stylesheet" href="assets/gimbal-views.css">
   <style>
     :root {
       color-scheme: dark;
@@ -173,7 +174,7 @@
   </header>
   <main class="project">
     <header class="intro">
-      <h1>KTG1</h1>
+      <h1>KTG</h1>
       <p class="subtitle">Two-axis thermal imaging gimbal</p>
     </header>
     <div id="ktg1-controls" class="viewer-toolbar" hidden>
@@ -182,21 +183,31 @@
         <button type="button" data-mode="orbit" aria-controls="ktg1-viewer" aria-pressed="false">ORBIT MODEL</button>
         <button type="button" id="ktg1-explode" aria-controls="ktg1-viewer" aria-pressed="false">EXPLODED VIEW</button>
       </div>
-      <div role="group" aria-label="Preset model views">
-        <button type="button" data-view="isometric" aria-controls="ktg1-viewer" aria-pressed="false">ISOMETRIC</button>
-        <button type="button" data-view="top" aria-controls="ktg1-viewer" aria-pressed="false">TOP</button>
-        <button type="button" data-view="front" aria-controls="ktg1-viewer" aria-pressed="false">FRONT</button>
-        <button type="button" data-view="right" aria-controls="ktg1-viewer" aria-pressed="false">RIGHT</button>
-      </div>
     </div>
-    <div id="ktg1-viewer" class="viewer" role="region" tabindex="0" aria-label="Interactive KTG1 gimbal" aria-describedby="ktg1-instructions">
-      <img class="poster" src="assets/ktg1-isometric.webp" width="1600" height="1120" alt="Front-left isometric view of the KTG1 thermal imaging gimbal and its blue bracket.">
-      <p id="ktg1-status" class="viewer-status" role="status">Loading 3D model…</p>
-      <span id="ktg1-reticle" class="reticle" aria-hidden="true" hidden></span>
-      <dl class="angles" aria-label="Gimbal angle" aria-live="off">
-        <div><dt>Z · PAN</dt><dd id="ktg1-pan">0°</dd></div>
-        <div><dt>X · TILT</dt><dd id="ktg1-tilt">0°</dd></div>
-      </dl>
+    <div class="viewer-layout">
+      <div id="ktg1-viewer" class="viewer" role="region" tabindex="0" aria-label="Interactive KTG gimbal" aria-describedby="ktg1-instructions">
+        <img class="poster" src="assets/ktg1-isometric.webp" width="1600" height="1120" alt="Front-left isometric view of the KTG thermal imaging gimbal and its blue bracket.">
+        <p id="ktg1-status" class="viewer-status" role="status">Loading 3D model…</p>
+        <span id="ktg1-reticle" class="reticle" aria-hidden="true" hidden></span>
+        <dl class="angles" aria-label="Gimbal angle" aria-live="off">
+          <div><dt>Z · PAN</dt><dd id="ktg1-pan">0°</dd></div>
+          <div><dt>X · TILT</dt><dd id="ktg1-tilt">0°</dd></div>
+        </dl>
+      </div>
+      <div class="view-thumbnails" role="group" aria-label="Preset model views" hidden>
+        <button type="button" data-view="isometric" aria-controls="ktg1-viewer" aria-pressed="false" aria-label="Isometric view">
+          <img src="assets/ktg1-view-isometric.webp" width="240" height="180" alt="">
+        </button>
+        <button type="button" data-view="top" aria-controls="ktg1-viewer" aria-pressed="false" aria-label="Top view">
+          <img src="assets/ktg1-view-top.webp" width="240" height="180" alt="">
+        </button>
+        <button type="button" data-view="front" aria-controls="ktg1-viewer" aria-pressed="false" aria-label="Front view">
+          <img src="assets/ktg1-view-front.webp" width="240" height="180" alt="">
+        </button>
+        <button type="button" data-view="right" aria-controls="ktg1-viewer" aria-pressed="false" aria-label="Right view">
+          <img src="assets/ktg1-view-right.webp" width="240" height="180" alt="">
+        </button>
+      </div>
     </div>
     <p id="ktg1-instructions" class="caption">Move your pointer or tap near the viewport edges to reach the gimbal’s limits. Use the arrow keys to adjust the aim or Home to center it.</p>
     <section class="mechanism">
@@ -210,6 +221,7 @@
   </main>
   <script defer src="assets/ktg1-renderer.js"></script>
   <script defer src="assets/ktg1-model-data.js"></script>
+  <script defer src="assets/gimbal-views.js"></script>
   <script defer src="ktg1.js"></script>
 </body>
 </html>

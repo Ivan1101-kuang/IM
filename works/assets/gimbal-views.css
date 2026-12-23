@@ -1,0 +1,43 @@
+.viewer-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
+}
+
+.view-thumbnails {
+  display: grid;
+  gap: clamp(5px, .8vw, 9px);
+  width: clamp(54px, 13vw, 98px);
+  margin-inline-start: clamp(6px, 1vw, 12px);
+}
+
+.view-thumbnails[hidden] { display: none; }
+
+.view-thumbnails button {
+  display: grid;
+  align-items: center;
+  min-height: 44px;
+  padding: 0;
+  border: 2px solid var(--rule);
+  background: #f0f2f8;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.view-thumbnails img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.view-thumbnails button:hover { border-color: var(--silver); }
+
+.view-thumbnails button[aria-pressed="true"] {
+  border-color: var(--blue);
+  box-shadow: 0 0 0 1px var(--silver);
+}
+
+.view-thumbnails button:focus-visible {
+  outline: 2px solid var(--silver);
+  outline-offset: 2px;
+}

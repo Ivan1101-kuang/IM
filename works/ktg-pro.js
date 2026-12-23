@@ -88,7 +88,6 @@
 
   function runViewer(renderer, scene, camera, rig, Vector3) {
     const modeButtons = toolbar.querySelectorAll('[data-mode]');
-    const viewButtons = toolbar.querySelectorAll('[data-view]');
     const right = new Vector3();
     const direction = new Vector3();
     const target = new Vector3();
@@ -253,30 +252,35 @@
       queueAnimation();
     }
 
-    function indicateView(view) {
-      for (const button of viewButtons) button.setAttribute('aria-pressed', String(button.dataset.view === view));
-    }
-
     function selectView(view) {
       [azimuth, elevation] = views[view];
-      indicateView(view);
       render();
     }
 
     function orbitBy(dx, dy) {
       azimuth = (azimuth + dx) % 360;
       elevation = Math.max(-90, Math.min(90, elevation + dy));
-      indicateView(null);
       render();
     }
 
+    const clearThumbnail = globalThis.mountGimbalViewThumbnails(viewer, {
+      capture: () => ({ mode, azimuth, elevation, panTarget, tiltTarget }),
+      show(view) {
+        setMode('orbit');
+        selectView(view);
+      },
+      restore(saved) {
+        setMode(saved.mode);
+        azimuth = saved.azimuth;
+        elevation = saved.elevation;
+        panTarget = saved.panTarget;
+        tiltTarget = saved.tiltTarget;
+      },
+    });
     for (const button of modeButtons) button.addEventListener('click', () => {
+      clearThumbnail();
       const nextMode = button.dataset.mode;
       setMode(nextMode === 'explode' && mode === 'explode' ? 'orbit' : nextMode);
-    });
-    for (const button of viewButtons) button.addEventListener('click', () => {
-      if (mode === 'aim') setMode('orbit');
-      selectView(button.dataset.view);
     });
     reducedMotion.addEventListener('change', queueAnimation);
     viewer.addEventListener('pointerdown', event => {
@@ -324,8 +328,12 @@
         panTarget = axis ? Math.max(-panLimit, Math.min(panLimit, panTarget + axis[0])) : 0;
         tiltTarget = axis ? Math.max(-tiltLimit, Math.min(tiltLimit, tiltTarget + axis[1])) : 0;
         queueAnimation();
-      } else if (axis) orbitBy(...axis);
-      else selectView('isometric');
+      } else if (axis) {
+        orbitBy(...axis);
+      } else {
+        clearThumbnail();
+        selectView('isometric');
+      }
     });
 
     toolbar.hidden = false;

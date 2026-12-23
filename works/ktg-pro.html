@@ -3,9 +3,10 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Explore KTG PRO, the next generation of the KTG1 thermal imaging gimbal, in an interactive 3D exploded view.">
+  <meta name="description" content="Explore KTG PRO, the next generation of the KTG thermal imaging gimbal, in an interactive 3D exploded view.">
   <meta name="theme-color" content="#080808">
   <title>KTG PRO — IM</title>
+  <link rel="stylesheet" href="assets/gimbal-views.css">
   <style>
     :root {
       color-scheme: dark;
@@ -156,27 +157,38 @@
         <button type="button" data-mode="orbit" aria-pressed="false" aria-controls="ktg-pro-viewer">ORBIT MODEL</button>
         <button type="button" data-mode="explode" aria-pressed="false" aria-controls="ktg-pro-viewer">EXPLODED VIEW</button>
       </div>
-      <div role="group" aria-label="Preset model views">
-        <button type="button" data-view="isometric" aria-pressed="true" aria-controls="ktg-pro-viewer">ISOMETRIC</button>
-        <button type="button" data-view="top" aria-pressed="false" aria-controls="ktg-pro-viewer">TOP</button>
-        <button type="button" data-view="front" aria-pressed="false" aria-controls="ktg-pro-viewer">FRONT</button>
-        <button type="button" data-view="right" aria-pressed="false" aria-controls="ktg-pro-viewer">RIGHT</button>
+    </div>
+    <div class="viewer-layout">
+      <div id="ktg-pro-viewer" class="viewer" role="region" tabindex="0" aria-label="Interactive KTG PRO gimbal" aria-describedby="ktg-pro-instructions">
+        <img class="poster" src="assets/ktg-pro-isometric.webp" width="1600" height="1120" alt="Front-right isometric view of the matte black KTG PRO thermal imaging gimbal inside its clear enclosure.">
+        <p id="ktg-pro-status" class="viewer-status" role="status">Loading 3D model…</p>
+        <span id="ktg-pro-reticle" class="reticle" aria-hidden="true" hidden></span>
+        <dl id="ktg-pro-angles" class="viewer-angles" aria-label="Gimbal angles" hidden>
+          <div><dt>Z · PAN</dt><dd id="ktg-pro-pan">0°</dd></div>
+          <div><dt>X · TILT</dt><dd id="ktg-pro-tilt">0°</dd></div>
+        </dl>
+      </div>
+      <div class="view-thumbnails" role="group" aria-label="Preset model views" hidden>
+        <button type="button" data-view="isometric" aria-controls="ktg-pro-viewer" aria-pressed="false" aria-label="Isometric view">
+          <img src="assets/ktg-pro-view-isometric.webp" width="240" height="180" alt="">
+        </button>
+        <button type="button" data-view="top" aria-controls="ktg-pro-viewer" aria-pressed="false" aria-label="Top view">
+          <img src="assets/ktg-pro-view-top.webp" width="240" height="180" alt="">
+        </button>
+        <button type="button" data-view="front" aria-controls="ktg-pro-viewer" aria-pressed="false" aria-label="Front view">
+          <img src="assets/ktg-pro-view-front.webp" width="240" height="180" alt="">
+        </button>
+        <button type="button" data-view="right" aria-controls="ktg-pro-viewer" aria-pressed="false" aria-label="Right view">
+          <img src="assets/ktg-pro-view-right.webp" width="240" height="180" alt="">
+        </button>
       </div>
     </div>
-    <div id="ktg-pro-viewer" class="viewer" role="region" tabindex="0" aria-label="Interactive KTG PRO gimbal" aria-describedby="ktg-pro-instructions">
-      <img class="poster" src="assets/ktg-pro-isometric.webp" width="1600" height="1120" alt="Front-right isometric view of the matte black KTG PRO thermal imaging gimbal inside its clear enclosure.">
-      <p id="ktg-pro-status" class="viewer-status" role="status">Loading 3D model…</p>
-      <span id="ktg-pro-reticle" class="reticle" aria-hidden="true" hidden></span>
-      <dl id="ktg-pro-angles" class="viewer-angles" aria-label="Gimbal angles" hidden>
-        <div><dt>Z · PAN</dt><dd id="ktg-pro-pan">0°</dd></div>
-        <div><dt>X · TILT</dt><dd id="ktg-pro-tilt">0°</dd></div>
-      </dl>
-    </div>
     <p id="ktg-pro-instructions" class="caption">Move the pointer or tap to aim. Use the arrow keys to move or Home to center the camera.</p>
-    <p class="project-notes">KTG PRO is the next generation of KTG1 and uses the same thermal imaging camera. Within the clear enclosure, the matte black anodized gimbal pans ±75° on the Z axis and tilts ±45° on the X axis.</p>
+    <p class="project-notes">KTG PRO is the next generation of KTG and uses the same thermal imaging camera. Within the clear enclosure, the matte black anodized gimbal pans ±75° on the Z axis and tilts ±45° on the X axis.</p>
   </main>
   <script defer src="assets/ktg1-renderer.js"></script>
   <script defer src="assets/ktg-pro-model-data.js"></script>
+  <script defer src="assets/gimbal-views.js"></script>
   <script defer src="ktg-pro.js"></script>
 </body>
 </html>

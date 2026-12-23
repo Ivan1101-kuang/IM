@@ -183,14 +183,12 @@
 
   function beginInteraction(renderer, scene, perspective, orthographic, rig) {
     const modeButtons = controls.querySelectorAll('[data-mode]');
-    const viewButtons = controls.querySelectorAll('[data-view]');
     const aimInstructions = instructions.textContent;
     const axisKeys = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, 1], ArrowDown: [0, -1] };
     const views = { isometric: [45, Math.atan(1 / Math.sqrt(2)) / degrees], top: [0, 90], front: [0, 0], right: [90, 0] };
     let mode = 'aim';
-    let preset = null;
-    let azimuth = 7.4;
-    let elevation = 4.5;
+    let preset = 'isometric';
+    let [azimuth, elevation] = views[preset];
     let aspect = 1;
     let drag = null;
     let pan = 0;
@@ -348,29 +346,43 @@
       requestDraw();
     }
 
-    function setPreset(nextPreset) {
-      preset = nextPreset;
-      for (const button of viewButtons) button.setAttribute('aria-pressed', String(button.dataset.view === preset));
-    }
-
     function selectView(view) {
-      setPreset(view);
+      preset = view;
       [azimuth, elevation] = views[view];
       requestDraw();
     }
 
     function orbitBy(horizontal, vertical) {
-      if (preset) setPreset(null);
+      preset = null;
       azimuth = (azimuth + horizontal) % 360;
       elevation = Math.max(-90, Math.min(90, elevation + vertical));
       requestDraw();
     }
 
-    for (const button of modeButtons) button.addEventListener('click', () => setMode(button.dataset.mode));
-    explodeButton.addEventListener('click', () => setExploded(!exploded));
-    for (const button of viewButtons) button.addEventListener('click', () => {
-      setMode('orbit');
-      selectView(button.dataset.view);
+    const clearThumbnail = globalThis.mountGimbalViewThumbnails(viewer, {
+      capture: () => ({ mode, preset, azimuth, elevation, exploded, panTarget, tiltTarget }),
+      show(view) {
+        if (exploded) setExploded(false);
+        setMode('orbit');
+        aim(0, 0);
+        selectView(view);
+      },
+      restore(saved) {
+        setMode(saved.mode);
+        if (saved.exploded) setExploded(true);
+        preset = saved.preset;
+        azimuth = saved.azimuth;
+        elevation = saved.elevation;
+        aim(saved.panTarget, saved.tiltTarget);
+      },
+    });
+    for (const button of modeButtons) button.addEventListener('click', () => {
+      clearThumbnail();
+      setMode(button.dataset.mode);
+    });
+    explodeButton.addEventListener('click', () => {
+      clearThumbnail();
+      setExploded(!exploded);
     });
     viewer.addEventListener('pointerdown', event => {
       if (mode !== 'orbit' || event.button !== 0 || !event.isPrimary) return;
@@ -405,6 +417,7 @@
       event.preventDefault();
       reticle.hidden = true;
       if (event.key === 'Home') {
+        clearThumbnail();
         if (mode === 'orbit') selectView('front');
         else aim(0, 0);
         return;
@@ -470,8 +483,8 @@
   }
 
   start().catch(error => {
-    console.warn('KTG1 interactive preview unavailable:', error);
+    console.warn('KTG interactive preview unavailable:', error);
     status.textContent = '3D preview unavailable · Still view shown';
-    instructions.textContent = 'The still view shows the KTG1 gimbal.';
+    instructions.textContent = 'The still view shows the KTG gimbal.';
   });
 })();
