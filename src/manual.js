@@ -86,7 +86,7 @@ function manualTopView(aircraft, frame) {
     const ctx = canvas.getContext('2d');
     const pixels = ctx.createImageData(width, height);
     const depth = new Float32Array(width * height).fill(-Infinity);
-    const span = Math.max(...frame.corners.flat().map(Math.abs)) + frame.propRadius;
+    const span = Math.max(...frame.corners.flat().map(Math.abs)) + Math.max(frame.propRadius, (guardSpec(getConfig())?.outer ?? 0) / 25.4);
     const scale = height * 0.46 / span;
     const centerX = width / 2, centerY = height / 2;
     aircraft.updateWorldMatrix(true, true);
@@ -216,7 +216,7 @@ function buildManualPages(config, checks, photo, englishMode) {
         [label('飛控電壓上限', 'FC limit'), config.fcMaxS + 'S'],
         [label('電池', 'Battery'), config.batS + 'S  /  ' + config.batCapacity + ' mAh  /  ' + config.batC + 'C'],
         [label('單芯內阻', 'Cell resistance'), config.batRi + ' mΩ'],
-        [label('全機重量', 'Total weight'), config.droneWeight + ' g'],
+        [label('全機重量', 'Total weight'), totalWeight(config) + ' g' + (guardSpec(config) ? label('（含防撞框 ', ' (guards ') + guardSpec(config).weight + label(' g）', ' g)') : '')],
         [label('推力效率', 'Thrust efficiency'), config.motorEff + ' g/W']
     ], 308);
     page.section(label('組裝前核對', 'Before assembly'), 660);

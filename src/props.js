@@ -37,6 +37,28 @@ const PROP_CLEAR = { stock: 45, max: 80, step: 5 };
 // Cross-section from leading (+0.5) to trailing (-0.5) edge, with its height as a share of the thickness.
 const BLADE_SECTION = [[.5, .12], [.47, .5], [.36, .86], [.18, 1], [-.04, .93], [-.26, .66], [-.44, .27], [-.5, .1], [-.44, 0], [-.2, .06], [.1, .07], [.36, 0], [.47, .02]];
 
+// The one-piece guard frame, with its origin at the middle of the aircraft on top of the arms.
+// `shift` is how far the motors have moved out since it was drawn: the hoops move with them, and
+// only the joints between the hoops stretch.
+function createGuardGeometry(frame, spec, motor, shift) {
+    const bytes = text => Uint8Array.from(atob(text), letter => letter.charCodeAt(0)).buffer;
+    const packed = new Int16Array(bytes(frame.positions)), positions = new Float32Array(packed.length);
+    const moved = (value, axis) => {
+        const inside = motor[axis] - spec.outer;
+        return value + shift[axis] * Math.max(-1, Math.min(1, value / inside));
+    };
+    for (let i = 0; i < packed.length; i += 3) {
+        positions[i] = moved(packed[i] / 100, 0) / 25.4;
+        positions[i + 1] = packed[i + 1] / 2540;
+        positions[i + 2] = moved(packed[i + 2] / 100, 1) / 25.4;
+    }
+    const geometry = new THREE.BufferGeometry();
+    geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+    geometry.setAttribute('normal', new THREE.BufferAttribute(new Int8Array(bytes(frame.normals)), 3, true));
+    geometry.setIndex(new THREE.BufferAttribute(new Uint16Array(bytes(frame.indices)), 1));
+    return geometry;
+}
+
 // Lengths are in scene inches, y up. `fit` says how far the blades may reach down over the bell and
 // `hub` is the hub's [radius, bottom, top]. Vertex alpha makes thin plastic lighter than thick.
 function createRealBlade(model, radius, pitch, direction, hub, fit, clear = PROP_CLEAR.stock) {

@@ -13,7 +13,7 @@
         .preset-card { min-width: 0; }
         :where(.preset-photo) { width: 100%; height: auto; }
     </style>
-    <link rel="stylesheet" href="src/site.css?v=b7fe1cd5808e">
+    <link rel="stylesheet" href="src/site.css?v=e8af1e8b4ef0">
 </head>
 <body>
     <svg class="icon-defs" aria-hidden="true" width="0" height="0">
@@ -128,6 +128,25 @@
                         <div class="field-row"><label class="field-label" for="propClear">槳葉透明度</label><output id="propClearValue" for="propClear">45%</output></div>
                         <input type="range" id="propClear" min="0" max="80" step="5" value="45" oninput="choosePropClear(this.value)">
                     </div>
+                    <div id="guardOption" hidden>
+                        <label class="check"><input type="checkbox" id="propGuard" aria-describedby="guardInfo" onchange="choosePropGuard(this.checked)"> 裝上防撞框</label>
+                        <div id="guardColors" hidden>
+                            <span class="field-label" id="guardColorLabel">防撞框顏色 <b id="guardColorName">黑色</b></span>
+                            <div class="swatches" role="radiogroup" aria-labelledby="guardColorLabel">
+                                <label class="swatch" style="--swatch: #2a2d31" title="黑色"><input type="radio" name="guardColor" id="guardColor-black" value="black" aria-label="黑色" checked onchange="chooseGuardColor(this.value)"></label>
+                                <label class="swatch" id="guardKitSwatch" style="--swatch: #d8652b" title="機身配色"><input type="radio" name="guardColor" id="guardColor-kit" value="kit" aria-label="機身配色" onchange="chooseGuardColor(this.value)"></label>
+                                <label class="swatch" style="--swatch: #f1f3f5" title="白色"><input type="radio" name="guardColor" id="guardColor-white" value="white" aria-label="白色" onchange="chooseGuardColor(this.value)"></label>
+                                <label class="swatch" style="--swatch: #d8323a" title="紅色"><input type="radio" name="guardColor" id="guardColor-red" value="red" aria-label="紅色" onchange="chooseGuardColor(this.value)"></label>
+                                <label class="swatch" style="--swatch: #f0762b" title="橘色"><input type="radio" name="guardColor" id="guardColor-orange" value="orange" aria-label="橘色" onchange="chooseGuardColor(this.value)"></label>
+                                <label class="swatch" style="--swatch: #f2c52e" title="黃色"><input type="radio" name="guardColor" id="guardColor-yellow" value="yellow" aria-label="黃色" onchange="chooseGuardColor(this.value)"></label>
+                                <label class="swatch" style="--swatch: #35b56a" title="綠色"><input type="radio" name="guardColor" id="guardColor-green" value="green" aria-label="綠色" onchange="chooseGuardColor(this.value)"></label>
+                                <label class="swatch" style="--swatch: #2f7de0" title="藍色"><input type="radio" name="guardColor" id="guardColor-blue" value="blue" aria-label="藍色" onchange="chooseGuardColor(this.value)"></label>
+                                <label class="swatch" style="--swatch: #8a55d6" title="紫色"><input type="radio" name="guardColor" id="guardColor-purple" value="purple" aria-label="紫色" onchange="chooseGuardColor(this.value)"></label>
+                                <label class="swatch" style="--swatch: #ec5fa4" title="粉色"><input type="radio" name="guardColor" id="guardColor-pink" value="pink" aria-label="粉色" onchange="chooseGuardColor(this.value)"></label>
+                            </div>
+                        </div>
+                        <p class="help" id="guardInfo"></p>
+                    </div>
                     <p class="help"><span id="propInfo"></span> <a class="link" id="propSource" target="_blank" rel="noopener" hidden>商品資料</a></p>
                     <p id="propRecommend" class="help"></p>
                     <p class="help" id="propGeometryHint"></p>
@@ -225,6 +244,7 @@
                     <div class="field">
                         <div class="field-row"><label class="field-label" for="droneWeight">全機重量</label><span class="num"><input type="number" id="droneWeight" min="100" max="3000" step="10" value="650" oninput="syncVal('weightSlider',this.value)"><i>g</i></span></div>
                         <input type="range" id="weightSlider" min="100" max="3000" step="10" value="650" aria-label="全機重量" oninput="syncVal('droneWeight',this.value)">
+                        <p class="help" id="guardWeight" hidden></p>
                     </div>
                 </div>
             </details>
@@ -447,11 +467,11 @@
     </div>
 </dialog>
 
-<script src="src/calculations.js?v=231306e38592"></script>
+<script src="src/calculations.js?v=21c939090cbe"></script>
 <script src="src/motors.js?v=8bce5028d62a"></script>
-<script src="src/props.js?v=45e80efd93e4"></script>
-<script src="src/app.js?v=56833ad71128"></script>
-<script src="src/language.js?v=a7f53b1010ae"></script>
-<script src="src/manual.js?v=b2c9d90056ea"></script>
+<script src="src/props.js?v=d1a0b863ec88"></script>
+<script src="src/app.js?v=cfc02c42856d"></script>
+<script src="src/language.js?v=0366e56551fc"></script>
+<script src="src/manual.js?v=cc0c1d6e8d73"></script>
 </body>
 </html>

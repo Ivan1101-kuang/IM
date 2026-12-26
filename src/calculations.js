@@ -36,12 +36,12 @@ const FLIGHT = {
 function estimateEndurance(config) {
     const { nominalVoltage, resistance, motorRating, efficiency, batteryAh } = readLoadInputs(config);
     const diameter = Number(config.propDiameter === 'auto' ? config.sizeType : config.propDiameter) * 0.0254;
-    const force = Number(config.droneWeight) / 1000 * 9.81, area = Math.PI * diameter * diameter;   // four disks
+    const force = totalWeight(config) / 1000 * 9.81, area = Math.PI * diameter * diameter;   // four disks
     const hoverPower = Math.sqrt(force ** 3 / (2 * FLIGHT.airDensity * area)) / FLIGHT.efficiency;
     const peak = motorRating * 4;
     // Without thrust to lift the craft at full load there is no flight to time.
     const full = estimateLoad({ nominalVoltage, resistance, motorRating, ratio: 1, efficiency });
-    const flies = full.thrust * 4 > Number(config.droneWeight);
+    const flies = full.thrust * 4 > totalWeight(config);
     const timed = current => flies && current > 0 && current <= peak
         ? { current, minutes: batteryAh * FLIGHT.usable / current * 60 } : { current: null, minutes: null };
     // The pack sags under load, so solve power = (V - R·I)·I for the current.
@@ -55,6 +55,24 @@ function estimateEndurance(config) {
     return { hoverPower, cruise, normal, hard };
 }
 const flightMinutes = ({ minutes }) => minutes === null ? '—' : `${minutes.toFixed(1)} 分`;
+
+// Optional propeller guards: one frame per aircraft with all four hoops joined, designed in 3D Builds.
+// It is our own design, not a product. Sizes in mm, heights from the top of the arms. Each frame is
+// made for one propeller, and its weight is its volume in printed PA12 nylon.
+const GUARDS = {
+    freestyle4s: { frame: 'freestyle5', prop: 5, inner: 66.5, outer: 68.1, low: 15, high: 22.5, volume: 66.58 },
+    tiny35: { frame: 'tiny35', prop: 3.5, inner: 47.45, outer: 49.05, low: 10.5, high: 17.5, volume: 39.31 }
+};
+const GUARD_DENSITY = 1.01;   // g/cm3
+
+function guardSpec(config) {
+    const guard = config.propGuard === true && GUARDS[config.selectedPreset];
+    if (!guard) return null;
+    const diameter = Number(config.propDiameter === 'auto' ? config.sizeType : config.propDiameter);
+    return { ...guard, tipGap: guard.inner - diameter * 12.7, weight: Math.round(guard.volume * GUARD_DENSITY) };
+}
+// The weight field is the aircraft without guards.
+const totalWeight = config => Number(config.droneWeight) + (guardSpec(config)?.weight ?? 0);
 
 function readLoadInputs(config) {
     const cells = Number(config.batS);
@@ -94,8 +112,9 @@ function evaluateRules(input) {
 
 function calculatePerformance(config) {
     const { batS, customKV: kv, motorAmps: mAmps, escAmps: escA, batCapacity: cap,
-        batC: cRate, droneWeight: weight, propPitch: pitch, fcMaxS } =
+        batC: cRate, propPitch: pitch, fcMaxS } =
         Object.fromEntries(Object.entries(config).map(([key, value]) => [key, Number(value)]));
+    const weight = totalWeight(config);
     const maxV   = batS * 4.2;
     const nomV   = batS * 3.7;
     const rpm    = maxV * kv;
