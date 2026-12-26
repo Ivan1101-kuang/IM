@@ -1,603 +1,457 @@
-<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#080808"><title>IM</title><style>
-:root{--bk:#080808;--ag:#E8EBF0;--bl:#161599;--mid:#9BA2AD;--line:rgba(232,235,240,.17)}
-*{box-sizing:border-box}html{background:var(--bk);scroll-behavior:smooth}body{margin:0;color:var(--ag);background:var(--bk);font-family:Inter,"Helvetica Neue",Arial,"Microsoft JhengHei",sans-serif;-webkit-font-smoothing:antialiased}
-a{color:inherit;text-decoration:none}button{color:inherit;font:inherit;cursor:pointer}button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(--bl);outline-offset:3px}.shell{max-width:1720px;margin:auto;overflow:hidden}.head{display:flex;justify-content:space-between;align-items:center;padding:23px clamp(20px,4.4vw,76px);height:84px;border-bottom:1px solid var(--line);gap:20px}.brand{font-size:21px;font-weight:790;letter-spacing:-.06em;white-space:nowrap}.brand em{font-style:normal;font:9px monospace;letter-spacing:.12em;margin-left:16px;color:#8c949f}.nav{display:flex;gap:clamp(14px,2.2vw,34px);align-items:center}.nav a{font:10px monospace;letter-spacing:.07em;white-space:nowrap}.nav a:hover{color:var(--bl)}
-.hero{height:clamp(610px,70vw,830px);min-height:610px;position:relative;isolation:isolate;overflow:hidden;background:#fff;color:var(--bl)}#field{position:absolute;inset:0;width:100%;height:100%;display:block;z-index:1;cursor:crosshair;touch-action:pan-y}#currentGlow{position:absolute;inset:0;width:100%;height:100%;display:block;z-index:1;pointer-events:none}.hero:after{content:"";position:absolute;z-index:2;inset:0;background:linear-gradient(90deg,#fff 0%,rgba(255,255,255,.98) 6%,rgba(255,255,255,.8) 23%,rgba(255,255,255,.1) 52%,transparent 70%);pointer-events:none}.copy{position:absolute;z-index:3;top:29%;left:clamp(23px,5vw,86px);pointer-events:none}.toplabel{font:11px/1.6 monospace;letter-spacing:.12em}.copy h1{font-weight:750;font-size:clamp(50px,6.2vw,99px);letter-spacing:-.084em;line-height:.96;margin:25px 0 26px}.copy h1 span{display:block}.copy p{font-size:14px;line-height:1.8;max-width:350px}.cta{pointer-events:auto;display:inline-flex;gap:30px;margin-top:31px;font:11px monospace;letter-spacing:.1em;border-bottom:1px solid currentColor;padding:0 0 11px}.cta:hover{gap:42px}.meta{position:absolute;z-index:3;font:10px/1.8 monospace;letter-spacing:.1em;pointer-events:none}.metatop{top:36px;right:clamp(23px,4.4vw,76px);text-align:right}.metabl{bottom:26px;left:clamp(23px,5vw,86px)}.metabr{bottom:26px;right:clamp(23px,4.4vw,76px);text-align:right}.hint{position:absolute;z-index:3;bottom:101px;right:clamp(23px,7.1vw,130px);font:10px monospace;letter-spacing:.12em;pointer-events:none}.status{position:absolute;z-index:3;top:69px;right:clamp(23px,4.4vw,76px);font:10px monospace;letter-spacing:.1em}
-.notes{display:flex;gap:25px;justify-content:space-between;padding:25px clamp(23px,5vw,86px) 60px;border-top:1px solid var(--line);flex-wrap:wrap}.notes span{font:10px monospace;color:#7d8794;letter-spacing:.07em}.notes b{color:#E8EBF0;font-weight:400}.fallback{position:absolute;z-index:7;top:12px;left:12px;color:#e8ebf0;font:12px monospace;pointer-events:none}
-@media(max-width:980px){.brand em{display:none}.nav{gap:15px}.copy h1{font-size:clamp(47px,8vw,79px)}}
-@media(min-width:651px) and (max-width:1140px){.copy h1{font-size:clamp(44px,5.45vw,67px)}}
-@media(max-width:650px){.head{height:auto;display:block;padding:21px 18px 18px}.nav{justify-content:space-between;margin-top:23px;flex-wrap:wrap;gap:9px}.nav a{font-size:9px;letter-spacing:0}.hero{height:720px;min-height:700px}.copy{top:67px;left:21px}.copy h1{font-size:clamp(43px,10.5vw,65px)}.copy p{font-size:12px;max-width:290px}.hero:after{background:linear-gradient(#fff 0%,rgba(255,255,255,.64) 27%,transparent 50%,rgba(255,255,255,.3) 100%)}.metatop,.metabr{display:none}.hint{right:20px;bottom:111px;font-size:9px}.metabl{left:20px}.metabr{right:20px}.status{top:31px;right:20px}.notes{padding:23px 20px 55px}}
-@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+<!DOCTYPE html>
+<html lang="en" translate="no">
+<head>
+    <meta charset="UTF-8">
+    <meta name="google" content="notranslate">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title>旋翼智配 RotorConfig｜穿越機配置檢查與性能估算</title>
+    <meta name="description" content="自組穿越機配置檢查。調整機架、馬達、電調與電池，在 3D 預覽配置並查看推重比、續航與壓降估算。">
+    <meta name="theme-color" content="#100e19">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23100e19'/%3E%3Cpath d='M8 8l16 16M24 8L8 24' stroke='%23d2ff38' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E">
+    <style>
+        .icon { width: 18px; height: 18px; }
+        .preset-card { min-width: 0; }
+        :where(.preset-photo) { width: 100%; height: auto; }
+    </style>
+    <link rel="stylesheet" href="src/site.css?v=b7fe1cd5808e">
+</head>
+<body>
+    <svg class="icon-defs" aria-hidden="true" width="0" height="0">
+        <symbol id="icon-quad" viewBox="0 0 24 24"><path d="M7 7l10 10M7 17L17 7"/><rect x="10" y="9" width="4" height="6" rx="1" fill="currentColor"/><circle cx="5" cy="5" r="3.5"/><circle cx="5" cy="19" r="3.5"/><circle cx="19" cy="5" r="3.5"/><circle cx="19" cy="19" r="3.5"/></symbol>
+        <symbol id="icon-arm" viewBox="0 0 24 24"><circle cx="5" cy="17" r="3"/><circle cx="18" cy="5" r="3"/><path d="M8 15l8-8M4 10l7-7M4 6v4h4M7 3h4v4M12 21l9-9"/></symbol>
+        <symbol id="icon-diameter" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M5 12h14m-11-3-3 3 3 3m8-6 3 3-3 3"/></symbol>
+        <symbol id="icon-show" viewBox="0 0 24 24"><path d="M5 7l14 10M5 17 19 7"/><path d="M10 10h4l2 3-2 2h-4l-2-2z" fill="currentColor"/><ellipse cx="5" cy="7" rx="3.5" ry="2.3"/><ellipse cx="19" cy="7" rx="3.5" ry="2.3"/><ellipse cx="5" cy="17" rx="3.5" ry="2.3"/><ellipse cx="19" cy="17" rx="3.5" ry="2.3"/></symbol>
+        <symbol id="icon-side" viewBox="0 0 24 24"><path d="M2 8h7m6 0h7M5 8v4m14-4v4M3 12h18l-2 3H5zM9 12V9h6v3m-7 3-2 4m10-4 2 4M4 19h16"/></symbol>
+        <symbol id="icon-overlap" viewBox="0 0 24 24"><circle cx="8" cy="12" r="7"/><circle cx="16" cy="12" r="7"/><path d="m10 10 3-3m-4 8 6-6m-4 8 3-3"/></symbol>
+        <symbol id="icon-extend" viewBox="0 0 24 24"><path d="M3 3h6M3 3v6m0-6 6 6m6 6 6 6m-6 0h6v-6"/><circle cx="12" cy="12" r="2.5"/></symbol>
+        <symbol id="icon-shrink" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M4 12h6m-3-3 3 3-3 3m13-3h-6m3-3-3 3 3 3"/></symbol>
+        <symbol id="icon-undo" viewBox="0 0 24 24"><path d="M3 10h11a6 6 0 0 1 0 12h-3M9 4l-6 6 6 6"/></symbol>
+        <symbol id="icon-motor" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="3"/><path d="M12 2v4m0 12v4M2 12h4m12 0h4M5 5l3 3m8 8 3 3M5 19l3-3m8-8 3-3"/></symbol>
+        <symbol id="icon-board" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="2"/><rect x="9" y="9" width="6" height="6" rx="1"/><path d="M9 2v3m6-3v3M9 19v3m6-3v3M2 9h3m-3 6h3m14-6h3m-3 6h3"/></symbol>
+        <symbol id="icon-battery" viewBox="0 0 24 24"><rect x="3" y="6" width="17" height="12" rx="2"/><path d="M22 10v4M7 10v4m4-4v4m4-4v4"/></symbol>
+        <symbol id="icon-weight" viewBox="0 0 24 24"><path d="M8 8h8l5 13H3z"/><circle cx="12" cy="5" r="3"/><path d="M9 13h6m-3 0v4"/></symbol>
+        <symbol id="icon-thrust" viewBox="0 0 24 24"><path d="M12 2v9m-4-5 4-4 4 4M8 14h8l3 7H5z"/></symbol>
+        <symbol id="icon-timer" viewBox="0 0 24 24"><circle cx="12" cy="14" r="8"/><path d="M10 2h4m-2 0v4m6 2 2-2m-8 4v4l3 2"/></symbol>
+        <symbol id="icon-current" viewBox="0 0 24 24"><path d="M14 2 4 14h7l-1 8 10-12h-7z"/></symbol>
+        <symbol id="icon-compare" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M12 4v16M5 9h4m6 0h4M5 14h3m7 0h2"/></symbol>
+        <symbol id="icon-save" viewBox="0 0 24 24"><path d="M3 3h14l4 4v14H3zM7 3v6h9V3M7 21v-8h10v8"/></symbol>
+        <symbol id="icon-import" viewBox="0 0 24 24"><path d="M12 2v12m-5-5 5 5 5-5M3 14v7h18v-7"/></symbol>
+        <symbol id="icon-export" viewBox="0 0 24 24"><path d="M12 14V2m-5 5 5-5 5 5M3 14v7h18v-7"/></symbol>
+        <symbol id="icon-load" viewBox="0 0 24 24"><path d="M2 18V5h7l3 3h10l-3 12H3l3-9h14"/></symbol>
+        <symbol id="icon-sliders" viewBox="0 0 24 24"><path d="M3 6h5m4 0h9M3 12h10m4 0h4M3 18h3m4 0h11"/><circle cx="10" cy="6" r="2"/><circle cx="15" cy="12" r="2"/><circle cx="8" cy="18" r="2"/></symbol>
+        <symbol id="icon-blade2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="1.8"/><path transform="rotate(0 12 12)" fill="currentColor" stroke="none" d="M11 10C9 6 9 1 13 1c3 0 2 4 0 9Z"/><path transform="rotate(180 12 12)" fill="currentColor" stroke="none" d="M11 10C9 6 9 1 13 1c3 0 2 4 0 9Z"/></symbol>
+        <symbol id="icon-blade3" viewBox="0 0 24 24"><circle cx="12" cy="12" r="1.8"/><path transform="rotate(0 12 12)" fill="currentColor" stroke="none" d="M11 10C9 6 9 1 13 1c3 0 2 4 0 9Z"/><path transform="rotate(120 12 12)" fill="currentColor" stroke="none" d="M11 10C9 6 9 1 13 1c3 0 2 4 0 9Z"/><path transform="rotate(240 12 12)" fill="currentColor" stroke="none" d="M11 10C9 6 9 1 13 1c3 0 2 4 0 9Z"/></symbol>
+        <symbol id="icon-blade4" viewBox="0 0 24 24"><circle cx="12" cy="12" r="1.8"/><path transform="rotate(0 12 12)" fill="currentColor" stroke="none" d="M11 10C9 6 9 1 13 1c3 0 2 4 0 9Z"/><path transform="rotate(90 12 12)" fill="currentColor" stroke="none" d="M11 10C9 6 9 1 13 1c3 0 2 4 0 9Z"/><path transform="rotate(180 12 12)" fill="currentColor" stroke="none" d="M11 10C9 6 9 1 13 1c3 0 2 4 0 9Z"/><path transform="rotate(270 12 12)" fill="currentColor" stroke="none" d="M11 10C9 6 9 1 13 1c3 0 2 4 0 9Z"/></symbol>
+    </svg>
 
-/* V9: collision-relief spacing, curvature-adaptive line offsets, light overscan */
-.hero{background:#fff}.hero:after{background:linear-gradient(90deg,#fff 0%,rgba(255,255,255,.98) 6%,rgba(255,255,255,.91) 21%,rgba(255,255,255,.30) 43%,transparent 68%)}@media(max-width:650px){.hero:after{background:linear-gradient(#fff 0%,rgba(255,255,255,.70) 22%,transparent 45%,rgba(255,255,255,.16) 100%)}}
+<header>
+    <h1><strong>RotorConfig</strong></h1><span class="tagline">穿越機配置檢查與性能估算</span>
+    <div class="end"><button type="button" id="languageToggle" class="btn" aria-label="Switch to Traditional Chinese">中文</button><span class="save-state" id="saveStatus" role="status">自動儲存</span><button type="button" class="btn" onclick="openLibrary()"><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-compare"/></svg>配置管理與比較</button></div>
+    <nav class="tabs" aria-label="頁面區段"><button type="button" data-panel="viewer" onclick="showMobilePanel('viewer')">3D 預覽</button><button type="button" data-panel="config" onclick="showMobilePanel('config')">配置</button><button type="button" data-panel="results" onclick="showMobilePanel('results')">分析</button></nav>
+</header>
 
-/* V10.11 — same-size blue headline characters circulate in a dynamically sized ring. */
-.hero .copy .toplabel,.hero .copy p,.hero .copy .cta,.hero .status{transition:opacity .38s ease}
-.hero.title-mode .copy .toplabel,.hero.title-mode .copy p,.hero.title-mode .copy .cta,.hero.title-mode .status{opacity:0;pointer-events:none}
-.copy h1{color:var(--bl);text-shadow:0 0 16px color-mix(in srgb,var(--bl) 13%,transparent);transition:opacity .56s cubic-bezier(.18,.8,.22,1),filter .56s cubic-bezier(.18,.8,.22,1),transform .56s cubic-bezier(.18,.8,.22,1)}
-.title-stage{position:relative;display:block;width:max-content;max-width:calc(100vw - 36px);isolation:isolate;cursor:crosshair;pointer-events:auto;outline-offset:8px}
-.title-stage:focus-visible{outline:1px solid var(--bl);border-radius:4px}
-.title-orbit{position:absolute;z-index:2;top:50%;left:50%;width:var(--orbit-size,270px);height:var(--orbit-size,270px);opacity:0;pointer-events:none;transform:translate(-50%,-50%) scale(.73);transition:transform .75s cubic-bezier(.2,.85,.18,1),opacity .55s ease;filter:drop-shadow(0 0 10px color-mix(in srgb,var(--bl) 17%,transparent))}
-.orbit-disc{position:absolute;inset:0;animation:fluid-title-orbit 10.5s linear infinite;animation-play-state:paused;will-change:transform}
-.orbit-glyph{position:absolute;left:50%;top:50%;font-family:var(--orbit-family,Inter,"Helvetica Neue",Arial,sans-serif);font-weight:var(--orbit-weight,750);font-size:var(--orbit-font,90px);line-height:1;letter-spacing:0;color:var(--bl);white-space:pre;text-shadow:0 0 10px color-mix(in srgb,var(--bl) 22%,transparent);transform:translate(-50%,-50%) rotate(var(--angle)) translateY(calc(-1 * var(--radius)));transform-origin:center center;user-select:none}
-.title-stage.is-orbiting h1{opacity:0;filter:blur(4px);transform:scale(.93)}
-.title-stage.is-orbiting .title-orbit{opacity:1;transform:translate(-50%,-50%) scale(1)}
-.title-stage.is-orbiting .orbit-disc{animation-play-state:running}
-@keyframes fluid-title-orbit{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
-@media(max-width:650px){.title-stage{max-width:calc(100vw - 42px)}.title-orbit{filter:drop-shadow(0 0 7px color-mix(in srgb,var(--bl) 20%,transparent))}}
-@media(prefers-reduced-motion:reduce){.orbit-disc{animation:none!important}.title-orbit,.copy h1{transition-duration:.01ms!important}}
+<main data-mobile-panel="viewer">
+    <!-- ===== CONFIG ===== -->
+    <section id="config" class="panel" aria-labelledby="configTitle">
+        <div class="row"><h2 id="configTitle">選擇機型</h2><span class="muted" id="presetStatus"></span><button id="resetPreset" class="link" type="button" hidden onclick="applyPreset(selectedPreset)">恢復預設</button></div>
+        <div class="preset-cards" role="radiogroup" aria-labelledby="configTitle">
+            <button type="button" class="preset-card" data-preset-card="freestyle4s" role="radio" aria-checked="false" onclick="applyPreset('freestyle4s')"><img class="preset-photo" src="thumbnails/freestyle4s.png" width="360" height="208" alt=""><b>5" Freestyle</b><span class="pc-spec"></span></button>
+            <button type="button" class="preset-card" data-preset-card="race6s" role="radio" aria-checked="false" onclick="applyPreset('race6s')"><img class="preset-photo" src="thumbnails/race6s.png" width="360" height="208" alt=""><b>5" Race</b><span class="pc-spec"></span></button>
+            <button type="button" class="preset-card" data-preset-card="cine7s" role="radio" aria-checked="false" onclick="applyPreset('cine7s')"><img class="preset-photo" src="thumbnails/cine7s.png" width="360" height="208" alt=""><b>7" Long Range</b><span class="pc-spec"></span></button>
+            <button type="button" class="preset-card" data-preset-card="tiny35" role="radio" aria-checked="false" onclick="applyPreset('tiny35')"><img class="preset-photo" src="thumbnails/tiny35.png" width="360" height="208" alt=""><b>3.5" Tiny</b><span class="pc-spec"></span></button>
+        </div>
+        <button type="button" class="btn library-open" onclick="openLibrary()"><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-compare"/></svg>配置管理與比較</button>
+        <h2 class="settings-title">調整配置</h2>
+        <div class="settings">
+            <details class="acc" id="secProp" open>
+                <summary><b><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-blade3"/></svg>機臂與螺旋槳</b><em id="badgeProp" hidden></em><span id="sumProp"></span></summary>
+                <div class="fields">
+                    <div id="freestyleArm" class="field">
+                        <div id="armControls" class="field-row" hidden><label class="field-label" for="armValue"><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-arm"/></svg>機臂</label><span class="num"><input type="number" id="armValue" min="60" max="180" step="1" value="110" oninput="editArmLength(this)"><i>mm</i></span>
+                        <input type="range" id="armLength" min="60" max="180" value="110" step="1" aria-label="機臂長度，機身中心至馬達" oninput="setEl('armValue', this.value); scheduleSimulation()"></div>
+                        <p id="propClearance" class="help"></p>
+                        <output id="sideChange" class="gap-change" hidden></output>
+                        <details class="more"><summary>槳盤俯視圖與機身間距</summary>
+                            <svg id="propPlan" class="prop-plan" viewBox="-100 -100 200 200" aria-hidden="true"></svg>
+                            <p class="help" id="frameDimensions"></p>
+                            <p class="help" id="bodyClearance"></p>
+                        </details>
+                    </div>
+                    <div class="two">
+                        <div>
+                            <label class="field-label" for="propDiameter"><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-diameter"/></svg>槳徑</label>
+                            <select id="propDiameter" aria-describedby="propGeometryHint" onchange="changeQuickDiameter(this.value, true)">
+                                <option value="auto" selected>自動（依機架）</option>
+                                <option value="3">3 吋</option><option value="3.5">3.5 吋</option><option value="4">4 吋</option>
+                                <option value="5">5 吋</option><option value="5.5">5.5 吋</option><option value="6">6 吋</option>
+                                <option value="7">7 吋</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="field-label" for="propPitch">螺距</label>
+                            <select id="propPitch" onchange="updateSimulation()">
+                                <option value="2.5">2.5"</option>
+                                <option value="3.0">3.0"</option>
+                                <option value="3.6">3.6"</option>
+                                <option value="4.0" selected>4.0"</option>
+                                <option value="4.3">4.3"</option>
+                                <option value="4.5">4.5"</option>
+                                <option value="5.0">5.0"</option>
+                                <option value="5.1">5.1"</option>
+                                <option value="6.0">6.0"</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="field-row"><span class="field-label" id="bladeLabel">葉片數 <b id="bladeValue"></b></span>
+                        <div class="seg" role="group" aria-labelledby="bladeLabel">
+                            <button class="icon-only" type="button" id="blade2" aria-pressed="true" onclick="changeQuickBlade(2)" aria-label="2 葉" title="2 葉"><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-blade2"/></svg></button>
+                            <button class="icon-only" type="button" id="blade3" aria-pressed="false" onclick="changeQuickBlade(3)" aria-label="3 葉" title="3 葉"><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-blade3"/></svg></button>
+                            <button class="icon-only" type="button" id="blade4" aria-pressed="false" onclick="changeQuickBlade(4)" aria-label="4 葉" title="4 葉"><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-blade4"/></svg></button>
+                        </div>
+                    </div>
+                    <div class="field">
+                        <span class="field-label" id="propColorLabel">槳色 <b id="propColorName">預設</b></span>
+                        <div class="swatches" role="radiogroup" aria-labelledby="propColorLabel">
+                            <label class="swatch" id="stockSwatch" style="--swatch: #69737e" title="預設"><input type="radio" name="propColor" id="propColor-stock" value="stock" aria-label="預設" checked onchange="choosePropColor(this.value)"></label>
+                            <label class="swatch" style="--swatch: #2a2d31" title="黑色"><input type="radio" name="propColor" id="propColor-black" value="black" aria-label="黑色" onchange="choosePropColor(this.value)"></label>
+                            <label class="swatch" style="--swatch: #f1f3f5" title="白色"><input type="radio" name="propColor" id="propColor-white" value="white" aria-label="白色" onchange="choosePropColor(this.value)"></label>
+                            <label class="swatch" style="--swatch: #d8323a" title="紅色"><input type="radio" name="propColor" id="propColor-red" value="red" aria-label="紅色" onchange="choosePropColor(this.value)"></label>
+                            <label class="swatch" style="--swatch: #f0762b" title="橘色"><input type="radio" name="propColor" id="propColor-orange" value="orange" aria-label="橘色" onchange="choosePropColor(this.value)"></label>
+                            <label class="swatch" style="--swatch: #f2c52e" title="黃色"><input type="radio" name="propColor" id="propColor-yellow" value="yellow" aria-label="黃色" onchange="choosePropColor(this.value)"></label>
+                            <label class="swatch" style="--swatch: #35b56a" title="綠色"><input type="radio" name="propColor" id="propColor-green" value="green" aria-label="綠色" onchange="choosePropColor(this.value)"></label>
+                            <label class="swatch" style="--swatch: #2f7de0" title="藍色"><input type="radio" name="propColor" id="propColor-blue" value="blue" aria-label="藍色" onchange="choosePropColor(this.value)"></label>
+                            <label class="swatch" style="--swatch: #8a55d6" title="紫色"><input type="radio" name="propColor" id="propColor-purple" value="purple" aria-label="紫色" onchange="choosePropColor(this.value)"></label>
+                            <label class="swatch" style="--swatch: #ec5fa4" title="粉色"><input type="radio" name="propColor" id="propColor-pink" value="pink" aria-label="粉色" onchange="choosePropColor(this.value)"></label>
+                        </div>
+                    </div>
+                    <div class="field">
+                        <div class="field-row"><label class="field-label" for="propClear">槳葉透明度</label><output id="propClearValue" for="propClear">45%</output></div>
+                        <input type="range" id="propClear" min="0" max="80" step="5" value="45" oninput="choosePropClear(this.value)">
+                    </div>
+                    <p class="help"><span id="propInfo"></span> <a class="link" id="propSource" target="_blank" rel="noopener" hidden>商品資料</a></p>
+                    <p id="propRecommend" class="help"></p>
+                    <p class="help" id="propGeometryHint"></p>
+                    <p class="help">槳標示如 5148：前兩位是直徑（吋），後兩位是螺距 ×10。高螺距需要更大扭矩，要搭配較低 KV 馬達。</p>
+                </div>
+            </details>
+            <details class="acc" id="secFrame">
+                <summary><b><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-quad"/></svg>機架與電池串數</b><em id="badgeFrame" hidden></em><span id="sumFrame"></span></summary>
+                <div class="fields">
+                    <div class="two">
+                        <div>
+                            <label class="field-label" for="sizeType">機架尺寸</label>
+                            <select id="sizeType" onchange="resetArmLength(this.value); updateSimulation(); repaintAllSliders()">
+                                <option value="3.5">3.5 吋</option>
+                                <option value="5" selected>5 吋</option>
+                                <option value="7">7 吋</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="field-label" for="batS">電池串數</label>
+                            <select id="batS" onchange="updateSimulation()">
+                                <option value="4">4S（14.8V）</option>
+                                <option value="6" selected>6S（22.2V）</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+            </details>
+            <details class="acc" id="secMotor">
+                <summary><b><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-motor"/></svg>馬達</b><em id="badgeMotor" hidden></em><span id="sumMotor"></span></summary>
+                <div class="fields">
+                    <div>
+                        <button type="button" class="lib-toggle" id="motorLibBtn" aria-expanded="false" aria-controls="motorList" onclick="showMotorDB()">從真實馬達挑選</button>
+                        <div id="motorList" role="list"></div>
+                        <p class="help motor-info"><span id="motorInfo" role="status"></span> <a class="link" id="motorSource" target="_blank" rel="noopener" hidden>原廠資料</a></p>
+                        <p class="help caution" id="motorIssue" role="status" hidden></p>
+                    </div>
+                    <div class="field">
+                        <div class="field-row"><label class="field-label" for="customKV">KV 值</label><span class="num"><input type="number" id="customKV" min="100" max="6000" step="5" value="1800" oninput="syncVal('kvSlider',this.value)"></span></div>
+                        <input type="range" id="kvSlider" min="100" max="6000" step="50" value="1800" aria-label="KV 值" oninput="syncVal('customKV',this.value)">
+                        <p id="kvHint" class="help" role="status">計算中</p>
+                    </div>
+                    <div class="field">
+                        <div class="field-row"><label class="field-label" for="motorAmps">單顆電流上限</label><span class="num"><input type="number" id="motorAmps" min="1" max="100" step="0.1" value="40" oninput="syncVal('motorAmpsSlider',this.value)"><i>A</i></span></div>
+                        <input type="range" id="motorAmpsSlider" min="1" max="100" step="1" value="40" aria-label="單顆電流上限" oninput="syncVal('motorAmps',this.value)">
+                    </div>
+                    <p class="help">KV 是每伏特輸入的每分鐘轉速。高 KV 配高電壓時轉速極高，要配小螺距槳。</p>
+                </div>
+            </details>
+            <details class="acc" id="secEsc">
+                <summary><b><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-board"/></svg>電調與飛控</b><em id="badgeEsc" hidden></em><span id="sumEsc"></span></summary>
+                <div class="fields">
+                    <div class="field">
+                        <div class="field-row"><label class="field-label" for="escAmps">電調額定電流</label><span class="num"><input type="number" id="escAmps" min="10" max="150" step="5" value="50" oninput="syncVal('escSlider',this.value)"><i>A</i></span></div>
+                        <input type="range" id="escSlider" min="10" max="150" step="5" value="50" aria-label="電調額定電流" oninput="syncVal('escAmps',this.value)">
+                    </div>
+                    <div>
+                        <label class="field-label" for="fcMaxS">飛控最高支援電壓</label>
+                        <select id="fcMaxS" onchange="updateSimulation()">
+                            <option value="3">最高 3S</option>
+                            <option value="4">最高 4S</option>
+                            <option value="6" selected>最高 6S</option>
+                            <option value="8">最高 8S</option>
+                        </select>
+                    </div>
+                    <p class="help">電調要承受馬達峰值電流，建議選馬達最大電流的 1.2 倍以上。飛控有最高電壓限制，接入超規格電池會立即燒毀。</p>
+                </div>
+            </details>
+            <details class="acc" id="secBat">
+                <summary><b><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-battery"/></svg>電池</b><em id="badgeBat" hidden></em><span id="sumBat"></span></summary>
+                <div class="fields">
+                    <div class="field">
+                        <div class="field-row"><label class="field-label" for="batCapacity">容量</label><span class="num"><input type="number" id="batCapacity" min="300" max="5000" step="50" value="1300" oninput="syncVal('capSlider',this.value)"><i>mAh</i></span></div>
+                        <input type="range" id="capSlider" min="300" max="5000" step="50" value="1300" aria-label="容量" oninput="syncVal('batCapacity',this.value)">
+                    </div>
+                    <div class="field">
+                        <div class="field-row"><label class="field-label" for="batC">放電倍率</label><span class="num"><input type="number" id="batC" min="10" max="250" step="10" value="100" oninput="syncVal('cSlider',this.value)"><i>C</i></span></div>
+                        <input type="range" id="cSlider" min="10" max="250" step="10" value="100" aria-label="放電倍率" oninput="syncVal('batC',this.value)">
+                    </div>
+                    <div class="field">
+                        <div class="field-row"><label class="field-label" for="batRi">單芯內阻</label><span class="num"><input type="number" id="batRi" min="1" max="30" step="1" value="5" oninput="syncVal('riSlider',this.value)"><i>mΩ</i></span></div>
+                        <output id="sagChange" class="gap-change" hidden></output>
+                        <input type="range" id="riSlider" min="1" max="30" step="1" value="5" aria-label="單芯內阻" oninput="syncVal('batRi',this.value)">
+                    </div>
+                    <p class="help">最大放電電流 = 容量（Ah）× C 數，例如 1300mAh 100C = 130A。內阻越高，大油門時壓降越嚴重。</p>
+                </div>
+            </details>
+            <details class="acc" id="secWeight">
+                <summary><b><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-weight"/></svg>效率與重量</b><em id="badgeWeight" hidden></em><span id="sumWeight"></span></summary>
+                <div class="fields">
+                    <div class="field">
+                        <div class="field-row"><label class="field-label" for="motorEff">推力效率</label><span class="num"><input type="number" id="motorEff" min="2.0" max="6.0" step="0.1" value="4.0" oninput="syncVal('effSlider',this.value)"><i>g/W</i></span></div>
+                        <input type="range" id="effSlider" min="2.0" max="6.0" step="0.1" value="4.0" aria-label="推力效率" oninput="syncVal('motorEff',this.value)">
+                    </div>
+                    <div class="field">
+                        <div class="field-row"><label class="field-label" for="droneWeight">全機重量</label><span class="num"><input type="number" id="droneWeight" min="100" max="3000" step="10" value="650" oninput="syncVal('weightSlider',this.value)"><i>g</i></span></div>
+                        <input type="range" id="weightSlider" min="100" max="3000" step="10" value="650" aria-label="全機重量" oninput="syncVal('droneWeight',this.value)">
+                    </div>
+                </div>
+            </details>
+        </div>
+    </section>
 
-#contact h2 { margin: 0 0 10px; color: var(--ag); font: 10px/1.4 monospace; letter-spacing: .07em; }
-#contact p { margin: 0 0 5px; color: var(--ag); font-size: 14px; line-height: 1.5; }
-#contact p:last-child { margin-bottom: 0; }
-#contact p span { margin-inline-end: .45em; font: inherit; color: inherit; letter-spacing: normal; }
-#contact a { text-decoration: underline; text-underline-offset: .22em; overflow-wrap: anywhere; }
+    <!-- ===== CENTER ===== -->
+    <div class="center-wrap">
+        <section id="viewer" aria-label="3D 機體模擬">
+            <div class="viewer-state" id="viewerState"><div><b>正在準備 3D</b>可先調整配置與查看分析。</div></div>
+            <div id="viewHint" role="status" hidden></div>
+            <button type="button" id="quickAlerts" class="btn" hidden onclick="openQuickAlerts()">
+                <span id="quickAlertText"></span><span id="tabletRatio"></span>
+            </button>
+            <div class="viewer-tools">
+                <div class="seg" role="group" aria-label="3D 視角">
+                    <button class="icon-only" type="button" data-view="showcase" aria-pressed="true" onclick="setViewerMode('showcase')" disabled aria-label="展示" title="展示"><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-show"/></svg></button>
+                    <button class="icon-only" type="button" data-view="top" aria-pressed="false" onclick="setViewerMode('top')" disabled aria-label="俯視" title="俯視"><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-quad"/></svg></button>
+                    <button class="icon-only" type="button" data-view="side" aria-pressed="false" onclick="setViewerMode('side')" disabled aria-label="側視" title="側視"><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-side"/></svg></button>
+                </div>
+                <select id="viewerQuality" aria-label="3D 畫質" onchange="changeViewerQuality()" disabled>
+                    <option value="low">省電</option><option value="standard" selected>標準</option><option value="high">高畫質</option>
+                </select>
+            </div>
+            <div class="viewer-selection" id="viewerSelection" role="status"></div>
+            <div id="tipMeasure" hidden>
+                <i id="tipStart"></i><i id="tipEnd"></i>
+                <output id="tipLabel"></output>
+            </div>
+            <div class="viewer-hint" id="hudHint">拖曳旋轉，捲動縮放</div>
 
-/* Mindfulness Pad / selected research */
-.research-feature {
-  padding: clamp(30px, 5vw, 64px) clamp(23px, 5vw, 86px);
-  border-top: 1px solid var(--line);
-}
-.research-feature h2 {
-  margin: 0 0 19px;
-  font: 11px/1.4 monospace;
-  letter-spacing: .12em;
-  text-transform: uppercase;
-}
-.research-card {
-  display: grid;
-  grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
-  align-items: center;
-  gap: clamp(18px, 4vw, 44px);
-  border-block: 1px solid var(--line);
-  padding-block: 22px;
-}
-.research-card figure { margin: 0; min-width: 0; }
-.research-card img {
-  display: block;
-  width: 100%;
-  height: auto;
-  background: #fff;
-  padding: clamp(8px, 1.7vw, 22px);
-}
-.research-card figcaption { margin-top: 8px; color: #b5bdc8; font-size: 12px; }
-.research-copy { display: grid; justify-items: start; gap: 12px; }
-.research-copy h3 {
-  margin: 0;
-  color: var(--ag);
-  font-size: clamp(33px, 5vw, 64px);
-  line-height: 1;
-  font-weight: 760;
-  letter-spacing: -.065em;
-}
-.research-copy p { margin: 0; max-width: 39ch; color: #b5bdc8; font-size: 15px; line-height: 1.6; }
-.research-copy .research-venue { color: var(--bl); }
-.research-copy .research-venue, .research-link {
-  font: 11px/1.4 monospace;
-  letter-spacing: .11em;
-}
-.research-link {
-  display: inline-flex;
-  align-items: center;
-  gap: 22px;
-  min-height: 44px;
-  border-bottom: 1px solid currentColor;
-}
-.research-link:hover, .research-link span { color: var(--bl); }
-@media (max-width: 650px) {
-  .research-feature { padding-inline: 20px; }
-  .research-card { grid-template-columns: minmax(0, 1fr); }
-}
-/* Selected work / KTG */
-.works-feature {
-  padding: clamp(30px, 5vw, 64px) clamp(23px, 5vw, 86px);
-  border-top: 1px solid var(--line);
-}
-.works-feature h2 {
-  margin: 0 0 19px;
-  font: 11px/1.4 monospace;
-  letter-spacing: .12em;
-  text-transform: uppercase;
-}
-.work-feature-card {
-  display: grid;
-  grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
-  align-items: center;
-  gap: clamp(18px, 4vw, 44px);
-  border-block: 1px solid var(--line);
-  padding-block: 22px;
-}
-.work-feature-card img {
-  display: block;
-  width: 100%;
-  height: clamp(180px, 28vw, 410px);
-  object-fit: contain;
-  background: #f0f2f8;
-}
-.work-feature-card + .work-feature-card { border-top: 0; }
-.work-feature-card--pro img { background: #abb6c8; }
-.work-feature-copy { display: grid; align-content: center; gap: 12px; }
-.work-feature-copy h3 {
-  margin: 0;
-  font-size: clamp(36px, 6vw, 78px);
-  font-weight: 760;
-  line-height: 1;
-  letter-spacing: -.065em;
-}
-.work-feature-copy p { margin: 0; color: #b5bdc8; }
-.work-feature-label {
-  width: fit-content;
-  padding-bottom: 7px;
-  border-bottom: 1px solid currentColor;
-  font: 11px/1.5 monospace;
-  letter-spacing: .10em;
-}
-.work-feature-card:hover .work-feature-label { text-decoration: underline; text-underline-offset: 3px; }
-@media (max-width: 650px) {
-  .works-feature { padding-inline: 20px; }
-  .work-feature-card { grid-template-columns: minmax(0, 1fr); }
-}
-</style></head><body><div class="shell" id="top"><header class="head"><a class="brand" href="#top">IM<em>STUDY 10.11 / TYPE ORBIT</em></a><nav class="nav" aria-label="Main navigation"><a href="#research">RESEARCH</a><a href="#work">WORKS &amp; PROTOTYPES</a><a href="#contact">CONTACT</a><a href="#about">ABOUT</a></nav></header><main><section class="hero" id="hero" aria-label="Original V10 knot with real cylindrical chrome filament geometry and traveling current"><canvas id="field" aria-label="3D 圓管狀鉻金屬絲線：拖曳旋轉，點擊觸發藍色震波"></canvas><canvas id="currentGlow" aria-hidden="true"></canvas><div class="copy"><div class="toplabel">INDUSTRIAL DESIGN / INTERACTIVE TECHNOLOGY</div><div class="title-stage" id="titleStage" tabindex="0" role="button" aria-label="MINDFULNESS. ALWAYS. 靠近文字，會變成旋轉的圓形字環；按 Enter 或空白鍵切換效果"><h1 id="heroHeadline"><span>MINDFULNESS.</span><span>ALWAYS.</span></h1><div class="title-orbit" id="titleOrbit" aria-hidden="true"><div class="orbit-disc" id="orbitDisc"></div></div></div><p>Be present in everything you do.<br>Form, technology, and human experience — in motion.</p><a href="#work" class="cta">EXPLORE MY WORK ↗</a></div><div class="metatop meta">V10 SINGLE KNOT · ROUND CHROME WIRES<br>SEQUENTIAL BLUE LIGHT-TRAIL · SHOCKWAVE</div><div class="status" id="status">SYSTEM / CONVERGING</div><div class="hint">DRAG TO ORBIT · CLICK FOR SHOCKWAVE</div><div class="metabl meta">010.11 / SINGLE CONNECTED KNOT<br>ONE-TIME INWARD CONVERGENCE</div><div class="metabr meta">BLACK / CHROME / ELECTRIC BLUE<br>SCROLL TO EXPLORE ↓</div></section>
-<section class="research-feature" id="research" lang="en" aria-labelledby="research-title">
-  <h2 id="research-title">Selected research</h2>
-  <article class="research-card">
-    <figure>
-      <img src="research/assets/mindfulness-pad-system.svg" width="2370" height="850" loading="lazy" decoding="async"
-           alt="The sensing mat detects when a student picks up the phone, prompting a vibration from the phone-mounted module.">
-      <figcaption>Mindfulness Pad system overview · Fig. 1</figcaption>
-    </figure>
-    <div class="research-copy">
-      <p class="research-venue">IEEE GCCE 2026</p>
-      <h3>Mindfulness Pad</h3>
-      <p>A classroom prototype that uses a pressure-sensing mat and a vibration cue to make habitual phone pickups more noticeable.</p>
-      <a class="research-link" href="research/mindfulness-pad.html">VIEW RESEARCH <span aria-hidden="true">↗</span></a>
+            <div class="ratio" id="hero">
+                <div class="ratio-top"><div class="ratio-num" id="heroNum">—</div><div><b>估算推重比</b><div class="muted" id="heroSub">計算中</div></div></div>
+                <!-- Where this ratio sits against the usual bands, so the number means something -->
+                <div class="scale" aria-hidden="true">
+                    <span data-band="bad">不足 &lt;2</span><span data-band="warn">巡航 2–4</span><span data-band="ok">自由式 4–9</span><span data-band="hot">競速 &gt;9</span>
+                    <i id="hsMarker"></i>
+                </div>
+            </div>
+
+            <!-- Crash narrative HUD (top center) -->
+            <div class="crash-hud" id="crashHud" aria-live="assertive">
+                <span class="crash-tag" id="crashTag">風險示意</span>
+                <span class="crash-timer"><small>T+</small><span id="crashTimer">0.0s</span></span>
+                <span class="crash-caption" id="crashCaption">正在偵測故障…</span>
+            </div>
+
+            <!-- Replay chip (after autopsy) -->
+            <button type="button" class="btn replay-chip" id="replayChip" onclick="replayCrash()">重播風險示意</button>
+
+            <!-- Autopsy card (shown at the end of the sequence) -->
+            <div class="autopsy" id="autopsy" role="dialog" aria-labelledby="autopsyTitle" aria-modal="false">
+                <div class="autopsy-card">
+                    <h2 id="autopsyTitle">—</h2>
+                    <p class="autopsy-sub" id="autopsySub">—</p>
+                    <ol class="autopsy-timeline" id="autopsyTimeline"></ol>
+                    <h3>怎麼修</h3>
+                    <p id="autopsyFix">—</p>
+                    <div class="actions">
+                        <button type="button" class="btn primary" onclick="closeAutopsy()">修這個配置</button>
+                        <button type="button" class="btn" onclick="replayCrash()">重看一次</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <details id="quickPanel" open>
+            <summary><b><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-sliders"/></svg>快速調整</b><span id="quickGap"></span></summary>
+            <div class="quick-body">
+                <output id="quickChange" class="gap-change" hidden></output>
+                <p class="muted" id="quickFixed" hidden></p>
+                <div class="field-row" id="quickArmRow" hidden>
+                    <label for="quickArm"><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-arm"/></svg>機臂</label>
+                    <input type="range" id="quickArm" min="60" max="180" step="1" oninput="changeQuickArm(this.value)">
+                    <output id="quickLength"></output>
+                </div>
+                <div class="field-row" id="quickPropRow">
+                    <label for="quickDiameter"><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-diameter"/></svg>槳徑</label>
+                    <select id="quickDiameter" onchange="changeQuickDiameter(this.value)"></select>
+                    <span id="quickBladeValue"></span>
+                    <div class="seg" role="group" aria-label="葉片數">
+                        <button class="icon-only" type="button" id="quickBlade2" onclick="changeQuickBlade(2)" aria-label="2 葉" title="2 葉"><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-blade2"/></svg></button>
+                        <button class="icon-only" type="button" id="quickBlade3" onclick="changeQuickBlade(3)" aria-label="3 葉" title="3 葉"><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-blade3"/></svg></button>
+                        <button class="icon-only" type="button" id="quickBlade4" onclick="changeQuickBlade(4)" aria-label="4 葉" title="4 葉"><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-blade4"/></svg></button>
+                    </div>
+                </div>
+                <div class="actions">
+                    <button type="button" class="btn" id="extendArm" onclick="resolveOverlap(true)" hidden><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-extend"/></svg><span id="extendArmText">加長機臂</span></button>
+                    <button type="button" class="btn" id="reduceProp" onclick="resolveOverlap(false)" hidden><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-shrink"/></svg><span id="reducePropText">縮小槳徑</span></button>
+                    <button type="button" class="icon-only btn" id="quickUndo" onclick="undoConfig()" disabled aria-label="復原" title="復原"><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-undo"/></svg></button>
+                </div>
+            </div>
+        </details>
     </div>
-  </article>
-</section>
-<section class="works-feature" id="work" lang="en" aria-labelledby="works-title">
-  <h2 id="works-title">Selected work</h2>
-  <a class="work-feature-card" href="works/ktg1.html" aria-labelledby="ktg1-card-title ktg1-card-link">
-    <img src="works/assets/ktg1-isometric.webp" width="1600" height="1120" loading="lazy" decoding="async"
-         alt="Front-left isometric view of the KTG thermal imaging gimbal and its blue bracket.">
-    <div class="work-feature-copy">
-      <h3 id="ktg1-card-title">KTG</h3>
-      <p>Gimbal mechanism design</p>
-      <span id="ktg1-card-link" class="work-feature-label">EXPLORE IN 3D ↗</span>
-    </div>
-  </a>
-  <a class="work-feature-card work-feature-card--pro" href="works/ktg-pro.html" aria-labelledby="ktg-pro-card-title ktg-pro-card-link">
-    <img src="works/assets/ktg-pro-isometric-front-left.webp" width="1600" height="1120" loading="lazy" decoding="async"
-         alt="Front-left isometric view of the KTG PRO thermal imaging gimbal inside its clear enclosure.">
-    <div class="work-feature-copy">
-      <h3 id="ktg-pro-card-title">KTG PRO</h3>
-      <p>Next-generation thermal imaging gimbal</p>
-      <span id="ktg-pro-card-link" class="work-feature-label">EXPLORE IN 3D &#8599;</span>
-    </div>
-  </a>
-  <a class="work-feature-card" href="works/isr.html" aria-labelledby="isr-card-title isr-card-link">
-    <img src="works/assets/isr-isometric.webp" width="1600" height="1120" loading="lazy" decoding="async"
-         alt="Front-left isometric view of the ISR gimbal.">
-    <div class="work-feature-copy">
-      <h3 id="isr-card-title">ISR</h3>
-      <p>Gimbal mechanism design</p>
-      <span id="isr-card-link" class="work-feature-label">EXPLORE IN 3D &#8599;</span>
-    </div>
-  </a>
-</section>
-<section class="notes"><section id="contact" aria-labelledby="contact-title">
-  <h2 id="contact-title">CONTACT</h2>
-  <p><span lang="zh-Hant">匡智顯</span> CHIH HSIEN KUANG</p>
-  <p><a href="mailto:kuang552688@gmail.com">kuang552688@gmail.com</a></p>
-</section><span id="about"><b>ABOUT</b> — IM</span></section></main></div>
-<script>
-(()=>{
-'use strict';
-const hero=document.querySelector('#hero'), canvas=document.querySelector('#field'), glowCanvas=document.querySelector('#currentGlow'), glowCtx=glowCanvas.getContext('2d'), status=document.querySelector('#status');
-const clamp=(x,a,b)=>Math.min(b,Math.max(a,x)), PI=Math.PI, TAU=PI*2;
-const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
-const blueHex=getComputedStyle(document.documentElement).getPropertyValue('--bl').trim();
-const blueRgb=[1,3,5].map(offset=>parseInt(blueHex.slice(offset,offset+2),16));
-const blueGlsl=blueRgb.map(channel=>(channel/255).toFixed(6)).join(',');
-const initial={density:88,spacing:1.08,complex:.85,depth:1.95,width:1.25,reflect:2.20,speed:.72,currentSpeed:1.35,current:1.45,open:1.15,zoom:1.50};
-const state=initial;
-let w=1100,h=730,dpr=1,time=0,intro=1,last=performance.now(),introStartedAt=performance.now(),raf=0;
-let yaw=.16,aimYaw=.16,pitch=.14,aimPitch=.14,wave=null,pressed=null;
-let gl=canvas.getContext('webgl2',{alpha:false,antialias:true,powerPreference:'high-performance'}),ctx=gl?null:canvas.getContext('2d');
-let shader=null,buffer=null,vao=null,vertCount=0,uniforms={},fallbackData=[],actualWireCount=0;
-// All filaments follow ONE continuous closed path, preserving V10 knot geometry.
-// Neither the filament bundles nor the central route split into separate independent objects.
-const groups=[{p:3,q:4,R:1.12,r:.48,scale:1,offset:[0,0,0],rotation:[-.35,.40,.0],phase:.13,amp:.7,count:0}];
-const v3=(x,y,z)=>[x,y,z],add=(a,b)=>[a[0]+b[0],a[1]+b[1],a[2]+b[2]],mul=(a,s)=>[a[0]*s,a[1]*s,a[2]*s],sub=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]],dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],len=a=>Math.hypot(...a),unit=a=>mul(a,1/(len(a)||1));
-function rotate(v,angles){let [x,y,z]=v,[ax,ay,az]=angles;let cy=Math.cos(ay),sy=Math.sin(ay),cx=Math.cos(ax),sx=Math.sin(ax),cz=Math.cos(az),sz=Math.sin(az);let nx=x*cy+z*sy,nz=-x*sy+z*cy;x=nx;z=nz;let ny=y*cx-z*sx;nz=y*sx+z*cx;y=ny;z=nz;nx=x*cz-y*sz;ny=x*sz+y*cz;return[nx,ny,z];}
-function center(t,g){
- const o=groups[0],u=o.q*t+.13,rr=o.R+o.r*Math.cos(u);
- // Smooth periodic Fourier perturbations keep the knot organic, not a literal infinity sign.
- const detail=state.complex;
- let x=rr*Math.cos(o.p*t)+.18*detail*Math.sin(3*t+.8);
- let y=.86*rr*Math.sin(o.p*t)+.13*detail*Math.sin(2*t+.4);
- let z=1.5*o.r*Math.sin(u)+.13*detail*Math.cos(5*t+.5);
- return rotate([x,y,z],o.rotation);
-}
-function rotateAround(v,axis,ang){const c=Math.cos(ang),s=Math.sin(ang);return add(add(mul(v,c),mul(cross(axis,v),s)),mul(axis,dot(axis,v)*(1-c)));}
-// Smooth periodic paths + rotation-minimizing (parallel-transport) moving frames.
-function computeFrames(g,N){let P=[],T=[],Nrm=[],Bin=[];
- for(let j=0;j<=N;j++){let t=j/N*TAU;P[j]=center(t,g);T[j]=unit(sub(center(t+.0008,g),center(t-.0008,g)));}
- let start=unit(cross(T[0],Math.abs(T[0][2])<.8?[0,0,1]:[0,1,0]));Nrm[0]=start;
- for(let j=1;j<=N;j++) {let a=T[j-1],b=T[j],axis=cross(a,b),m=len(axis);let n=Nrm[j-1];if(m>1e-8)n=rotateAround(n,mul(axis,1/m),Math.atan2(m,clamp(dot(a,b),-1,1)));Nrm[j]=unit(sub(n,mul(b,dot(n,b))));}
- // Periodic-frame closure: distribute residual holonomy around a full lap, avoiding a visible seam.
- let angle=Math.atan2(dot(cross(Nrm[N],Nrm[0]),T[0]),dot(Nrm[N],Nrm[0]));
- for(let j=0;j<=N;j++){let n=rotateAround(Nrm[j],T[j],angle*j/N);Nrm[j]=unit(n);Bin[j]=unit(cross(T[j],n));}
- return {P,T,Nrm,Bin};
-}
-const SEG=240; let indexBuffer=null, indexCount=0,wireSides=12;
-function makeData(){
- const drawList=[],positions=[],normals=[],meta=[],idx=[];
- const COUNT=Math.max(16,Math.round(state.density/state.spacing));
- const frames=computeFrames(0,SEG),N=SEG;
- let safeRad=[];
- for(let j=0;j<=N;j++){
-  let p=frames.P[j],dMin=Infinity;
-  for(let q=0;q<N;q++){
-   let steps=Math.min(Math.abs(q-j),N-Math.abs(q-j));
-   if(steps<13)continue;
-   dMin=Math.min(dMin,len(sub(p,frames.P[q])));
-  }
-  let a=frames.P[(j-1+N)%N],b=frames.P[(j+1)%N];
-  let ds=len(sub(b,a))*.5;
-  let dT=len(sub(frames.T[(j+1)%N],frames.T[(j-1+N)%N]))*.5;
-  const curveRad=ds/Math.max(.00001,dT);
-  safeRad.push(clamp(Math.min(.208,dMin/(2.55*state.open),curveRad*.45),.045,.208));
- }
- const radArray=safeRad.map((v,j)=>{
-  let sum=0,weight=0;
-  for(let k=-6;k<=6;k++){let w=7-Math.abs(k);sum+=safeRad[(j+k+N)%N]*w;weight+=w;}
-  return sum/weight;
- });
- // Each of the filament centerlines is a different closed 3D curve.
- // The GPU renders a genuine circular tube around it (not a camera-facing ribbon).
- const mobile=w<650;
- const actualCount=mobile?Math.min(COUNT,120):COUNT;actualWireCount=actualCount;
- const SIDES=mobile?8:12; wireSides=SIDES;
- for(let k=0;k<actualCount;k++){
-  const frac=(k+.5)/actualCount;
-  const theta=2.25*(frac-.5)+.035*Math.sin(4*TAU*frac);
-  const lane=[];
-  for(let j=0;j<=N;j++){
-   let t=j/N*TAU,p=frames.P[j],n=frames.Nrm[j],b=frames.Bin[j];
-   const rad=radArray[j]*1.40*(.95+.025*Math.sin(t*2.0+theta));
-   const point=add(add(p,mul(n,rad*Math.cos(theta))),mul(b,rad*.87*Math.sin(theta)));
-   lane.push({p:point,t,phase:frac,group:0,tan:frames.T[j]});
-  }
-  drawList.push(lane);
-  if(!gl)continue;
-  for(let j=0;j<=N;j++){
-   const point=lane[j].p;
-   const prev=lane[(j-1+N)%N].p, next=lane[(j+1)%N].p;
-   const tangent=unit(sub(next,prev));
-   let n=unit(sub(frames.Nrm[j],mul(tangent,dot(frames.Nrm[j],tangent))));
-   let b=unit(cross(tangent,n));
-   // Radius is limited by adjacent wire separation to keep individual microtubes distinct.
-   const spacingWorld=2.25*radArray[j]*1.4/actualCount;
-   const tubeR=clamp(spacingWorld*.205,.00082,.0058);
-   for(let side=0;side<SIDES;side++){
-    let phi=TAU*side/SIDES;
-    let surfNormal=unit(add(mul(n,Math.cos(phi)),mul(b,Math.sin(phi))));
-    let surfPos=add(point,mul(surfNormal,tubeR));
-    positions.push(surfPos[0],surfPos[1],surfPos[2]);
-    normals.push(...surfNormal);
-    meta.push(j/N,frac,k/actualCount);
-   }
-  }
-  const offset=k*(N+1)*SIDES;
-  for(let j=0;j<N;j++)for(let side=0;side<SIDES;side++){
-   const a=offset+j*SIDES+side,b=offset+j*SIDES+(side+1)%SIDES;
-   const c=a+SIDES,d=b+SIDES;
-   idx.push(a,b,c,b,d,c);
-  }
- }
- fallbackData=drawList;
- if(gl&&buffer){
-  const vcount=positions.length/3;
-  const packed=new Float32Array(vcount*9);
-  for(let i=0;i<vcount;i++){
-   packed.set(positions.slice(i*3,i*3+3),i*9);
-   packed.set(normals.slice(i*3,i*3+3),i*9+3);
-   packed.set(meta.slice(i*3,i*3+3),i*9+6);
-  }
-  gl.bindVertexArray(vao);
-  gl.bindBuffer(gl.ARRAY_BUFFER,buffer);
-  gl.bufferData(gl.ARRAY_BUFFER,packed,gl.STATIC_DRAW);
-  if(!indexBuffer)indexBuffer=gl.createBuffer();
-  gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,indexBuffer);
-  gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,new Uint32Array(idx),gl.STATIC_DRAW);
-  indexCount=idx.length;
- }
- status.textContent=`SYSTEM / ${actualCount} ROUND CHROME MICRO-TUBES`;
-}
 
-const vertex=`#version 300 es
- precision highp float;
- layout(location=0) in vec3 aPos;
- layout(location=1) in vec3 aNormal;
- layout(location=2) in vec3 aMeta; // arc, lane, group
- uniform vec2 uRes,uClick;
- uniform float uTime,uIntro,uDepth,uWidth,uReflect,uYaw,uPitch,uWaveAge,uZoom,uCurrent,uCurrentSpeed,uWireCount,uPass;
- out vec3 vNorm,vView,vPos;
- out float vDepth,vBlue,vCharge,vHot,vArc,vLane,vReflect;
- vec3 rot(vec3 p){float cy=cos(uYaw),sy=sin(uYaw),cx=cos(uPitch),sx=sin(uPitch);p=vec3(p.x*cy+p.z*sy,p.y,-p.x*sy+p.z*cy);return vec3(p.x,p.y*cx-p.z*sx,p.y*sx+p.z*cx);}
- vec2 proj(vec3 q){float ar=uRes.x/uRes.y,mob=step(ar,.80);float zf=4.25/max(1.8,5.25-uDepth*q.z*.91);float scale=mix(.59,.37,mob)*uZoom;return vec2(q.x/ar,q.y)*zf*scale+mix(vec2(.34,-.02),vec2(.0,-.24),mob);}
- void main(){
-  float arc=aMeta.x,lane=aMeta.y,g=aMeta.z;
-  vec3 normal=normalize(rot(aNormal));
-  vec3 p=rot(aPos);
-  // Larger tube radius where near the camera, without sacrificing the underlying centerline curve.
-  vec3 base=p-normal*.0011;
-  p=base+(p-base)*uWidth*(uPass>0.5?2.35:1.0);
-  p+=rot(vec3(.024*sin(6.283185*arc*2.0+uTime*.25+g),.021*cos(6.283185*arc*2.0-uTime*.18+g),.010*sin(6.283185*arc*3.0+uTime*.17)));
-  vec2 P=proj(p);
-  float introScale=1.0+1.5*pow(1.0-uIntro,2.2);
-  vec2 center=mix(vec2(.34,-.02),vec2(0.,-.24),step(uRes.x/uRes.y,.80));
-  P=center+(P-center)*introScale;
-  float dist=length(P-uClick),age=uWaveAge,radius=.04+age*.53;
-  float shock=age<2.3?exp(-pow((dist-radius)/.29,2.0))*exp(-age*.20):0.0;
-  P+=normalize(P-uClick+vec2(.001))*shock*.083;
-  float znear=clamp((p.z+1.7)/3.55,0.,1.);
-  gl_Position=vec4(P,-p.z*.23,1.);
-  vNorm=normal;
-  vView=normalize(vec3(0.0,0.0,5.0)-p);
-  vPos=p;
-  vDepth=znear;vArc=arc;vLane=lane;vReflect=uReflect;
-  // One travelling comet-like pulse: the luminous head leads a long, fading tail.
-  // Wire selection changes only after a full lap, so no simultaneous scattered currents.
-  float progress=uTime*uCurrentSpeed*.23;
-  float loopId=floor(progress);
-  float activeWire=mod(loopId*17.0+12.0,uWireCount);
-  float wireId=floor(lane*uWireCount);
-  float wireGap=abs(wireId-activeWire);
-  float wireGate=exp(-pow(wireGap/1.20,2.0));
-  float head=fract(progress);
-  float behind=fract(head-arc+1.0);
-  float tail=exp(-behind*24.0)*(1.0-smoothstep(.13,.20,behind));
-  float hotspot=exp(-pow(behind/.018,2.0));
-  vCharge=clamp(wireGate*tail*uCurrent,0.0,1.4);
-  vHot=clamp(wireGate*hotspot*uCurrent,0.0,1.4);
-  float delay=fract(wireId*.618034)*.80;
-  float lag=uWaveAge-delay;
-  float blueGate=smoothstep(.0,.10,lag)*(1.0-smoothstep(.40,.78,lag));
-  float blueHead=fract(arc-lag*.58+wireId*.013);
-  float blueCharge=blueGate*exp(-pow((blueHead-.53)/.051,2.0));
-  vBlue=shock*.19+((uWaveAge<2.5)?blueCharge*1.65:0.0);
- }
-`;
-const frag=`#version 300 es
- precision highp float;
- in vec3 vNorm,vView,vPos;
- in float vDepth,vBlue,vCharge,vHot,vArc,vLane,vReflect;
- uniform float uPass;
- out vec4 outColor;
- const vec3 accentBlue=vec3(${blueGlsl});
- void main(){
-  // TRUE ROUND METALLIC TUBE: normal varies around the circular cross-section.
-  // Glow shares the tube's 3D vertex transform (camera rotation, wobble, perspective,
-  // and shockwave displacement). The existing depth buffer masks hidden parts.
-  if(uPass>0.5){
-   float power=clamp(vCharge*.70+vHot*.36,0.,1.);
-   if(power<.015)discard;
-   float soft=pow(abs(dot(normalize(vNorm),normalize(vView))),.85);
-   float alpha=clamp(power*(.10+.18*soft),0.,.33);
-   outColor=vec4(accentBlue,alpha);
-   return;
-  }
-  vec3 N=normalize(vNorm), V=normalize(vView);
-  vec3 R=reflect(-V,N);
-  float facing=max(dot(N,V),0.0);
-  // Two virtual elongated white softboxes with dark gaps create chrome-like reflections.
-  float stripA=pow(max(dot(R,normalize(vec3(-.63,.78,.20))),0.0),22.0);
-  float stripB=pow(max(dot(R,normalize(vec3(.70,.25,.66))),0.0),45.0);
-  float stripC=pow(max(dot(R,normalize(vec3(-.22,-.71,.66))),0.0),56.0);
-  float environment=.17+.56*stripA+.79*stripB+.37*stripC;
-  float axialReflect=.14+.36*pow(.5+.5*sin(vArc*18.85-vLane*2.9),9.0);
-  float rim=pow(1.0-facing,2.6)*.26;
-  float chrome=clamp((environment+axialReflect*.08+rim)*vReflect,0.0,1.0);
-  chrome*=mix(.42,1.27,pow(vDepth,1.28));
-  vec3 metal=mix(vec3(.055,.065,.082),vec3(.93,.945,.97),pow(chrome,.76));
-  // One electric-blue current moving along a small group of chrome strands.
-  // The core wire remains chrome; only the short moving charge turns blue.
-  // Saturated electric-blue trail with a near-white-blue specular head.
-  // A separate transparent canvas adds the physically soft bloom around it.
-  metal=mix(metal,accentBlue,clamp(vCharge*1.15,0.0,1.0));
-  metal=mix(metal,accentBlue,clamp(vBlue*1.8,0.0,1.0));
-  metal=mix(metal,mix(accentBlue,vec3(1.0),.86),clamp(vHot*1.05,0.0,.90));
-  outColor=vec4(metal,1.0);
- }
-`;
-function setupGL(){try{let csh=(kind,src)=>{let s=gl.createShader(kind);gl.shaderSource(s,src);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(s));return s;};shader=gl.createProgram();gl.attachShader(shader,csh(gl.VERTEX_SHADER,vertex));gl.attachShader(shader,csh(gl.FRAGMENT_SHADER,frag));gl.linkProgram(shader);if(!gl.getProgramParameter(shader,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(shader));vao=gl.createVertexArray();gl.bindVertexArray(vao);buffer=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,buffer);const stride=9*4;gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,3,gl.FLOAT,false,stride,0);gl.enableVertexAttribArray(1);gl.vertexAttribPointer(1,3,gl.FLOAT,false,stride,12);gl.enableVertexAttribArray(2);gl.vertexAttribPointer(2,3,gl.FLOAT,false,stride,24);
- for(const k of ['uRes','uClick','uTime','uIntro','uDepth','uWidth','uReflect','uYaw','uPitch','uWaveAge','uZoom','uCurrent','uCurrentSpeed','uWireCount','uPass'])uniforms[k]=gl.getUniformLocation(shader,k);
- gl.disable(gl.BLEND);gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LESS);gl.clearColor(1,1,1,1);return true;
- }catch(e){console.warn('WebGL2 unavailable, Canvas fallback',e);return false;}}
-if(gl&&!setupGL()){gl=null;ctx=canvas.getContext('2d');}
-function size(){const r=hero.getBoundingClientRect();w=r.width;h=r.height;dpr=Math.min(devicePixelRatio||1,w<650?1.2:1.5);canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);glowCanvas.width=canvas.width;glowCanvas.height=canvas.height;glowCtx.setTransform(dpr,0,0,dpr,0,0);if(gl)gl.viewport(0,0,canvas.width,canvas.height);else ctx?.setTransform(dpr,0,0,dpr,0,0);}
-let CY=Math.cos(yaw),SY=Math.sin(yaw),CX=Math.cos(pitch),SX=Math.sin(pitch);
-const cam=(p)=>{const cy=CY,sy=SY,cx=CX,sx=SX;let v=[p[0]*cy+p[2]*sy,p[1],-p[0]*sy+p[2]*cy];return[v[0],v[1]*cx-v[2]*sx,v[1]*sx+v[2]*cx];};
-const project=(p)=>{let q=cam(p),mob=w/h<.8,zf=4.25/Math.max(1.8,5.25-state.depth*q[2]*.91),zoom=(mob?.37:.59)*state.zoom,px=q[0]/(w/h)*zoom*zf+(mob?0:.34),py=q[1]*zoom*zf+(mob?-.24:-.02);const center=mob?[0,-.24]:[.34,-.02],introScale=1+1.5*Math.pow(1-intro,2.2);px=center[0]+(px-center[0])*introScale;py=center[1]+(py-center[1])*introScale;
- const age=wave?.age??20,dist=Math.hypot(px-(wave?.x??center[0]),py-(wave?.y??center[1])),shock=age<2.3?Math.exp(-Math.pow((dist-(.04+age*.53))/.29,2))*Math.exp(-age*.20):0;
- px+=(px-(wave?.x??center[0]))/(dist||1)*shock*.083;py+=(py-(wave?.y??center[1]))/(dist||1)*shock*.083;
- return [(px*.5+.5)*w,(-py*.5+.5)*h,q[2],shock];};
-function paint2D(){
- CY=Math.cos(yaw);SY=Math.sin(yaw);CX=Math.cos(pitch);SX=Math.sin(pitch);
- ctx.globalCompositeOperation='source-over';ctx.fillStyle='#fff';ctx.fillRect(0,0,w,h);ctx.globalCompositeOperation='source-over';
- const chunks=[];
- // Segment-level depth sort matters: a full-lane average cannot respect front/back crossings.
- // Sort small portions of individual strands, not whole strands.
- const step=4;
- for(const lane of fallbackData){
-  let pts=lane.map(v=>{
-   let p=[v.p[0]+.024*Math.sin(v.t*2+time*.25),v.p[1]+.021*Math.cos(v.t*2-time*.18),v.p[2]+.010*Math.sin(v.t*3+time*.17)];
-   return project(p);
-  }),count=pts.length-1;
-  for(let j=0;j<count;j+=step){
-   let end=Math.min(count,j+step),z=(pts[j][2]+pts[end][2])*.5;
-   chunks.push({pts,lane,j,end,z});
-  }
- }
- chunks.sort((a,b)=>a.z-b.z);
- for(const o of chunks){
-  let {pts,lane,j,end,z}=o,a=pts[j],b=pts[end];
-  let front=clamp((z+1.7)/3.55,0,1),c=lane[j];
-  let glint=Math.pow(.5+.5*Math.cos(c.t*3.1-time*.92+c.group*.62+c.phase*2),14);
-  let ribbon=Math.exp(-Math.pow((c.phase-(.22+.07*Math.sin(c.t*2.2-time*.42+c.group)))/.045,2));
-  let shade=clamp((.12+.37*front+.74*ribbon+.70*glint)*state.reflect,0,1);
-  // Traveling electric-blue current occupies a short arc segment, not the whole wire.
-  const wireId=Math.floor(c.phase*actualWireCount);
-  const progress=time*state.currentSpeed*.23;
-  const activeWire=(Math.floor(progress)*17+12)%actualWireCount;
-  const diff=Math.abs(wireId-activeWire);
-  const gate=Math.exp(-Math.pow(diff/1.20,2));
-  const behind=((progress%1-c.t/TAU+1)%1);
-  const charge=clamp(gate*Math.exp(-behind*24)*(1-clamp((behind-.13)/.07,0,1))*state.current,0,1);
-  shade=clamp(shade+charge*.12,0,1);
-  let val=Math.round((52+203*shade)*(.62+.47*Math.pow(front,1.3)));
-  const age=wave?.age??20;
-  const delay=(((wireId*.618034)%1)+1)%1*.80;
-  const lag=age-delay;
-  const smooth=(lo,hi,v)=>{const x=clamp((v-lo)/(hi-lo),0,1);return x*x*(3-2*x);};
-  const blueGate=smooth(0,.10,lag)*(1-smooth(.40,.78,lag));
-  const bluePos=(((c.t/TAU-lag*.58+wireId*.013)%1)+1)%1;
-  const blueCharge=age<2.5?blueGate*Math.exp(-Math.pow((bluePos-.53)/.051,2)):0;
-  let blue=clamp(a[3]*.24+blueCharge*1.65,0,1),opacity=clamp(.34+.61*Math.pow(front,1.6)+charge*.20,0,1);
-  ctx.strokeStyle=`rgba(${Math.round(val*(1-blue)+blueRgb[0]*blue)},${Math.round(val*(1-blue)+blueRgb[1]*blue)},${Math.round(val*(1-blue)+blueRgb[2]*blue)},${opacity})`;
-  // Approximate the cylindrical wire cross-section when WebGL2 is unavailable:
-  // shaded edges, narrower reflective center and short independent electric-blue current pulses.
-  const diameter=(.38+state.width*.66*Math.pow(front,2.1));
-  const main=ctx.strokeStyle;
-  ctx.lineJoin='round';ctx.lineCap='round';
-  const path=()=>{ctx.beginPath();ctx.moveTo(a[0],a[1]);for(let m=j+1;m<=end;m++)ctx.lineTo(pts[m][0],pts[m][1]);};
-  ctx.strokeStyle='rgba(11,13,20,0.45)';ctx.lineWidth=diameter*1.38;path();ctx.stroke();
-  ctx.strokeStyle=main;ctx.lineWidth=diameter*.68;path();ctx.stroke();
-  // Paint charge in the SAME depth-sorted segment as its silver tube.
-  // This avoids a screen-space glow floating above closer tubes when orbiting.
-  if(charge>.008){
-   const core=Math.pow(charge,.82);
-   ctx.shadowBlur=diameter*3.0;
-   ctx.shadowColor=`rgba(${blueRgb.join(",")},.80)`;
-   ctx.strokeStyle=`rgba(${blueRgb.join(",")},${clamp(core*.78,0,.94)})`;
-   ctx.lineWidth=diameter*(1.2+.36*core);path();ctx.stroke();
-   ctx.shadowBlur=0;
-   const head=Math.exp(-Math.pow(behind/.024,2));
-   if(head>.15){
-    ctx.strokeStyle=`rgba(232,235,240,${clamp(head*.82,0,1)})`;
-    ctx.lineWidth=diameter*.40;path();ctx.stroke();
-   }
-  }
+    <!-- ===== RESULTS ===== -->
+    <aside id="results" class="panel" aria-label="檢查結果與性能估算">
+        <h2 class="verdict" id="gradeText" role="status">計算中</h2>
+        <button type="button" class="btn" id="gapWarning" hidden onclick="inspectClearance()"><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-overlap"/></svg><span id="gapWarningText"></span></button>
+        <p class="muted" id="gradeSub"></p>
+        <ul class="issues" id="diagList" onclick="handleIssueAction(event)"></ul>
+        <details class="acc" id="otherIssues" hidden>
+            <summary><b id="otherCount"></b></summary>
+            <ul class="issues" id="extraIssues" onclick="handleIssueAction(event)"></ul>
+        </details>
+        <dl class="data overview">
+            <div><dt><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-thrust"/></svg>推重比</dt><dd id="resultRatio">—</dd></div>
+            <div><dt><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-timer"/></svg>一般飛行續航</dt><dd id="resultTime">—</dd></div>
+            <div><dt><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-current"/></svg>全機電流</dt><dd id="resultCurrent">—</dd></div>
+        </dl>
+        <button type="button" class="btn" id="riskDemo" hidden onclick="showMobilePanel('viewer'); startCrashSequence(riskDemoKey)">播放故障風險示意</button>
+        <div class="estimates">
+            <details class="acc" id="flightTimes">
+                <summary><b>續航估算</b></summary>
+                <div class="time">
+                    <div><span>平穩巡航</span><output id="ftCruise">—</output></div>
+                    <div><span>一般飛行</span><output id="ftNormal">—</output></div>
+                    <div><span>激烈飛行</span><output id="ftAggressive">—</output></div>
+                    <p class="help">依機重和槳徑估算，電池用到剩 20%。</p>
+                </div>
+            </details>
+            <details class="acc" id="passed">
+                <summary><b class="ok" id="passCount">0 項通過</b></summary>
+                <ul class="pass-list" id="passList"></ul>
+            </details>
+            <div class="performance">
+                <div class="row"><h2>性能估算</h2><select id="loadPercent" aria-label="估算工況，單顆電流比例" onchange="updateSimulation()">
+                    <option value="100">100% 滿載</option><option value="55">55% 高負載</option>
+                    <option value="35">35% 中負載</option><option value="22">22% 低負載</option>
+                </select></div>
+                <dl class="data">
+                    <div><dt>推力總量</dt><dd id="mThrust">—</dd></div>
+                    <div><dt>單顆功率</dt><dd id="mPower">—</dd></div>
+                    <div id="sRpm"><dt>理論空載轉速</dt><dd id="mRpm">—</dd></div>
+                    <div><dt>工況電壓</dt><dd id="mVolt">—</dd></div>
+                </dl>
+            </div>
+            <details class="acc">
+                <summary><b>規則評分</b><span><span id="scoreVal">—</span> / 100</span></summary>
+                <div class="fields">
+                    <p class="help">評分依轉速、電流、電壓、壓降和推重比規則。槳盤干涉另列於配置檢查。</p>
+                    <div><div class="row"><span>電壓壓降</span><b id="sagVal">—</b></div><div class="gauge"><div id="sagBarFill"></div></div><p class="help" id="sagNote"></p></div>
+                    <div><div class="row"><span>爬升潛力</span><b id="altVal">—</b></div><div class="gauge"><div id="altBarFill"></div></div><p class="help" id="altInfo"></p></div>
+                </div>
+            </details>
+            <details class="acc">
+                <summary><b>算式與假設</b></summary>
+                <div class="fields">
+                    <dl class="facts" id="thrustCalcDisplay"></dl>
+                    <p class="help" id="flightAssumption"></p>
+                    <p class="help" id="loadAssumption"></p>
+                    <p class="help" id="propEstimateNote"></p>
+                </div>
+            </details>
+            <details class="acc">
+                <summary><b>實測參照</b></summary>
+                <div class="fields">
+                    <div><label class="field-label" for="benchChoice">EMAX ECO II 2306 滿油門台架樣本</label>
+                    <select id="benchChoice">
+                        <option value="2400">2400KV · HQ 5.5×4 三葉</option>
+                        <option value="1700">1700KV · HQ 5.5×4 三葉</option>
+                        <option value="1900">1900KV · DALPROP 5050 三葉</option>
+                    </select></div>
+                    <button type="button" class="btn" onclick="applyBenchReference()">套用台架參照配置</button>
+                    <p class="help" id="benchStatus"></p>
+                    <p><a class="link" href="https://shop.emax-usa.com/products/eco-ii-2306-brushless-motor-1700kv-1900kv-2400kv" target="_blank" rel="noopener">EMAX 原廠負載測試資料</a></p>
+                </div>
+            </details>
+            <details id="performancePanel" class="acc" ontoggle="showPerformanceReadings()">
+                <summary><b>本次效能紀錄</b></summary>
+                <div class="fields">
+                    <dl class="facts">
+                        <dt>首筆分析可用</dt><dd id="perfAnalysis">—</dd>
+                        <dt>首個 3D 畫面</dt><dd id="perfFirstModel">—</dd>
+                        <dt>最近一次模型載入</dt><dd id="perfSwitch">—</dd>
+                        <dt>目前模型資產</dt><dd id="perfAsset">—</dd>
+                        <dt>目前渲染幀率</dt><dd id="perfFps">—</dd>
+                        <dt>幾何／貼圖數</dt><dd id="perfResources">—</dd>
+                        <dt>拖曳時幀率</dt><dd id="perfDrag">—</dd>
+                        <dt>切換後資源變化</dt><dd id="perfDelta">—</dd>
+                        <dt>最近五次載入</dt><dd id="perfHistory">—</dd>
+                    </dl>
+                    <p class="help" id="perfStatus">幾何與貼圖是資源件數。</p>
+                </div>
+            </details>
+        </div>
+    </aside>
+</main>
 
- }
-}
-// A restrained, single electric-blue travelling light trail above the round tubes.
-// The three strokes simulate soft bloom + saturated blue + a bright tip without
-// recolouring the rest of the chrome strand or multiplying simultaneous currents.
-function paint(){if(gl){gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.useProgram(shader);gl.bindVertexArray(vao);const center=w/h<.8?[0,-.24]:[.34,-.02],values={uRes:[canvas.width,canvas.height],uClick:wave?[wave.x,wave.y]:center,uTime:time,uIntro:intro,uDepth:state.depth,uWidth:state.width,uReflect:state.reflect,uYaw:yaw,uPitch:pitch,uWaveAge:wave?.age??20,uZoom:state.zoom,uCurrent:state.current,uCurrentSpeed:state.currentSpeed,uWireCount:actualWireCount};for(const [name,value] of Object.entries(values)){let u=uniforms[name];if(Array.isArray(value))gl.uniform2f(u,...value);else gl.uniform1f(u,value);}// Base and glow are both generated from the SAME 3D tube vertices.
-  // The second pass expands the current-bearing tube just enough for a soft bloom,
-  // retaining depth testing so hidden/backside current cannot float over foreground tubes.
-  gl.uniform1f(uniforms.uPass,0);
-  gl.disable(gl.BLEND);gl.depthMask(true);gl.depthFunc(gl.LESS);
-  gl.drawElements(gl.TRIANGLES,indexCount,gl.UNSIGNED_INT,0);
-  gl.uniform1f(uniforms.uPass,1);
-  gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE);
-  gl.depthMask(false);gl.depthFunc(gl.LEQUAL);
-  // Render ONLY the active strand and its two neighbours for the glow pass.
-  // The tube mesh is indexed consecutively per wire; the halo never projects
-  // separately from the tube and respects all foreground depth occlusion.
-  const active=Math.floor(time*state.currentSpeed*.23)*17+12;
-  const activeWire=((active%actualWireCount)+actualWireCount)%actualWireCount;
-  const indicesPerWire=SEG*wireSides*6;
-  for(let k=Math.max(0,activeWire-1);k<=Math.min(actualWireCount-1,activeWire+1);k++){
-   gl.drawElements(gl.TRIANGLES,indicesPerWire,gl.UNSIGNED_INT,k*indicesPerWire*4);
-  }
-  gl.depthMask(true);gl.depthFunc(gl.LESS);gl.disable(gl.BLEND);
- }else paint2D();
- // No independent 2D overlay in either mode: blue current is surface-bound,
- // drawn in the GPU tube shader or inside Canvas depth-sorted tube segments.
- glowCtx.clearRect(0,0,w,h);
-}
-function frame(now){const rawDt=Math.min(.25,Math.max(0,(now-last)/1000));const dt=Math.min(.05,rawDt);last=now;if(!reduced){time+=dt*state.speed;intro=Math.min(1,(now-introStartedAt)/1650);if(wave){wave.age+=dt;if(wave.age>2.5)wave=null;}}yaw+=(aimYaw-yaw)*Math.min(1,dt*5);pitch+=(aimPitch-pitch)*Math.min(1,dt*5);paint();status.textContent=(intro<1?'SYSTEM / CONVERGING':wave?'SYSTEM / SHOCKWAVE':'SYSTEM / FREE-FLOW')+(gl?' · WEBGL2':' · CANVAS');if(!reduced)raf=requestAnimationFrame(frame);}
-function redraw(){if(reduced)frame(performance.now());}
-function shock(x,y){const center=w/h<.8?[0,-.24]:[.34,-.02];wave={x:x??center[0],y:y??center[1],age:0};redraw();}
-canvas.addEventListener('pointerdown',e=>{pressed={x:e.clientX,y:e.clientY,lastX:e.clientX,lastY:e.clientY,total:0};try{canvas.setPointerCapture(e.pointerId)}catch(_){}});
-canvas.addEventListener('pointermove',e=>{if(!pressed)return;const dx=e.clientX-pressed.lastX,dy=e.clientY-pressed.lastY;pressed.lastX=e.clientX;pressed.lastY=e.clientY;pressed.total+=Math.hypot(dx,dy);aimYaw+=dx*.004;aimPitch=clamp(aimPitch+dy*.003,-.95,.95);});
-canvas.addEventListener('pointerup',e=>{if(!pressed)return;const moved=pressed.total;pressed=null;if(moved<12){const r=canvas.getBoundingClientRect();shock((e.clientX-r.left)/r.width*2-1,1-(e.clientY-r.top)/r.height*2);}});
-canvas.addEventListener('pointercancel',()=>pressed=null);
-size();makeData();introStartedAt=performance.now();new ResizeObserver(size).observe(hero);raf=requestAnimationFrame(frame);
-})();
-</script>
-<script>
-(()=>{
-  'use strict';
-  const stage=document.getElementById('titleStage');
-  const disc=document.getElementById('orbitDisc');
-  const hero=document.getElementById('hero');
-  if(!stage||!disc||!hero)return;
-  // The circular glyphs use the EXACT computed font size and weight of the original headline.
-  // Enlarge the orbit, not shrink the text, whenever the lettering needs more circumference.
-  const heading=document.getElementById('heroHeadline');
-  const inscription='MINDFULNESS.   ALWAYS.   ';
-  const glyphs=[...inscription].map(char=>{
-    const glyph=document.createElement('span');
-    glyph.className='orbit-glyph';
-    glyph.textContent=char===' '?'\u00a0':char;
-    disc.appendChild(glyph);
-    return glyph;
-  });
-  const measuringCanvas=document.createElement('canvas');
-  const measure=measuringCanvas.getContext('2d');
-  let active=false, manual=false;
-  function resizeOrbit(){
-    const computed=getComputedStyle(heading);
-    const px=parseFloat(computed.fontSize)||80;
-    const family=computed.fontFamily;
-    const weight=computed.fontWeight;
-    stage.style.setProperty('--orbit-font',px+'px');
-    stage.style.setProperty('--orbit-family',family);
-    stage.style.setProperty('--orbit-weight',weight);
-    measure.font=weight+' '+px+'px '+family;
-    // Account for the actual width of each letter (W and I need different arc lengths).
-    const tracking=px*.078;
-    const advances=glyphs.map((g,i)=>{
-      const c=inscription[i];
-      return measure.measureText(c).width+(c===' '?px*.16:tracking);
-    });
-    const fullArc=advances.reduce((a,b)=>a+b,0);
-    const radius=Math.max(px*1.45,fullArc/(2*Math.PI));
-    const diameter=Math.ceil(2*(radius+px*.72));
-    stage.style.setProperty('--orbit-size',diameter+'px');
-    stage.style.setProperty('--radius',radius+'px');
-    let travelled=0;
-    for(let i=0;i<glyphs.length;i++){
-      const angle=(travelled+advances[i]*.5)/radius;
-      glyphs[i].style.setProperty('--angle',angle+'rad');
-      travelled+=advances[i];
-    }
-  }
-  function setOrbit(v){active=v;stage.classList.toggle('is-orbiting',v);hero.classList.toggle('title-mode',v);stage.setAttribute('aria-pressed',String(v));}
-  function distanceToRect(x,y,r){const dx=Math.max(r.left-x,0,x-r.right),dy=Math.max(r.top-y,0,y-r.bottom);return Math.hypot(dx,dy);}
-  // A proximity trigger rather than requiring an exact text hover.
-  document.addEventListener('pointermove',e=>{
-    if(e.pointerType==='touch'||manual)return;
-    const d=distanceToRect(e.clientX,e.clientY,stage.getBoundingClientRect());
-    if(!active&&d<65)setOrbit(true);
-    else if(active&&d>120&&document.activeElement!==stage)setOrbit(false);
-  },{passive:true});
-  hero.addEventListener('pointerleave',()=>{if(!manual&&document.activeElement!==stage)setOrbit(false);});
-  stage.addEventListener('click',e=>{if(e.detail===0)return;manual=!manual;setOrbit(manual);});
-  stage.addEventListener('keydown',e=>{
-    if(e.key==='Enter'||e.key===' '){e.preventDefault();manual=!manual;setOrbit(manual);}
-    if(e.key==='Escape'){manual=false;setOrbit(false);}
-  });
-  stage.addEventListener('blur',()=>{if(!manual)setOrbit(false);});
-  document.addEventListener('pointerdown',e=>{if(manual&&!stage.contains(e.target)){manual=false;setOrbit(false);}});
-  resizeOrbit();
-  window.addEventListener('resize',resizeOrbit,{passive:true});
-  if(typeof ResizeObserver!=='undefined')new ResizeObserver(resizeOrbit).observe(stage);
-})();
-</script>
-</body></html>
+<!-- Phone settings and analysis status -->
+<button type="button" class="bar" aria-label="查看檢查結果" id="mobileStatus" aria-describedby="barFacts" onclick="$('gapWarning').hidden ? showMobilePanel('results') : inspectClearance()">
+    <span id="barFacts"><span><small>推重比</small><b id="barRatio">—</b></span><span><small>一般飛行續航</small><b id="barTime">—</b></span><span><small>檢查結果</small><b id="barCheck">—</b></span></span>
+</button>
+
+<dialog id="alertDialog" aria-labelledby="alertTitle">
+    <div class="row"><h2 id="alertTitle">檢查結果</h2><button type="button" class="btn" onclick="$('alertDialog').close()">關閉</button></div>
+    <ul class="issues" id="alertList" onclick="handleIssueAction(event)"></ul>
+</dialog>
+<dialog id="buildLibrary" aria-labelledby="libraryTitle" onclick="if (event.target === this) this.close()">
+    <div class="dialog-body">
+        <div class="row"><h2 id="libraryTitle">配置管理與比較</h2><button type="button" class="btn" onclick="$('buildLibrary').close()">關閉</button></div>
+        <div>
+            <label class="field-label" for="buildName">新配置名稱</label>
+            <input type="text" id="buildName" maxlength="60" placeholder="例如：Freestyle 長機臂">
+            <div class="actions"><button type="button" class="icon-only btn primary" onclick="saveNamedBuild()" aria-label="儲存為新配置" title="儲存為新配置"><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-save"/></svg></button><button type="button" class="icon-only btn" id="undoBuild" onclick="undoConfig()" disabled aria-label="復原上次套用" title="復原上次套用"><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-undo"/></svg></button></div>
+        </div>
+        <div>
+            <label class="field-label" for="savedBuild">已儲存配置</label>
+            <select id="savedBuild" onchange="renderBuildComparison(); updateCompareOverlay()"><option value="">選擇配置</option></select>
+            <div class="actions"><button type="button" class="icon-only btn" id="loadBuild" onclick="loadNamedBuild()" disabled aria-label="載入" title="載入"><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-load"/></svg></button><button type="button" class="icon-only btn" onclick="exportBuild()" aria-label="匯出目前配置" title="匯出目前配置"><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-export"/></svg></button><button type="button" class="icon-only btn" onclick="$('importBuild').click()" aria-label="匯入 JSON" title="匯入 JSON"><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-import"/></svg></button></div>
+            <button type="button" class="btn primary" id="downloadManual" onclick="downloadManual()">下載整機說明書 PDF</button>
+            <a id="manualLink" class="link" hidden download>若未自動下載，請點此儲存 PDF</a>
+            <input id="importBuild" type="file" accept=".json,application/json" onchange="importBuildFile(this)" hidden>
+            <label class="check"><input id="compareOverlay" type="checkbox" onchange="updateCompareOverlay()" disabled> 在俯視圖疊上已儲存的同機型槳盤（黃虛線）</label>
+        </div>
+        <p id="libraryStatus" class="help" role="status"></p>
+        <p id="lastChange" class="help" hidden></p>
+        <table id="buildComparison" class="build-compare" hidden><caption>已儲存配置與目前配置</caption><thead><tr><th scope="col">項目</th><th scope="col" id="comparisonName">已儲存</th><th scope="col">目前</th></tr></thead><tbody id="comparisonRows"></tbody></table>
+        <div class="examples"><span class="field-label">示例：如何檢查槳盤</span><div class="actions"><button type="button" class="btn" onclick="applyClearanceExample(true)">載入干涉示例</button><button type="button" class="btn" onclick="applyClearanceExample(false)">載入有間距示例</button></div></div>
+    </div>
+</dialog>
+
+<script src="src/calculations.js?v=231306e38592"></script>
+<script src="src/motors.js?v=8bce5028d62a"></script>
+<script src="src/props.js?v=45e80efd93e4"></script>
+<script src="src/app.js?v=56833ad71128"></script>
+<script src="src/language.js?v=a7f53b1010ae"></script>
+<script src="src/manual.js?v=b2c9d90056ea"></script>
+</body>
+</html>
