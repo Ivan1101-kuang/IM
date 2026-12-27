@@ -7,13 +7,14 @@
     <title>旋翼智配 RotorConfig｜穿越機配置檢查與性能估算</title>
     <meta name="description" content="自組穿越機配置檢查。調整機架、馬達、電調與電池，在 3D 預覽配置並查看推重比、續航與壓降估算。">
     <meta name="theme-color" content="#100e19">
-    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23100e19'/%3E%3Cpath d='M8 8l16 16M24 8L8 24' stroke='%23d2ff38' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E">
+    <link rel="icon" href="thumbnails/icon.svg" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="thumbnails/icon-180.png">
     <style>
         .icon { width: 18px; height: 18px; }
         .preset-card { min-width: 0; }
         :where(.preset-photo) { width: 100%; height: auto; }
     </style>
-    <link rel="stylesheet" href="src/site.css?v=e8af1e8b4ef0">
+    <link rel="stylesheet" href="src/site.css?v=56f41d26ac54">
 </head>
 <body>
     <svg class="icon-defs" aria-hidden="true" width="0" height="0">
@@ -25,6 +26,8 @@
         <symbol id="icon-overlap" viewBox="0 0 24 24"><circle cx="8" cy="12" r="7"/><circle cx="16" cy="12" r="7"/><path d="m10 10 3-3m-4 8 6-6m-4 8 3-3"/></symbol>
         <symbol id="icon-extend" viewBox="0 0 24 24"><path d="M3 3h6M3 3v6m0-6 6 6m6 6 6 6m-6 0h6v-6"/><circle cx="12" cy="12" r="2.5"/></symbol>
         <symbol id="icon-shrink" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M4 12h6m-3-3 3 3-3 3m13-3h-6m3-3-3 3 3 3"/></symbol>
+        <symbol id="icon-fly" viewBox="0 0 24 24"><path d="M7 4l13 8-13 8z" fill="currentColor"/></symbol>
+        <symbol id="icon-reset" viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.6-5.9L3 9.5M3 4v5.5h5.5"/></symbol>
         <symbol id="icon-undo" viewBox="0 0 24 24"><path d="M3 10h11a6 6 0 0 1 0 12h-3M9 4l-6 6 6 6"/></symbol>
         <symbol id="icon-motor" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="3"/><path d="M12 2v4m0 12v4M2 12h4m12 0h4M5 5l3 3m8 8 3 3M5 19l3-3m8-8 3-3"/></symbol>
         <symbol id="icon-board" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="2"/><rect x="9" y="9" width="6" height="6" rx="1"/><path d="M9 2v3m6-3v3M9 19v3m6-3v3M2 9h3m-3 6h3m14-6h3m-3 6h3"/></symbol>
@@ -45,7 +48,7 @@
     </svg>
 
 <header>
-    <h1><strong>RotorConfig</strong></h1><span class="tagline">穿越機配置檢查與性能估算</span>
+    <div class="brand"><img class="logo" src="thumbnails/logo.svg" width="44" height="40" alt=""><h1><strong>RotorConfig</strong></h1><span class="tagline">穿越機配置檢查與性能估算</span></div>
     <div class="end"><button type="button" id="languageToggle" class="btn" aria-label="Switch to Traditional Chinese">中文</button><span class="save-state" id="saveStatus" role="status">自動儲存</span><button type="button" class="btn" onclick="openLibrary()"><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-compare"/></svg>配置管理與比較</button></div>
     <nav class="tabs" aria-label="頁面區段"><button type="button" data-panel="viewer" onclick="showMobilePanel('viewer')">3D 預覽</button><button type="button" data-panel="config" onclick="showMobilePanel('config')">配置</button><button type="button" data-panel="results" onclick="showMobilePanel('results')">分析</button></nav>
 </header>
@@ -53,12 +56,12 @@
 <main data-mobile-panel="viewer">
     <!-- ===== CONFIG ===== -->
     <section id="config" class="panel" aria-labelledby="configTitle">
-        <div class="row"><h2 id="configTitle">選擇機型</h2><span class="muted" id="presetStatus"></span><button id="resetPreset" class="link" type="button" hidden onclick="applyPreset(selectedPreset)">恢復預設</button></div>
+        <div class="row"><h2 id="configTitle">選擇機型</h2><span class="muted" id="presetStatus"></span></div>
         <div class="preset-cards" role="radiogroup" aria-labelledby="configTitle">
-            <button type="button" class="preset-card" data-preset-card="freestyle4s" role="radio" aria-checked="false" onclick="applyPreset('freestyle4s')"><img class="preset-photo" src="thumbnails/freestyle4s.png" width="360" height="208" alt=""><b>5" Freestyle</b><span class="pc-spec"></span></button>
-            <button type="button" class="preset-card" data-preset-card="race6s" role="radio" aria-checked="false" onclick="applyPreset('race6s')"><img class="preset-photo" src="thumbnails/race6s.png" width="360" height="208" alt=""><b>5" Race</b><span class="pc-spec"></span></button>
-            <button type="button" class="preset-card" data-preset-card="cine7s" role="radio" aria-checked="false" onclick="applyPreset('cine7s')"><img class="preset-photo" src="thumbnails/cine7s.png" width="360" height="208" alt=""><b>7" Long Range</b><span class="pc-spec"></span></button>
-            <button type="button" class="preset-card" data-preset-card="tiny35" role="radio" aria-checked="false" onclick="applyPreset('tiny35')"><img class="preset-photo" src="thumbnails/tiny35.png" width="360" height="208" alt=""><b>3.5" Tiny</b><span class="pc-spec"></span></button>
+            <div class="preset-slot" role="presentation"><button type="button" class="preset-card" data-preset-card="freestyle4s" role="radio" aria-checked="false" onclick="selectAircraft('freestyle4s')"><img class="preset-photo" src="thumbnails/freestyle4s.png" width="360" height="208" alt=""><b>5" Freestyle</b><span class="pc-spec"></span></button><button type="button" class="preset-reset" data-preset-reset="freestyle4s" disabled onclick="resetPreset(this)" aria-label="恢復預設 5&quot; Freestyle" title="恢復預設"><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-reset"/></svg></button></div>
+            <div class="preset-slot" role="presentation"><button type="button" class="preset-card" data-preset-card="race6s" role="radio" aria-checked="false" onclick="selectAircraft('race6s')"><img class="preset-photo" src="thumbnails/race6s.png" width="360" height="208" alt=""><b>5" Race</b><span class="pc-spec"></span></button><button type="button" class="preset-reset" data-preset-reset="race6s" disabled onclick="resetPreset(this)" aria-label="恢復預設 5&quot; Race" title="恢復預設"><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-reset"/></svg></button></div>
+            <div class="preset-slot" role="presentation"><button type="button" class="preset-card" data-preset-card="cine7s" role="radio" aria-checked="false" onclick="selectAircraft('cine7s')"><img class="preset-photo" src="thumbnails/cine7s.png" width="360" height="208" alt=""><b>7" Long Range</b><span class="pc-spec"></span></button><button type="button" class="preset-reset" data-preset-reset="cine7s" disabled onclick="resetPreset(this)" aria-label="恢復預設 7&quot; Long Range" title="恢復預設"><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-reset"/></svg></button></div>
+            <div class="preset-slot" role="presentation"><button type="button" class="preset-card" data-preset-card="tiny35" role="radio" aria-checked="false" onclick="selectAircraft('tiny35')"><img class="preset-photo" src="thumbnails/tiny35.png" width="360" height="208" alt=""><b>3.5" Tiny</b><span class="pc-spec"></span></button><button type="button" class="preset-reset" data-preset-reset="tiny35" disabled onclick="resetPreset(this)" aria-label="恢復預設 3.5&quot; Tiny" title="恢復預設"><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-reset"/></svg></button></div>
         </div>
         <button type="button" class="btn library-open" onclick="openLibrary()"><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-compare"/></svg>配置管理與比較</button>
         <h2 class="settings-title">調整配置</h2>
@@ -156,6 +159,10 @@
             <details class="acc" id="secFrame">
                 <summary><b><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-quad"/></svg>機架與電池串數</b><em id="badgeFrame" hidden></em><span id="sumFrame"></span></summary>
                 <div class="fields">
+                    <div>
+                        <label class="check"><input type="checkbox" id="gps" aria-describedby="gpsInfo" onchange="chooseGps(this.checked)"> 裝上 GPS</label>
+                        <p class="help" id="gpsInfo"></p>
+                    </div>
                     <div class="two">
                         <div>
                             <label class="field-label" for="sizeType">機架尺寸</label>
@@ -193,7 +200,7 @@
                         <div class="field-row"><label class="field-label" for="motorAmps">單顆電流上限</label><span class="num"><input type="number" id="motorAmps" min="1" max="100" step="0.1" value="40" oninput="syncVal('motorAmpsSlider',this.value)"><i>A</i></span></div>
                         <input type="range" id="motorAmpsSlider" min="1" max="100" step="1" value="40" aria-label="單顆電流上限" oninput="syncVal('motorAmps',this.value)">
                     </div>
-                    <p class="help">KV 是每伏特輸入的每分鐘轉速。高 KV 配高電壓時轉速極高，要配小螺距槳。</p>
+                    <p class="help">KV 是每伏特輸入的每分鐘轉速。轉速越高，推力和耗電都會增加。高 KV 配高電壓時要用較小或螺距較低的槳。</p>
                 </div>
             </details>
             <details class="acc" id="secEsc">
@@ -240,6 +247,7 @@
                     <div class="field">
                         <div class="field-row"><label class="field-label" for="motorEff">推力效率</label><span class="num"><input type="number" id="motorEff" min="2.0" max="6.0" step="0.1" value="4.0" oninput="syncVal('effSlider',this.value)"><i>g/W</i></span></div>
                         <input type="range" id="effSlider" min="2.0" max="6.0" step="0.1" value="4.0" aria-label="推力效率" oninput="syncVal('motorEff',this.value)">
+                        <p class="help">以這台原配的馬達和槳為準。換 KV 或槳時會自動換算，不用重填。</p>
                     </div>
                     <div class="field">
                         <div class="field-row"><label class="field-label" for="droneWeight">全機重量</label><span class="num"><input type="number" id="droneWeight" min="100" max="3000" step="10" value="650" oninput="syncVal('weightSlider',this.value)"><i>g</i></span></div>
@@ -275,6 +283,10 @@
                 <output id="tipLabel"></output>
             </div>
             <div class="viewer-hint" id="hudHint">拖曳旋轉，捲動縮放</div>
+            <button type="button" id="openFlight" onclick="TestFlight.open()">
+                <svg class="splat" viewBox="0 0 220 170" aria-hidden="true" focusable="false"><path d="M128.1 168C127.4 168.1 126.7 168.2 126 168C125.3 167.8 124.6 167.5 124 167.1C123.6 166.8 123.2 166.4 122.9 166C122.5 165.4 122.2 164.7 122 164C121.9 163.4 121.9 162.7 122 162C122.1 160.7 122.3 159.3 122.6 158C123 156.3 123.8 154.7 124.3 153C124.5 152 124.6 151 124.5 150C124.2 143.7 123.7 137.3 123.1 131C123 130.3 122.8 129.6 122.5 129C122.1 128.3 121.6 127.7 121 127.2C120.7 126.9 120.4 126.7 120 126.6C119.4 126.4 118.7 126.2 118 126.2C115.7 126.3 113.3 126.9 111 127C109.3 127 107.7 126.6 106 126.5C105.7 126.5 105.3 126.6 105 126.7C104.6 126.8 104.3 127 104 127.2C103.3 127.8 102.7 128.5 101.9 129C101.3 129.4 100.7 129.9 100 130.1C99.4 130.4 98.7 130.4 98 130.5C97.7 130.5 97.3 130.5 97 130.3C96.3 130.1 95.6 129.7 95 129.3C94.6 128.9 94.2 128.5 93.9 128C93.7 127.7 93.6 127.4 93.5 127C93.2 126 93.2 125 93 124C92.8 123.3 92.5 122.7 92.2 122C92.1 121.6 91.9 121.3 91.7 121C91.4 120.6 91.1 120.2 90.7 120C89.8 119.5 88.9 119.2 88 119C86 118.7 84 118.5 82 118.5C81.1 118.5 80.2 118.7 79.4 119C78.9 119.2 78.5 119.6 78.3 120C77.8 120.9 77.6 122 77.4 123C77.2 124 77.4 125 77.1 126C76.9 126.7 76.5 127.3 76 127.7C75.4 128.2 74.7 128.6 74 128.9C73.4 129 72.7 129 72 128.9C71.3 128.8 70.6 128.4 70 128C69.6 127.8 69.3 127.4 68.9 127C68.7 126.7 68.4 126.4 68.3 126C68 124.9 68.3 123.7 68 122.6C67.9 122.2 67.4 121.6 67 121.7C66.5 121.8 66.4 122.5 66.3 123C65.8 126.3 65.5 129.7 65.3 133C65.2 134 65.4 135 65.6 136C65.9 137.4 66.4 138.6 66.7 140C66.9 141.3 67 142.7 67.1 144C67.2 144.5 67.1 145 67 145.4C66.8 146.2 66.5 146.9 66 147.5C65.5 148.1 64.9 148.7 64.2 149C63.5 149.3 62.7 149.5 62 149.5C61.3 149.5 60.7 149.2 60.1 149C59.7 148.8 59.3 148.6 59 148.3C58.6 147.9 58.2 147.6 58 147.1C57.7 146.4 57.3 145.7 57.3 145C57.3 143.3 57.6 141.6 57.9 140C58.2 138.6 58.9 137.4 59.3 136C59.5 135 59.7 134 59.7 133C59.6 130.3 59.4 127.6 59 125C58.8 123.9 58.5 122.9 58 121.9C57.8 121.4 57.4 121 57 120.7C56.4 120.3 55.7 120 55 119.9C54.3 119.9 53.6 120 53 120.3C51.9 120.9 51.1 121.9 50 122.5C49.1 122.9 48 123.2 47 123.4C46.3 123.5 45.7 123.6 45 123.5C44.6 123.5 44.3 123.3 44 123.1C43.6 122.9 43.3 122.7 43 122.4C42.7 122 42.4 121.5 42.2 121C42.1 120.7 42 120.3 42 120C42 119.3 42.1 118.7 42.2 118C42.4 117.3 42.8 116.7 42.9 116C43 115.3 43 114.7 42.8 114C42.8 113.6 42.5 113.3 42.3 113C41.3 111.7 40 110.6 39 109.3C37.3 107.3 35.9 104.9 34 103C32.5 101.6 30.6 100.7 29 99.4C28.2 98.7 27.4 97.9 26.8 97C26.2 96.1 25.8 95 25.4 94C25.1 93 25 92 24.9 91C24.8 90 25 89 24.8 88C24.7 87.4 24.4 86.8 24 86.3C23.8 86.2 24.1 86.9 23.9 87C23 87.5 21.9 87.5 21 87.8C20.3 88.1 19.7 88.7 19 88.8C18.7 88.9 18.3 88.7 18 88.5C17.8 88.4 17.6 88.2 17.5 88C17.3 87.7 17.1 87.4 17 87C17 86.7 17 86.3 17.1 86C17.3 85.6 17.6 85.2 17.9 85C18.2 84.8 18.6 84.6 19 84.7C19.7 84.8 20.3 85.3 21 85.5C22 85.7 23 86 24 86C24.4 86 24.8 85.8 25 85.4C25.4 84.7 25.4 83.8 25.7 83C25.9 82.3 26.2 81.6 26.6 81C27.3 79.8 28 78.6 29 77.7C29.9 76.8 30.9 76 32 75.4C34.6 73.9 37.4 72.9 40 71.5C40.7 71.1 41.3 70.5 41.8 70C42.1 69.7 42.3 69.4 42.5 69C42.6 68.7 42.8 68.3 42.8 68C42.8 67.3 42.7 66.6 42.6 66C42.3 65 41.9 64 41.5 63C41.2 62.3 40.8 61.6 40.3 61C40 60.5 39.5 60.1 39 59.8C37.4 59 35.6 58.5 34 57.5C32.9 56.8 32 55.9 31 55C30.7 54.7 30.5 54.4 30.3 54C30.2 53.7 30 53.4 30 53C29.9 52.3 30 51.7 30.1 51C30.2 50.6 30.4 50.3 30.6 50C30.9 49.6 31.2 49.3 31.6 49C32.1 48.7 32.5 48.5 33 48.4C33.3 48.3 33.7 48.3 34 48.3C35.3 48.4 36.7 48.3 38 48.7C38.8 48.9 39.4 49.5 40.1 50C41.2 50.9 42.1 52.1 43.2 53C43.7 53.4 44.4 53.7 45 54C45.3 54.1 45.7 54.2 46 54.2C47.7 54.4 49.3 54.6 51 54.6C52.3 54.6 53.7 54.5 55 54.2C55.7 54.1 56.4 53.9 57 53.5C57.7 53.2 58.4 52.8 59 52.2C60.5 50.9 61.9 49.4 63.3 48C63.9 47.5 64.4 47.1 65 46.7C66.3 46 67.7 45.5 69 44.8C69.4 44.6 69.8 44.3 70.2 44C70.4 43.7 70.6 43.4 70.7 43C70.8 42.7 70.9 42.3 70.9 42C71.1 40.7 70.9 39.3 71.3 38C71.5 37.2 72 36.6 72.5 36C72.9 35.6 73.4 35.2 74 35C74.6 34.8 75.3 34.7 76 34.7C76.5 34.7 77 34.8 77.4 35C78.3 35.4 79.2 35.9 80 36.4C81.4 37.2 82.6 38.4 84 39.1C84.6 39.4 85.3 39.4 86 39.3C86.4 39.2 86.8 38.9 87 38.6C87.4 38.1 87.5 37.6 87.7 37C87.8 36.7 87.8 36.3 87.8 36C87.8 35 87.8 34 87.7 33C87.6 32.3 87.5 31.6 87.2 31C86.8 30.2 86.3 29.5 85.6 29C84.5 28.1 83.1 27.5 82 26.6C81.2 26 80.6 25.2 80 24.5C79.9 24.4 79.8 24.2 79.7 24C79.5 22.7 79.2 21.3 79.2 20C79.2 19.3 79.4 18.6 79.6 18C79.7 17.6 79.9 17.3 80.2 17C80.8 16.5 81.3 16.1 82 15.9C82.6 15.7 83.4 15.7 84 15.8C84.7 16.1 85.5 16.5 86 17C87.1 18.2 88.2 19.4 89 20.9C89.7 22.1 89.7 23.7 90.2 25C90.5 25.7 90.9 26.4 91.4 27C91.7 27.4 92.1 27.7 92.5 28C94 28.9 95.6 29.6 97 30.6C97.7 31.1 98.4 31.6 99 32.3C99.4 32.8 99.6 33.4 99.8 34C100.3 35.4 100.5 36.9 101 38.3C101.2 39 101.5 39.7 102 40.2C102.6 40.9 103.2 41.5 104 41.9C104.9 42.4 106 42.8 107 43C107.6 43.2 108.3 43.2 109 43.1C111.3 43 113.7 42.8 116 42.4C117 42.3 118 41.9 119 41.5C119.7 41.2 120.4 40.7 121 40.3C121.4 40 121.7 39.7 122 39.4C122.9 38.3 123.7 37.1 124.6 36C125.5 34.9 126.5 33.9 127.5 33C127.9 32.6 128.5 32.3 129 32.1C129.3 31.9 129.7 31.8 130 31.8C130.7 31.7 131.4 31.7 132 31.8C132.7 32 133.4 32.4 134 32.8C134.5 33.1 134.9 33.5 135.3 34C135.9 34.7 136.3 35.6 137 36.2C137.3 36.5 137.6 36.6 138 36.7C138.7 36.7 139.3 36.5 140 36.4C142 35.9 144 35.5 146 34.9C146.7 34.6 147.5 34.2 148 33.7C149.2 32.5 149.8 30.9 151 29.7C151.7 29 152.6 28.5 153.5 28C154 27.7 154.5 27.5 155 27.4C155.7 27.4 156.4 27.5 157 27.8C157.4 27.9 157.7 28.3 158 28.6C158.3 29 158.6 29.5 158.7 30C158.8 30.7 158.7 31.4 158.5 32C158.3 32.7 157.9 33.4 157.6 34C157.4 34.4 157.1 34.7 156.8 35C156.2 35.4 155.6 35.8 155 36.1C154.3 36.5 153.5 36.7 152.7 37C152.1 37.3 151.5 37.5 151 38C150.5 38.4 150.2 39 150 39.6C149.8 40.2 149.8 40.8 150 41.3C150.2 41.9 150.6 42.5 151 43C151.6 43.5 152.2 43.8 152.9 44C155.5 44.9 158.3 45.7 161 46.4C161.6 46.6 162.3 46.7 163 46.7C164.7 46.6 166.3 46.4 168 46.1C170 45.8 172 45.4 174 44.9C175 44.6 176 44.3 177 43.8C177.7 43.4 178.4 43 179 42.5C179.5 42 180.1 41.6 180.5 41C181.7 39.1 182.6 36.9 183.8 35C184.1 34.5 184.5 34.1 185 33.7C185.3 33.5 185.6 33.3 186 33.1C187.3 32.7 188.6 32.3 190 32.1C190.7 32 191.4 31.9 192 32.1C192.7 32.2 193.5 32.6 194 33.1C194.6 33.6 195 34.3 195.2 35C195.4 35.6 195.3 36.3 195.2 37C195.2 37.4 195.1 37.7 194.9 38C194.7 38.4 194.5 38.7 194.2 39C193.2 40.2 192.2 41.4 191 42.4C190.4 42.9 189.7 43.1 189 43.3C187.7 43.8 186.3 44 185 44.5C184.3 44.8 183.6 45.1 183 45.6C182.1 46.3 181.2 47.1 180.5 48C180.1 48.6 179.8 49.3 179.6 50C179.5 50.3 179.4 50.7 179.5 51C179.7 51.4 180 51.7 180.3 52C180.5 52.2 180.7 52.2 181 52.2C183 52.4 185 52.2 187 52.4C187.6 52.5 188.1 52.7 188.6 53C189.1 53.3 189.6 53.7 190 54.2C190.4 54.8 190.6 55.4 190.7 56C190.8 56.7 190.7 57.3 190.5 58C190.5 58.4 190.3 58.7 190.1 59C189.3 60 188.4 61 187.7 62C187.5 62.3 187.3 62.6 187.2 63C187.1 63.3 187 63.7 187.1 64C187.1 64.4 187.2 64.7 187.4 65C188.1 66 189 67 189.7 68C190.1 68.6 190.5 69.3 190.8 70C191.2 71 191.6 72 191.8 73C192.1 74 192.2 75 192.3 76C192.5 78.3 192.6 80.7 192.7 83C192.7 85 192.7 87 192.6 89C192.5 90 192.4 91 192.1 92C191.9 93 191.2 94 191.2 95C191.3 97 192.1 99 192.3 101C192.4 101.7 192.2 102.3 192.1 103C192 103.4 191.9 103.7 191.7 104C191.2 104.7 190.7 105.5 190 106C189.5 106.5 188.7 106.8 188 107C185.7 107.7 183.3 107.9 181 108.5C179 109 177 109.9 175 110.4C173.4 110.8 171.7 110.8 170 111.1C169.7 111.2 169.3 111.3 169 111.5C168.8 111.6 168.5 111.8 168.4 112C168.2 112.3 168 112.6 167.9 113C167.8 113.3 167.8 113.7 167.9 114C168 114.3 168.1 114.7 168.3 115C168.5 115.4 168.8 115.7 169.1 116C169.8 116.7 170.7 117.2 171.4 118C172.2 118.9 173 119.9 173.5 121C173.8 121.6 173.8 122.3 173.7 123C173.6 123.5 173.3 124 173 124.4C172.7 124.7 172.4 125 172 125.2C171.4 125.4 170.7 125.6 170 125.5C169 125.4 167.9 125.1 167 124.5C165.5 123.4 164.5 121.6 163 120.4C162.4 120 161.7 119.8 161 119.6C159.4 119.3 157.7 119.1 156 119C154 119 152 119.1 150 119.2C149.3 119.3 148.7 119.3 148 119.5C147.3 119.7 146.6 119.8 146 120.2C145.3 120.5 144.6 121 144 121.5C143.5 121.9 143 122.4 142.7 123C142.3 123.6 142 124.3 142 125C142 127 142.4 129 142.5 131C142.6 131.7 142.6 132.3 142.4 133C142.4 133.4 142.2 133.7 142 134C141.7 134.4 141.4 134.8 141 135.1C140.4 135.4 139.7 135.7 139 135.8C138.3 135.9 137.7 135.7 137 135.6C136.6 135.5 136.2 135.2 135.8 135C135.4 134.7 135 134.4 134.6 134C134.4 133.7 134.2 133.3 134 133C133.8 132.7 133.6 132.4 133.6 132C133.5 131.3 133.7 130.7 133.6 130C133.5 129.6 133.4 129.1 133 129C132.6 128.9 132.1 129.3 132 129.7C131.4 132.1 131.2 134.5 131.1 137C130.7 141.7 130.6 146.3 130.4 151C130.4 151.7 130.5 152.3 130.7 153C131 154.7 131.6 156.3 132 158C132.3 159.6 132.5 161.3 132.5 163C132.5 163.7 132.2 164.4 131.9 165C131.7 165.5 131.4 165.9 131 166.3C130.7 166.7 130.4 167 130 167.2C129.4 167.6 128.8 167.9 128.1 168ZM184.8 132C184.6 132.3 184.3 132.5 184 132.5C183.7 132.6 183.2 132.6 183 132.3C182.4 131.7 182.2 130.8 181.8 130C181.8 129.9 181.9 129.7 182 129.7C182.7 129.7 183.4 129.9 184 130.1C184.4 130.2 184.8 130.4 185 130.8C185.2 131.2 185 131.6 184.8 132ZM197.3 117C196.9 117.4 196.5 117.7 196 117.8C195.7 117.9 195.3 118 195 117.8C193.6 116.7 192.1 115.5 191.1 114C190.9 113.7 191.6 113.2 192 113.2C193.7 113.2 195.4 113.5 197 114C197.4 114.2 197.5 114.6 197.6 115C197.7 115.3 197.8 115.7 197.7 116C197.7 116.4 197.5 116.7 197.3 117ZM31.2 112C30.8 112.3 30.5 112.7 30 112.8C29.7 112.9 29.3 112.8 29 112.6C28.6 112.5 28.3 112.3 28 112C27.8 111.7 27.6 111.4 27.4 111C27.3 110.7 27.2 110.3 27.3 110C27.4 109.5 27.6 108.9 28 108.5C28.2 108.2 28.6 108 29 108C29.3 107.9 29.7 108.1 30 108.1C31.3 108 32.7 107.6 34 107.6C34.3 107.6 34.8 107.7 34.9 108C34.9 108.4 34.5 108.7 34.3 109C33.3 110.1 32.3 111 31.2 112ZM207.4 70C207.3 70.2 207.2 70.3 207 70.4C206.7 70.6 206.4 70.8 206 70.8C205.3 70.9 204.7 70.6 204 70.5C203 70.4 202 70.6 201 70.5C200.6 70.4 199.8 70.4 199.9 70C200.2 69.4 201.1 69.3 201.7 69C203.1 68.3 204.5 67.4 206 67C206.4 66.9 206.7 67.3 207 67.5C207.2 67.6 207.3 67.8 207.4 68C207.5 68.3 207.7 68.7 207.7 69C207.7 69.3 207.5 69.7 207.4 70ZM29.5 56C29.6 56.2 29.2 56.3 29 56.3C28 56.3 27 56.2 26 55.9C25.6 55.8 25.2 55.7 25 55.3C24.8 54.9 24.7 54.4 24.9 54C25.1 53.6 25.5 53.2 26 53C26.3 52.9 26.7 53 27 53.2C28 54 28.8 55 29.5 56ZM209.1 55C207.8 55.4 206.4 55.4 205 55.5C204.7 55.5 204.3 55.5 204 55.3C203.9 55.3 203.7 55.1 203.8 55C204.2 54.6 204.8 54.3 205.2 54C206.2 53.3 207 52.5 208 51.9C208.2 51.8 208.4 52 208.5 52C208.7 52 208.9 52 209 52.1C209.3 52.4 209.6 52.6 209.7 53C209.9 53.3 209.9 53.7 209.8 54C209.7 54.4 209.5 54.9 209.1 55ZM198.7 50C198.4 50.1 198.2 50.2 198 50.2C197.8 50.2 197.6 50.1 197.6 50C197.4 49.7 197 49.3 197.3 49C199 47.2 201.1 46 203 44.4C204.1 43.4 204.8 42.1 206 41.4C206.6 41 207.3 41.3 208 41.4C208.4 41.5 208.7 41.7 209 41.9C209.4 42.2 209.6 42.6 209.9 43C210.1 43.3 210.2 43.7 210.2 44C210.3 44.3 210.3 44.7 210.2 45C210.2 45.3 210.1 45.7 209.9 46C209.7 46.4 209.4 46.9 209 47.1C207.7 47.6 206.3 47.5 205 47.9C202.9 48.5 200.8 49.3 198.7 50ZM206 37C205.3 37.2 204.7 37.7 204 37.7C203.7 37.7 203.2 37.3 203.3 37C203.9 35.8 204.9 35 205.7 34C205.8 33.9 205.9 33.7 206 33.6C206.3 33.4 206.6 33.3 207 33.3C207.4 33.3 207.7 33.4 208 33.7C208.4 34 208.7 34.5 208.8 35C208.9 35.3 208.7 35.7 208.6 36C208.5 36.2 208.3 36.5 208 36.6C207.4 36.8 206.7 36.8 206 37ZM42.5 33C42.5 33.2 42.2 33.5 42 33.4C39.9 32.5 37.9 31.5 36 30.2C35.6 29.9 35.6 29.4 35.5 29C35.4 28.7 35.5 28.3 35.6 28C35.7 27.8 35.8 27.5 36 27.3C36.3 27 36.6 26.7 37 26.5C37.3 26.3 37.7 26.3 38 26.3C38.3 26.3 38.7 26.4 39 26.5C39.2 26.6 39.4 26.8 39.5 27C40.6 29 41.7 30.9 42.5 33ZM177.6 28C177.4 28.1 177.2 28.4 177 28.5C176.7 28.6 176.3 28.6 176 28.5C175.8 28.5 175.7 28.2 175.8 28C176.2 26.9 176.9 26 177.3 25C177.6 24.4 177.5 23.6 177.9 23C178.1 22.7 178.6 22.5 179 22.4C179.3 22.3 179.7 22.4 180 22.5C180.4 22.6 180.7 22.7 181 23C181.3 23.3 181.5 23.6 181.6 24C181.7 24.3 181.8 24.7 181.7 25C181.6 25.4 181.6 25.8 181.3 26C180.9 26.3 180.4 26.3 180 26.5C179.2 27 178.4 27.5 177.6 28ZM98.5 19C98.4 19.1 98.1 19.3 98 19.1C97.3 18.2 96.5 17.2 96.3 16C96.2 15.5 96.6 15.1 97 14.7C97.3 14.5 97.6 14.3 98 14.4C98.5 14.4 99 14.7 99.4 15C99.6 15.2 99.8 15.6 99.7 16C99.6 16.8 99.3 17.7 99 18.5C98.9 18.7 98.7 18.9 98.5 19Z"/><g><circle cx="159.6" cy="42.1" r="0.5"/><circle cx="167.4" cy="28.3" r="0.7"/><circle cx="219.7" cy="70" r="0.9"/><circle cx="136.7" cy="24" r="0.5"/><circle cx="24.7" cy="72.9" r="0.8"/><circle cx="209.5" cy="81.5" r="1.1"/><circle cx="196" cy="63.2" r="0.5"/><circle cx="181.8" cy="111.7" r="0.8"/><circle cx="209.8" cy="81.6" r="0.6"/><circle cx="171.9" cy="33.6" r="1"/><circle cx="10.5" cy="115.4" r="0.5"/><circle cx="192.7" cy="61.6" r="0.7"/><circle cx="211.7" cy="103.2" r="1.1"/><circle cx="195.2" cy="44.1" r="1.3"/><circle cx="82.2" cy="30.8" r="1.3"/><circle cx="211.8" cy="130.6" r="0.9"/><circle cx="26.3" cy="49.1" r="1.1"/><circle cx="134.4" cy="26.2" r="0.6"/><circle cx="14.3" cy="59.9" r="0.8"/><circle cx="16.4" cy="90.6" r="0.5"/><circle cx="115.3" cy="22.9" r="0.8"/><circle cx="153.4" cy="135.9" r="0.8"/><circle cx="21" cy="67.5" r="0.5"/><circle cx="23" cy="41.2" r="0.5"/><circle cx="202.2" cy="87.7" r="0.9"/><circle cx="212.3" cy="93.4" r="0.7"/><circle cx="139.1" cy="18" r="0.8"/><circle cx="108.8" cy="25" r="0.6"/><circle cx="126.5" cy="21.1" r="0.7"/><circle cx="214.9" cy="89.2" r="0.8"/><circle cx="190" cy="45.7" r="0.5"/><circle cx="202.5" cy="61.2" r="1.2"/><circle cx="204.1" cy="90.8" r="1.2"/><circle cx="69.7" cy="134.7" r="0.6"/><circle cx="120.2" cy="146.2" r="0.6"/><circle cx="151.5" cy="27.2" r="0.5"/><circle cx="137.8" cy="141.9" r="0.5"/><circle cx="120.5" cy="135.4" r="0.5"/><circle cx="14.2" cy="70.2" r="1.1"/><circle cx="51.1" cy="32.6" r="0.6"/></g></svg>
+                <svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-fly"/></svg><span>試飛</span>
+            </button>
 
             <div class="ratio" id="hero">
                 <div class="ratio-top"><div class="ratio-num" id="heroNum">—</div><div><b>估算推重比</b><div class="muted" id="heroSub">計算中</div></div></div>
@@ -439,6 +451,111 @@
     <span id="barFacts"><span><small>推重比</small><b id="barRatio">—</b></span><span><small>一般飛行續航</small><b id="barTime">—</b></span><span><small>檢查結果</small><b id="barCheck">—</b></span></span>
 </button>
 
+<dialog id="flight" aria-labelledby="flightTitle" data-state="menu">
+    <div id="flightView"></div>
+    <div id="flightHud" tabindex="-1" aria-label="試飛畫面" hidden>
+        <div class="fh-top">
+            <dl class="fh-box" id="fhRace"><div><dt id="fhTimeLabel">時間</dt><dd id="fhTime">0.0</dd></div><div><dt id="fhCountLabel">圈圈</dt><dd id="fhGate"></dd></div><div id="fhTouches" hidden><dt>碰撞</dt><dd id="fhBumps">0</dd></div></dl>
+            <dl class="fh-box" id="fhPower"><div><dt>電量</dt><dd><span id="fhBattery">100%</span> <small id="fhVolts"></small></dd></div><span class="fh-bar"><i id="fhBatteryBar"></i></span></dl>
+        </div>
+        <button type="button" id="fhEndless" onclick="TestFlight.toggleEndless()" aria-pressed="false" aria-label="電量固定 100%" title="電量固定 100%（B）"><svg viewBox="0 0 30 20" aria-hidden="true" focusable="false"><rect x="1.5" y="2.5" width="24" height="15" rx="3"/><path d="M28.5 7.5v5M13.5 10C12 8 10.5 7 9 7a3 3 0 0 0 0 6c1.5 0 3-1 4.5-3S16.5 7 18 7a3 3 0 0 1 0 6c-1.5 0-3-1-4.5-3z"/></svg><span>固定 100%</span></button>
+        <p id="fhMessage" role="status"></p>
+        <div id="fhArrow" aria-hidden="true" hidden><svg viewBox="0 0 24 24"><path d="M12 3 21 20 12 16 3 20z"/></svg></div>
+        <div class="fh-side">
+            <span class="fh-tag" id="fhMode"></span>
+            <button type="button" class="btn primary" id="fhFlip" onclick="TestFlight.flipNow()" hidden aria-label="翻滾" title="翻滾（F）"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M19.5 14.5A8 8 0 1 1 18 6.8M18.8 2.8v4.4h-4.4M8.6 14.2l6.8-4.4"/></svg></button>
+            <button type="button" class="btn" id="fhView" onclick="TestFlight.changeView()" aria-label="切換視角" title="切換視角（V）"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3.5 8h3.7L9 5h6l1.8 3h3.7v11h-17z"/><circle cx="12" cy="13" r="3.3"/></svg></button>
+            <button type="button" class="btn" id="fhReturn" onclick="TestFlight.returnHome()" aria-label="返航" title="返航（H）"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3.5 11.5 12 4l8.5 7.5M6 10v10h12V10M10 20v-5.5h4V20"/></svg></button>
+            <button type="button" class="btn" id="fhFinish" onclick="TestFlight.finish()" aria-label="結束" title="結束"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 21V4h12.5l-3 4.25 3 4.25H6"/></svg></button>
+            <button type="button" class="btn" id="fhPause" onclick="TestFlight.pause()" aria-label="暫停飛行" title="暫停飛行（P）"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8.5 5v14M15.5 5v14"/></svg></button>
+        </div>
+        <dl class="fh-box" id="fhGps">
+            <div><dt>速度</dt><dd><span id="fhSpeed">0</span> <small>km/h</small></dd></div>
+            <div><dt>高度</dt><dd><span id="fhAlt">0</span> <small>m</small></dd></div>
+            <div><dt>離起點</dt><dd><svg id="fhCompass" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 20 20 12 16 4 20z"/></svg><span id="fhHome">0</span> <small>m</small></dd></div>
+        </dl>
+        <div class="stick" id="stickLeft" aria-hidden="true"><i></i><span>升降與轉向</span></div>
+        <div class="stick" id="stickRight" aria-hidden="true"><i></i><span>前後與左右</span></div>
+    </div>
+    <div id="flightPanel">
+        <button type="button" id="flightClose" onclick="TestFlight.close()" aria-label="回到配置" title="回到配置"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+        <h2 id="flightTitle">試飛</h2>
+        <div id="flightMenu">
+            <div class="craft-pick" role="group" aria-label="選擇機型">
+                <button type="button" id="craftPrev" onclick="TestFlight.stepCraft(-1)" aria-label="上一台無人機" title="上一台無人機"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M15 5l-7 7 7 7"/></svg></button>
+                <canvas id="craftModel" class="waiting" aria-hidden="true"></canvas>
+                <p aria-live="polite"><b id="craftName"></b><span class="muted" id="flightCraft"></span></p>
+                <button type="button" id="craftNext" onclick="TestFlight.stepCraft(1)" aria-label="下一台無人機" title="下一台無人機"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 5l7 7-7 7"/></svg></button>
+            </div>
+            <fieldset><legend class="field-label">玩法</legend>
+                <div class="game-stage">
+                <div class="field-cards" id="fieldCards">
+                    <label class="field-card"><input type="radio" name="flightGame" id="game-race" onchange="TestFlight.chooseGame('race')"><img src="thumbnails/field-race.webp" width="720" height="450" alt=""><span><b>穿圈計時賽</b><small>依序穿過 12 個圈，比最快時間</small></span></label>
+                    <label class="field-card"><input type="radio" name="flightGame" id="game-trick" onchange="TestFlight.chooseGame('trick')"><img src="thumbnails/field-trick.webp" width="720" height="450" alt=""><span><b>花式挑戰</b><small>90 秒內翻滾、繞桿、穿縫，連續動作加分</small></span></label>
+                    <label class="field-card"><input type="radio" name="flightGame" id="game-far" onchange="TestFlight.chooseGame('far')"><img src="thumbnails/field-far.webp" width="720" height="450" alt=""><span><b>遠航送達</b><small>飛到遠方降落，再趁電量用完前返航</small></span></label>
+                    <label class="field-card"><input type="radio" name="flightGame" id="game-indoor" onchange="TestFlight.chooseGame('indoor')"><img src="thumbnails/field-indoor.webp" width="720" height="450" alt=""><span><b>室內穿梭</b><small>在三個房間穿圈兩趟，碰到東西會加秒</small></span></label>
+                    <label class="field-card"><input type="radio" name="flightGame" id="game-paint" onchange="TestFlight.chooseGame('paint')"><img src="thumbnails/field-paint.webp" width="720" height="450" alt=""><span><b>墨水塗地</b><small>低空飛過就會染色，60 秒比面積</small></span></label>
+                    <label class="field-card"><input type="radio" name="flightGame" id="game-free" onchange="TestFlight.chooseGame('free')"><img src="thumbnails/field-free.webp" width="720" height="450" alt=""><span><b>自由試飛</b><small>不計時，慢慢熟悉手感</small></span></label>
+                </div>
+                </div>
+            </fieldset>
+            <fieldset><legend class="field-label">操控模式</legend>
+                <div class="choice-row">
+                    <label class="choice"><input type="radio" name="flightMode" id="mode-assist" onchange="TestFlight.chooseMode('assist')"><span><b>新手</b></span></label>
+                    <label class="choice"><input type="radio" name="flightMode" id="mode-manual" onchange="TestFlight.chooseMode('manual')"><span><b>手動</b></span></label>
+                </div>
+                <p class="help" id="flightModeInfo"></p>
+            </fieldset>
+            <label class="check" id="flightGuideRow"><input type="checkbox" id="flightGuide" onchange="TestFlight.chooseGuide(this.checked)"> 顯示路徑箭頭</label>
+            <div>
+                <label class="check"><input type="checkbox" id="flightGps" aria-describedby="flightGpsInfo" onchange="TestFlight.chooseGps(this.checked)"> 裝上 GPS</label>
+                <p class="help" id="flightGpsInfo"></p>
+            </div>
+            <p class="danger" id="flightProblem" role="alert" hidden></p>
+            <div class="actions"><button type="button" class="btn primary" id="flightStart" onclick="TestFlight.start()">開始</button></div>
+            <details class="acc" id="flightKeys"><summary><b>操作方式</b></summary>
+                <dl class="key-list">
+                    <div><dt><kbd>W</kbd> <kbd>S</kbd></dt><dd>上升、下降</dd></div>
+                    <div><dt><kbd>A</kbd> <kbd>D</kbd></dt><dd>左轉、右轉</dd></div>
+                    <div><dt><kbd>↑</kbd> <kbd>↓</kbd></dt><dd>前進、後退</dd></div>
+                    <div><dt><kbd>←</kbd> <kbd>→</kbd></dt><dd>左移、右移</dd></div>
+                    <div><dt><kbd>F</kbd></dt><dd>翻滾，配合方向鍵選方向，新手模式的花式挑戰和自由試飛</dd></div>
+                    <div><dt><kbd>V</kbd></dt><dd>切換視角</dd></div>
+                    <div><dt><kbd>H</kbd></dt><dd>自動返航，自由試飛或遠航送達，且有 GPS</dd></div>
+                    <div><dt><kbd>B</kbd></dt><dd>電量固定 100%，開啟過的飛行不列入紀錄</dd></div>
+                    <div><dt><kbd>R</kbd></dt><dd>重新開始</dd></div>
+                    <div><dt><kbd>Esc</kbd></dt><dd>暫停飛行</dd></div>
+                </dl>
+                <p class="help">手機用畫面上的兩個搖桿：左邊升降與轉向，右邊前後與左右。</p>
+            </details>
+            <details class="acc" id="flightTimesBox"><summary><b>最佳成績</b><span id="flightTimesNote"></span></summary>
+                <table class="flight-times"><thead><tr><th scope="col">機型</th><th scope="col" id="flightTimesGps">有 GPS</th><th scope="col" id="flightTimesPlain">沒有 GPS</th></tr></thead><tbody id="flightTimesRows"></tbody></table>
+                <p class="help">成績只存在這個瀏覽器。</p>
+            </details>
+            <p class="help">推力、壓降和耗電取自配置估算，風阻與操控為遊戲設定，不代表實機表現。</p>
+        </div>
+        <div id="flightPause" hidden>
+            <div class="actions icon-row">
+                <button type="button" class="btn primary" id="flightResume" onclick="TestFlight.unpause()" aria-label="繼續" title="繼續"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M8 5l11 7-11 7z"/></svg></button>
+                <button type="button" class="btn" onclick="TestFlight.start()" aria-label="重新開始" title="重新開始"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4.5 12a7.5 7.5 0 1 0 2.4-5.5M4.5 3.5v4.5H9"/></svg></button>
+                <button type="button" class="btn" onclick="TestFlight.menu()" aria-label="試飛設定" title="試飛設定"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 7h8M18 7h2M4 17h2M12 17h8"/><circle cx="15" cy="7" r="2.6"/><circle cx="9" cy="17" r="2.6"/></svg></button>
+                <button type="button" class="btn" onclick="TestFlight.close()" aria-label="回到配置" title="回到配置"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg></button>
+            </div>
+        </div>
+        <div id="flightResult" hidden>
+            <p class="fr-time" id="frTime"></p>
+            <p class="ok" id="frBest"></p>
+            <p class="muted" id="frClass"></p>
+            <dl class="data"><div><dt>碰撞</dt><dd id="frCrashes"></dd></div><div><dt>最高速度</dt><dd id="frSpeed"></dd></div><div><dt>剩餘電量</dt><dd id="frBattery"></dd></div></dl>
+            <p id="frAdvice"></p>
+            <div class="actions icon-row">
+                <button type="button" class="btn primary" id="flightAgain" onclick="TestFlight.start()" aria-label="再飛一次" title="再飛一次"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4.5 12a7.5 7.5 0 1 0 2.4-5.5M4.5 3.5v4.5H9"/></svg></button>
+                <button type="button" class="btn" onclick="TestFlight.menu()" aria-label="試飛設定" title="試飛設定"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 7h8M18 7h2M4 17h2M12 17h8"/><circle cx="15" cy="7" r="2.6"/><circle cx="9" cy="17" r="2.6"/></svg></button>
+                <button type="button" class="btn" onclick="TestFlight.close()" aria-label="回到配置" title="回到配置"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg></button>
+            </div>
+        </div>
+    </div>
+</dialog>
 <dialog id="alertDialog" aria-labelledby="alertTitle">
     <div class="row"><h2 id="alertTitle">檢查結果</h2><button type="button" class="btn" onclick="$('alertDialog').close()">關閉</button></div>
     <ul class="issues" id="alertList" onclick="handleIssueAction(event)"></ul>
@@ -467,11 +584,13 @@
     </div>
 </dialog>
 
-<script src="src/calculations.js?v=21c939090cbe"></script>
+<script src="src/calculations.js?v=2871bbe14681"></script>
 <script src="src/motors.js?v=8bce5028d62a"></script>
 <script src="src/props.js?v=d1a0b863ec88"></script>
-<script src="src/app.js?v=cfc02c42856d"></script>
-<script src="src/language.js?v=0366e56551fc"></script>
-<script src="src/manual.js?v=cc0c1d6e8d73"></script>
+<script src="src/app.js?v=73ee3f1759e2"></script>
+<script src="src/flight-maps.js?v=619418b2837b"></script>
+<script src="src/flight.js?v=f4c582e00eb2"></script>
+<script src="src/language.js?v=d686701bd2d1"></script>
+<script src="src/manual.js?v=0644d794149b"></script>
 </body>
 </html>

@@ -1,12 +1,29 @@
 // ===== PRESETS =====
 // Each preset starts with a real motor from src/motors.js, named by its kv and mA pair:
-// T-Motor F60 Pro V, T-Motor F40 Pro IV, T-Motor F90 and EMAX ECO II 2004, in this order.
+// T-Motor F60 Pro V, T-Motor F40 Pro IV, T-Motor F90 and T-Motor F2004, in this order.
+// Internal resistance is that of a fresh, warm pack of the same capacity. Efficiency is at full throttle
+// and matches STOCK_EFFICIENCY in src/calculations.js. Both are estimates.
 const PRESETS = {
-    race6s:      { model:'procedural:race5', diameter:'5', blades:3, use:'競速', size:'5',   batS:'6', prop:'3.6', kv:1750, mA:40.5, esc:60, cap:1800, c:120, ri:4,  eff:4.5, w:600,  fc:'6' },
-    freestyle4s: { model:'procedural:freestyle5', diameter:'5', blades:3, use:'全能', size:'5',   batS:'4', prop:'4.3', kv:2400, mA:42.9, esc:55, cap:1700, c:130, ri:4,  eff:4.0, w:680,  fc:'4' },
-    cine7s:      { model:'procedural:longrange7', diameter:'7', blades:2, use:'巡航', size:'7',   batS:'6', prop:'4.5', kv:1300, mA:45.1, esc:55, cap:3000, c:80,  ri:4,  eff:5.0, w:1100, fc:'6' },
-    tiny35:      { model:'procedural:tiny35', diameter:'3.5', blades:3, use:'室內', size:'3.5', batS:'4', prop:'2.5', kv:2400, mA:25, esc:30, cap:850,  c:150, ri:6,  eff:3.5, w:280,  fc:'4' },
+    race6s:      { model:'procedural:race5', diameter:'5', blades:3, use:'競速', size:'5',   batS:'6', prop:'3.6', kv:1750, mA:40.5, esc:60, cap:1800, c:120, ri:2,  eff:2.9, w:600,  fc:'6' },
+    freestyle4s: { model:'procedural:freestyle5', diameter:'5', blades:3, use:'全能', size:'5',   batS:'4', prop:'4.3', kv:2400, mA:42.9, esc:55, cap:1700, c:130, ri:2,  eff:2.8, w:680,  fc:'4' },
+    cine7s:      { model:'procedural:longrange7', diameter:'7', blades:2, use:'巡航', size:'7',   batS:'6', prop:'4.5', kv:1300, mA:45.1, esc:55, cap:3000, c:80,  ri:2,  eff:3.2, w:1100, fc:'6' },
+    tiny35:      { model:'procedural:tiny35', diameter:'3.5', blades:3, use:'室內', size:'3.5', batS:'4', prop:'2.5', kv:3000, mA:30.1, esc:40, cap:850, c:180, ri:4, eff:3.6, w:280,  fc:'4' },
 };
+
+// Presets before the propeller model (basis 2): resistance and efficiency from two earlier versions,
+// and the Tiny's first motor. Saved builds that never changed them get the new figures; edits stay.
+const CONFIG_BASIS = 2;
+const OLD_FIGURES = { race6s: [[4, 4.5], [2, 2]], freestyle4s: [[4, 4], [2, 2.4]], cine7s: [[4, 5], [2, 2.6]], tiny35: [[6, 3.5], [4, 2.5]] };
+const OLD_TINY = { customKV: 2400, motorAmps: 25, escAmps: 30, batC: 150 };
+function upgradeFigures(config, key) {
+    if (config.basis === CONFIG_BASIS) return config;
+    const next = { ...config }, now = presetFields(PRESETS[key]), is = (id, value) => Number(config[id]) === value;
+    if (OLD_FIGURES[key].some(([ri, eff]) => is('batRi', ri) && is('motorEff', eff))) Object.assign(next, { batRi: now.batRi, motorEff: now.motorEff });
+    if (key === 'tiny35' && Object.entries(OLD_TINY).every(([id, value]) => is(id, value))) {
+        for (const id of Object.keys(OLD_TINY)) next[id] = now[id];
+    }
+    return next;
+}
 
 const $ = id => document.getElementById(id);
 const setEl = (id, v) => { $(id).value = v; };
@@ -33,14 +50,41 @@ function presetFields(p) {
     };
 }
 
+// Each aircraft keeps its own last valid settings, so switching never resets one.
+let tunes = {};
+
+function isCustom(config) {
+    const preset = PRESETS[config.selectedPreset];
+    return !preset || (config.benchId ?? null) !== null || config.bladeCount !== preset.blades
+        || (config.propColor ?? 'stock') !== 'stock' || (config.propClear ?? PROP_CLEAR.stock) !== PROP_CLEAR.stock
+        || hasGps(config) !== gpsStock(config.selectedPreset)
+        || config.propGuard === true || (config.guardColor ?? 'black') !== 'black'
+        || Object.entries(presetFields(preset)).some(([id, value]) => config[id] === '' || Number(config[id]) !== Number(value));
+}
+
 function updatePresetStatus() {
-    const preset = PRESETS[selectedPreset];
-    const custom = !preset || selectedBench !== null || bladeCount !== preset.blades
-        || propColor !== 'stock' || propClear !== PROP_CLEAR.stock || propGuard || guardColor !== 'black' || Object.entries(presetFields(preset))
-        .some(([id, value]) => $(id).value === '' || Number($(id).value) !== Number(value));
-    const canReset = Boolean(preset) && custom;
-    $('presetStatus').textContent = custom ? '已自訂' : preset?.use || '';
-    $('resetPreset').hidden = !canReset;
+    const custom = isCustom(getConfig());
+    $('presetStatus').textContent = custom ? '已自訂' : PRESETS[selectedPreset]?.use || '';
+    // A disabled icon lets the click through to its card, so it is never a dead spot.
+    document.querySelectorAll('[data-preset-reset]').forEach(button => {
+        const key = button.dataset.presetReset;
+        button.disabled = key === selectedPreset ? !custom : !(tunes[key] && isCustom(tunes[key]));
+    });
+}
+
+function selectAircraft(key) {
+    if (key === selectedPreset || !PRESETS[key]) return;
+    const current = selectedPreset && currentValidConfig();
+    if (current) tunes[selectedPreset] = current;   // a slider may still be waiting for its frame
+    if (tunes[key]) applyConfig(tunes[key]);
+    else applyConfig({ ...presetFields(PRESETS[key]), selectedPreset: key, bladeCount: PRESETS[key].blades });
+}
+
+function resetPreset(button) {
+    const key = button.dataset.presetReset;
+    selectAircraft(key);   // show it first, so that undo brings back its own settings
+    applyPreset(key);
+    document.querySelector(`[data-preset-card="${key}"]`).focus();   // the icon has just been disabled
 }
 
 function markPreset(key) {
@@ -58,7 +102,7 @@ function handlePresetKey(event) {
     const cards = Array.from(document.querySelectorAll('[data-preset-card]'));
     const next = cards[(cards.indexOf(card) + direction + cards.length) % cards.length];
     event.preventDefault();
-    applyPreset(next.dataset.presetCard);
+    selectAircraft(next.dataset.presetCard);
     next.focus();
 }
 
@@ -145,11 +189,12 @@ function markPropFinish() {
     $('guardColorName').textContent = guardColor === 'kit' ? '機身配色' : PROP_COLORS[guardColor].label;
     $('guardKitSwatch').style.setProperty('--swatch', guardPaint('kit'));
 }
-let propGuard = false, guardColor = 'black';
+let propGuard = false, guardColor = 'black', gps = false;
 // Guards are black unless a colour is chosen. `kit` is the accent colour of the aircraft itself.
 const knownGuardColor = name => name === 'kit' || (typeof name === 'string' && name !== 'stock' && Object.hasOwn(PROP_COLORS, name));
 const guardPaint = name => name === 'kit' ? kitOf(PRESETS[selectedPreset]?.model ?? '')?.labelColor ?? '#d8652b' : PROP_COLORS[name].color;
 function chooseGuardColor(name) { rememberCurrentConfig(); guardColor = name; markPropFinish(); updateSimulation(); }
+function chooseGps(on) { rememberCurrentConfig(); gps = on; updateSimulation(); }
 function choosePropGuard(on) { rememberCurrentConfig(); propGuard = on; updateSimulation(); }
 function choosePropColor(name) { rememberCurrentConfig(); propColor = name; markPropFinish(); updateSimulation(); }
 function choosePropClear(value) { propClear = Number(value); markPropFinish(); scheduleSimulation(); }
@@ -166,10 +211,11 @@ let saveTimer;
 let lastSave;
 let queuedSave;
 let undoBuildSnapshot = null;
+let undoReplaced = null;   // the settings another aircraft had before a saved build replaced them
 let savedBuilds = [];
 
 function getConfig() {
-    return { version: CONFIG_VERSION, selectedPreset, bladeCount, propColor, propClear, propGuard, guardColor, benchId: selectedBench,
+    return { version: CONFIG_VERSION, basis: CONFIG_BASIS, selectedPreset, bladeCount, propColor, propClear, propGuard, guardColor, gps, benchId: selectedBench,
         ...Object.fromEntries(SAVE_FIELDS.map(id => [id, $(id).value])) };
 }
 
@@ -184,6 +230,7 @@ function normalizeConfig(data, strict = false) {
     const key = knownPreset ? data.selectedPreset : inferred;
     const preset = PRESETS[key];
     if (!preset || (strict && (!knownPreset || ![2, 3, 4].includes(data.bladeCount)))) return null;
+    data = upgradeFigures(data, key);
     const fields = presetFields(preset);
     for (const id of SAVE_FIELDS) {
         const value = data[id];
@@ -203,10 +250,11 @@ function normalizeConfig(data, strict = false) {
     // Files saved before finishes existed have neither field.
     const color = data.propColor ?? 'stock', clear = data.propClear ?? PROP_CLEAR.stock;
     const knownColor = typeof color === 'string' && Object.hasOwn(PROP_COLORS, color);
-    if (strict && (!knownColor || !validPropClear(clear) || typeof (data.propGuard ?? false) !== 'boolean'
+    if (strict && (!knownColor || !validPropClear(clear) || typeof (data.propGuard ?? false) !== 'boolean' || typeof (data.gps ?? false) !== 'boolean'
         || !knownGuardColor(data.guardColor ?? 'black'))) return null;
-    return { version: CONFIG_VERSION, selectedPreset: key,
+    return { version: CONFIG_VERSION, basis: CONFIG_BASIS, selectedPreset: key,
         propColor: knownColor ? color : 'stock', propClear: validPropClear(clear) ? clear : PROP_CLEAR.stock,
+        gps: typeof data.gps === 'boolean' ? data.gps : gpsStock(key),
         propGuard: data.propGuard === true && Object.hasOwn(GUARDS, key),
         guardColor: knownGuardColor(data.guardColor) && Object.hasOwn(GUARDS, key) ? data.guardColor : 'black',
         benchId: Object.hasOwn(BENCH_REFERENCES, benchId) ? String(benchId) : null,
@@ -218,8 +266,10 @@ function rememberCurrentConfig(next) {
     if (!selectedPreset) return;
     const previous = currentValidConfig();
     if (!previous) return;
-    if (next && JSON.stringify(previous) === JSON.stringify(normalizeConfig({ ...next, version: CONFIG_VERSION }, true))) return;
+    if (next && JSON.stringify(previous) === JSON.stringify(normalizeConfig({ ...next, version: CONFIG_VERSION, basis: CONFIG_BASIS }, true))) return;
     undoBuildSnapshot = previous;
+    const target = next?.selectedPreset;
+    undoReplaced = target && target !== selectedPreset ? { key: target, config: tunes[target] } : null;
     $('quickUndo').disabled = $('undoBuild').disabled = false;
 }
 
@@ -247,6 +297,7 @@ function applyConfig(config, { recordUndo = false, refresh = true } = {}) {
     }
     propColor = config.propColor ?? 'stock';
     propClear = config.propClear ?? PROP_CLEAR.stock;
+    gps = hasGps(config);
     propGuard = config.propGuard === true && Object.hasOwn(GUARDS, selectedPreset);
     guardColor = Object.hasOwn(GUARDS, selectedPreset) ? config.guardColor ?? 'black' : 'black';
     markPropFinish();
@@ -261,6 +312,8 @@ function undoConfig() {
     if (!undoBuildSnapshot) return;
     const previous = undoBuildSnapshot;
     undoBuildSnapshot = null;
+    if (undoReplaced) tunes[undoReplaced.key] = undoReplaced.config;
+    undoReplaced = null;
     $('quickUndo').disabled = $('undoBuild').disabled = true;
     applyConfig(previous);
     $('libraryStatus').textContent = '已復原上次套用前的配置。';
@@ -278,7 +331,8 @@ function commitConfig() {
 window.addEventListener('pagehide', commitConfig);
 
 function saveConfig(config) {
-    const snapshot = JSON.stringify(config);
+    tunes[config.selectedPreset] = config;
+    const snapshot = JSON.stringify({ ...config, tunes });
     if (snapshot === queuedSave) {
         if (snapshot === lastSave) $('saveStatus').textContent = '已儲存';
         return;
@@ -297,9 +351,13 @@ function loadConfig() {
     try {
         const raw = localStorage.getItem(LS_KEY);
         if (!raw) return false;
-        const config = normalizeConfig(JSON.parse(raw));
+        const saved = JSON.parse(raw), config = normalizeConfig(saved);
         if (!config) return false;
         lastSave = raw;
+        for (const key of Object.keys(PRESETS)) {
+            const tune = normalizeConfig(saved.tunes?.[key], true);
+            if (tune?.selectedPreset === key) tunes[key] = tune;
+        }
         applyConfig(config, { refresh: false });
         return true;
     } catch (e) { return false; }
@@ -368,7 +426,7 @@ function comparisonValues(config) {
     const kit = kitOf(PRESETS[config.selectedPreset].model);
     const geometry = kit && kitLayout(kit, Number(config.armLength), diameter);
     return [
-        `${diameter} 吋 × ${config.propPitch} 螺距 × ${config.bladeCount} 葉${config.propGuard ? '，防撞框' : ''}`,
+        `${diameter} 吋 × ${config.propPitch} 螺距 × ${config.bladeCount} 葉${config.propGuard ? '，防撞框' : ''}${hasGps(config) ? '，GPS' : ''}`,
         geometry ? `${geometry.armMm} mm${kit.adjustable ? '' : '（固定）'}` : '固定模型',
         geometry ? `${geometry.clearanceMm.toFixed(1)} mm${geometry.clearanceMm <= 0 ? '（干涉）' : ''}` : '未校準',
         `${config.loadPercent}% · ${load.current.toFixed(1)} A`,
@@ -562,6 +620,7 @@ let qualityRevision = 0;
 let keyLight;
 let viewerVisible = true;
 let contextLost = false;
+let flightRunning = false;   // the test flight has borrowed the renderer and the aircraft
 let renderRequest = 0;
 let frameWindow = 0;
 let frameCount = 0;
@@ -1147,6 +1206,7 @@ function init3D() {
         $('viewerState').classList.remove('hidden');
         $('viewerState').innerHTML = '<div><b>3D 暫停</b>等待繪圖環境恢復，配置分析仍可使用。</div>';
         updateRenderingState();
+        TestFlight.contextLost();
     });
     renderer.domElement.addEventListener('webglcontextrestored', () => {
         contextLost = false;
@@ -1491,6 +1551,37 @@ function syncGuards(config) {
     // The frame is only fetched once it is wanted.
     if (spec && !frame) loadThreeScript(`../../models-local/guard-${spec.frame}.js`).then(() => syncGuards(getConfig()))
         .catch(() => { $('guardInfo').textContent = '防撞框模型載入失敗，請重新勾選。'; });
+}
+
+// The 7" model has its own GPS on the antenna mast. The others get a small module: at the back on
+// two posts, or flat on the front of the plate where the pack leaves room. Sizes in mm.
+const GPS_MOUNTS = { freestyle5: { z: -80, plate: 47, y: 64 }, race5: { z: -66, plate: 41, y: 58 }, tiny35: { z: 35, plate: 34, y: 36 } };
+let gpsGroup = null;
+function syncGps(config) {
+    const kitName = currentModelPath.replace('procedural:', ''), mount = GPS_MOUNTS[kitName];
+    const fitted = modelLoaded === 'procedural' && hasGps(config);
+    const own = droneGroup.getObjectByName('GPS');
+    if (own) own.visible = fitted;
+    if (gpsGroup && (gpsGroup.parent !== droneGroup || !fitted)) { gpsGroup.parent?.remove(gpsGroup); disposeGroup(gpsGroup); gpsGroup = null; }
+    if (!fitted || !mount || gpsGroup) return;
+    gpsGroup = new THREE.Group();
+    gpsGroup.name = 'GPS_MODULE';
+    const add = (geometry, material, x, y, z) => {
+        const mesh = new THREE.Mesh(geometry, kitMaterial(material));
+        mesh.position.set(x * MM, y * MM, z * MM);
+        mesh.castShadow = mesh.receiveShadow = true;
+        markOrig(mesh);
+        gpsGroup.add(mesh);
+    };
+    const box = (w, h, d) => new THREE.BoxGeometry(w * MM, h * MM, d * MM);
+    const { y, z, plate } = mount;
+    if (y - plate > 5) {
+        for (const x of [-6, 6]) add(new THREE.CylinderGeometry(1.6 * MM, 1.6 * MM, (y - plate) * MM, 12), 'metal:#30343a', x, (y + plate) / 2, z + 4);
+    } else add(box(15, y - plate, 15), 'rubber:#16181b', 0, (y + plate) / 2, z);
+    add(box(20, 1.6, 20), 'pcb:#15304a', 0, y + 0.8, z);
+    add(box(18, 4, 18), 'plastic:#d8c8a6', 0, y + 3.6, z);     // ceramic patch antenna
+    add(box(7, 0.4, 7), 'metal:#c9ccd0', 0, y + 5.8, z);
+    droneGroup.add(gpsGroup);
 }
 
 // Room for the blades and between the hoops, and the body parts the frame would touch.
@@ -2386,7 +2477,7 @@ function buildProceduralDrone(size) {
 
 function onResize() {
     const c = $('viewer');
-    if (!renderer || !c.clientWidth || !c.clientHeight) return;
+    if (!renderer || flightRunning || !c.clientWidth || !c.clientHeight) return;
     camera.aspect = c.clientWidth / c.clientHeight;
     camera.updateProjectionMatrix();
     renderer.setSize(c.clientWidth, c.clientHeight);
@@ -2449,6 +2540,7 @@ function updateModelPreview(config) {
         }
         syncPropellerGeometry(size, layout);
         syncGuards(config);
+        syncGps(config);
     }
     if (rebuild) frameInspectionView();
     updateViewerTools();
@@ -2485,6 +2577,10 @@ const GROUPS = {
 };
 
 function renderGuardOption(config) {
+    $('gps').checked = gps;
+    $('openFlight').disabled = !currentValidConfig();
+    $('gpsInfo').textContent = gps ? `試飛時放開搖桿會停在原地，也能自動返航。總重約 ${totalWeight(config)} g。`
+        : '試飛時放開搖桿仍會滑行，也會被風吹偏。';
     const offered = Object.hasOwn(GUARDS, selectedPreset), spec = guardSpec(config);
     $('propGuard').checked = propGuard;
     $('guardOption').hidden = !offered;
@@ -2497,7 +2593,7 @@ function renderGuardOption(config) {
 
 function renderSummaries(c) {
     const summaries = {
-        Frame: `${c.sizeType} 吋，${c.batS}S`,
+        Frame: `${c.sizeType} 吋，${c.batS}S${hasGps(c) ? '，GPS' : ''}`,
         Prop: `${c.propDiameter === 'auto' ? c.sizeType : c.propDiameter} × ${Number(c.propPitch).toFixed(1)}，${bladeCount} 葉`,
         Motor: `${c.customKV}KV，${c.motorAmps}A`, Esc: `${c.escAmps}A，最高 ${c.fcMaxS}S`,
         Bat: `${c.batCapacity}mAh，${c.batC}C`, Weight: `${Number(c.motorEff).toFixed(1)} g/W，${totalWeight(c)} g`
@@ -2610,11 +2706,11 @@ function updateSimulation() {
 
     const { guard, propOverlap, bodyOverlap, overlapMm, conflicts } = updateModelPreview(config);
     renderGuardOption(config);
-    const { maxV, nomV, rpm, batAh, maxDis, totA, reqDis, reqEsc, loadPercent,
+    const { maxV, nomV, rpm, tipSpeed, tipKv, batAh, maxDis, totA, peakA, chargedA, reqDis, reqEsc, loadPercent,
         load, vsag, actualV, pwr, thr1, sagPct, totThr, twRatio, kvMax, kvMin, levels, score } = calculatePerformance(config);
     rpmGlobal = rpm;
-    $('loadAssumption').textContent = `${loadPercent}% × 單顆上限 ${mAmps} A，估算每顆 ${load.motorCurrent.toFixed(1)} A、全機 ${load.current.toFixed(1)} A。電調與電池規格檢查採用輸入的電流上限。`;
-    $('propEstimateNote').textContent = '槳徑用於續航估算與幾何檢查，葉片數只用於配置摘要和 3D。工況推力依輸入效率換算，實測參照另列。';
+    $('loadAssumption').textContent = `${loadPercent}% × 滿油門 ${load.fullCurrent.toFixed(1)} A，估算每顆 ${load.motorCurrent.toFixed(1)} A、全機 ${load.current.toFixed(1)} A。電調與電池規格檢查採用馬達電流上限，若滿電全油門更高則採用後者。`;
+    $('propEstimateNote').textContent = '轉速、槳徑、螺距和葉片數都會影響推力與耗電，依原廠滿油門台架數據推算。實測參照另列。';
     const sample = matchedBench(config);
     $('benchStatus').textContent = sample
         ? `EMAX ECO II 2306 ${sample.kv}KV ＋ ${sample.prop} 三葉，滿油門台架：${sample.voltage} V、${sample.current} A、單顆 ${sample.thrust} g。單顆實測效率 ${(sample.thrust / (sample.voltage * sample.current)).toFixed(2)} g/W。工況估算另計。`
@@ -2626,7 +2722,7 @@ function updateSimulation() {
         setReading($(id), flightMinutes(scenario));
         currentRows += `<dt>${name}全機電流</dt><dd>${scenario.current === null ? '—' : `${scenario.current.toFixed(1)} A`}</dd>`;
     }
-    $('flightAssumption').textContent = `續航依全機重量（含電池）和槳徑估算：懸停約 ${Math.round(flight.hoverPower)} W，巡航取 ${FLIGHT.cruise} 倍、一般飛行 ${FLIGHT.normal} 倍，另加機上設備 ${FLIGHT.electronics} W。激烈飛行取峰值電流的 ${FLIGHT.hardShare * 100}%。動力效率假設 ${FLIGHT.efficiency * 100}%，電池用到剩 ${Math.round(100 - FLIGHT.usable * 100)}%。風、溫度、電池老化和飛法都會改變實際時間。`;
+    $('flightAssumption').textContent = `續航依全機重量（含電池）和槳徑估算：懸停約 ${Math.round(flight.hoverPower)} W，巡航取 ${FLIGHT.cruise} 倍、一般飛行 ${FLIGHT.normal} 倍，另加機上設備 ${FLIGHT.electronics} W。激烈飛行取滿油門電流的 ${FLIGHT.hardShare * 100}%。動力效率假設 ${FLIGHT.efficiency * 100}%，電池用到剩 ${Math.round(100 - FLIGHT.usable * 100)}%。風、溫度、電池老化和飛法都會改變實際時間。`;
     for (const id of ['resultTime', 'barTime']) setReading($(id), flightMinutes(flight.normal));
     setReading($('resultCurrent'), load.inRange ? load.current.toFixed(1) + ' A' : '—');
 
@@ -2651,16 +2747,16 @@ function updateSimulation() {
           : heavy ? `增重約 ${guard.weight} g，花飛動作會較遲鈍。` : `增重約 ${guard.weight} g，裝得下。`);
     }
     add('motor', '馬達轉速', rpmLv, `${R} RPM`,
-        rpmLv === 'danger' ? `超出轉速檢查門檻。KV 降到 ${Math.round(45000/maxV/50)*50} 以下，或改用較低電壓的電池。`
+        rpmLv === 'danger' ? `超出轉速檢查門檻。KV 降到 ${tipKv} 以下，或改用較低電壓的電池。`
       : rpmLv === 'warn'   ? '轉速偏高，注意散熱。'
-      : '通過目前的轉速規則。');
+      : `槳尖約 ${Math.round(tipSpeed)} m/s，通過目前的轉速規則。`);
     add('prop', '槳 / KV 搭配', propLv, `${kv} KV`,
-        propLv === 'danger' ? `建議 ${kvMin}–${kvMax} KV。降低 KV 或改用低螺距槳。`
-      : propLv === 'warn'   ? `KV 略高，建議降到 ${kvMax} 以下，延長馬達壽命。`
-      : `與 ${pitch}" 螺距搭配合理。`);
+        propLv === 'danger' ? `滿電全油門每顆約 ${chargedA.toFixed(1)} A，超過馬達上限 ${mAmps} A。KV 降到 ${kvMax} 以下，或改用較小、螺距較低的槳。`
+      : propLv === 'warn'   ? `滿電全油門每顆約 ${chargedA.toFixed(1)} A，略高於馬達上限 ${mAmps} A。建議 KV 降到 ${kvMax} 以下。`
+      : `滿電全油門每顆約 ${chargedA.toFixed(1)} A，馬達上限 ${mAmps} A，負載合理。`);
     add('esc', '電調容量', escLv, `${escA} A`,
-        escLv === 'danger' ? `低於馬達滿載的 ${mAmps} A，可能超出電調能力。請換成 ${Math.ceil(reqEsc)} A 以上。`
-      : escLv === 'warn'   ? `餘裕不足，建議換成 ${Math.ceil(reqEsc)} A（馬達 ${mAmps} A × 1.2）。`
+        escLv === 'danger' ? `低於馬達滿載的 ${peakA} A，可能超出電調能力。請換成 ${Math.ceil(reqEsc)} A 以上。`
+      : escLv === 'warn'   ? `餘裕不足，建議換成 ${Math.ceil(reqEsc)} A（馬達 ${peakA} A × 1.2）。`
       : `需要 ${Math.ceil(reqEsc)} A，容量足夠。`);
     add('fc', '飛控電壓', fcLv, `${batS}S，上限 ${fcMaxS}S`,
         fcLv === 'danger' ? '電池超過飛控上限，請核對實際供電規格。' : '電壓相容。');
@@ -2738,11 +2834,11 @@ function updateSimulation() {
         $('quickAlertText').textContent = `${first.t} ${first.v}${nD + nW > 1 ? ' +' + (nD + nW - 1) : ''}`;
         $('quickAlerts').classList.toggle('bad', first.lv === 'danger');
     }
-    $('sagVal').textContent = load.inRange ? `−${vsag.toFixed(2)}V · ${sagPct.toFixed(1)}%` : '≥ 100%';
+    $('sagVal').textContent = load.inRange ? `−${vsag.toFixed(2)}V · ${sagPct.toFixed(1)}%` : '≥ 50%';
     $('sagBarFill').className = lvClass(sagLv);
     $('sagBarFill').style.transform = `scaleX(${Math.min(1, sagPct / 30).toFixed(3)})`;
     $('sagNote').textContent = load.inRange ? `標稱 ${nomV.toFixed(1)} V → 工況 ${actualV.toFixed(2)} V`
-        : '預估壓降達標稱電壓，已超出估算範圍。';
+        : '預估壓降超過標稱電壓的一半，已超出估算範圍。';
 
     let a = 0;
     if (twRatio <= 1) {
@@ -2784,7 +2880,7 @@ function updateSimulation() {
 
     const kvHint = $('kvHint');
     const kvRange = `建議 ${kvMin}–${kvMax} KV`;
-    kvHint.className = kv > kvMax * 1.15 ? 'help over' : kv > kvMax || kv < kvMin * 0.85 ? 'help caution' : 'help';
+    kvHint.className = kv > kvMax * 1.07 ? 'help over' : kv > kvMax || kv < kvMin * 0.85 ? 'help caution' : 'help';
     kvHint.textContent = kv > kvMax ? `高於${kvRange}` : kv < kvMin * 0.85 ? `低於${kvRange}` : kvRange;
 
     updateDroneColors({ motorDanger, propDanger, escDanger, fcDanger, batDanger });
@@ -2828,7 +2924,7 @@ const AUTOPSY_META = {
         label: '馬達扭矩超載',
         narr: 'KV 與螺距組合觸發負載提醒，實際電流與溫升需要測試資料。',
         node: () => propNodes[0],
-        fix: (s) => '降 KV 到 <b>' + s.kvSafe + '</b> 以下，或改用螺距 <b>4.0" 以下</b>的槳。',
+        fix: (s) => '降 KV 到 <b>' + s.kvSafe + '</b> 以下，或改用螺距較低的槳。',
     },
     esc: {
         label: '電調燒毀',
@@ -2852,7 +2948,7 @@ const AUTOPSY_META = {
         label: '動力不足墜機',
         narr: '估算推重比低於目前的檢查門檻，應重新檢查動力配置。',
         node: () => motorNodes[0],
-        fix: (s) => '減重 <b>' + Math.round(parseFloat($('droneWeight').value) * 0.15) + 'g</b>，或換效率 <b>≥ 5.0 g/W</b> 的馬達。',
+        fix: (s) => '減重 <b>' + Math.round(parseFloat($('droneWeight').value) * 0.15) + 'g</b>，或改用 KV 較高、槳徑較大的配置。',
     },
     sag: {
         label: '電壓崩潰',
@@ -2870,17 +2966,13 @@ function worldPosOf(node, out) {
 }
 function computeSuspectSnapshot(key) {
     const batS   = $('batS').value;
-    const motorA = parseFloat($('motorAmps').value);
-    const nomV   = parseInt(batS) * 4.2;
-    const pitch  = parseFloat($('propPitch').value);
-    const pf     = 1 + (pitch - 4.0) * 0.09;
-    const kvSafe = Math.round((38000 / nomV) / pf / 50) * 50;
+    const { kvMax: kvSafe, peakA } = calculatePerformance(getConfig());
     const cap    = parseFloat($('batCapacity').value);
-    const totA   = motorA * 4;
+    const totA   = peakA * 4;
     const reqDis = totA * 1.2;
     return {
-        batS, motorA, kvSafe,
-        escNeed: Math.ceil(motorA * 1.2),
+        batS, motorA: peakA, kvSafe,
+        escNeed: Math.ceil(peakA * 1.2),
         cNeed:   Math.ceil(reqDis / (cap / 1000)),
         cHave:   $('batC').value,
         cap:     cap,
@@ -3062,7 +3154,7 @@ function resetFrameSample() {
 }
 
 function updateRenderingState() {
-    const active = renderer && canRender(document.hidden, viewerVisible, contextLost);
+    const active = renderer && canRender(document.hidden, viewerVisible && !flightRunning, contextLost);
     if (!active && renderRequest) {
         cancelAnimationFrame(renderRequest);
         renderRequest = 0;
@@ -3102,7 +3194,7 @@ function showPerformanceReadings() {
 
 function animate(now) {
     renderRequest = 0;
-    if (!renderer || !canRender(document.hidden, viewerVisible, contextLost)) return;
+    if (!renderer || !canRender(document.hidden, viewerVisible && !flightRunning, contextLost)) return;
     renderRequest = requestAnimationFrame(animate);
     frame++;
     if (droneGroup) {

@@ -89,6 +89,10 @@ select:not(:disabled):hover, .lib-toggle:hover, input[type="text"]:hover, .num:h
 /* ===== HEADER ===== */
 header { display: flex; align-items: center; gap: 12px; padding: 0 var(--pad); background: var(--panel); border-bottom: 1px solid var(--line); }
 .tagline, .save-state { color: var(--t3); }
+/* The small text stands on the same line as the name. */
+.brand { display: flex; align-items: baseline; gap: 12px; }
+.tagline { font-size: 12px; }
+.logo { align-self: center; width: auto; height: 40px; margin-right: -2px; }
 header .end { margin-left: auto; display: flex; align-items: center; gap: 18px; }
 .tabs, .bar, .library-open { display: none; }
 
@@ -320,12 +324,15 @@ dialog::backdrop { background: #000000a6; }
     main { grid-template-rows: auto minmax(0, 1fr); }
     .panel { overflow-y: auto; scrollbar-gutter: stable; padding-inline: 24px 14px; }
 }
+@media (max-width: 1099px), (pointer: coarse) { .logo { height: 38px; } }
 /* Phone: one section at a time, key results pinned to the bottom */
 @media (max-width: 767px) {
     :root { --pad: 16px; }
     body { display: block; font-size: 16px; min-height: 100dvh; padding-bottom: calc(92px + env(safe-area-inset-bottom)); }
     header { flex-wrap: wrap; gap: 0; padding: 0; background: var(--bg); position: sticky; top: 0; z-index: 20; }
     h1, header .end { height: 52px; display: flex; align-items: center; padding: 0 16px; }
+    .brand { display: contents; }
+    .logo { height: 36px; margin: 0 -8px 0 14px; }
     .tagline, header .btn { display: none; }
     .tabs { flex: 1 0 100%; display: grid; grid-template-columns: repeat(3, 1fr); }
     .tabs button { height: 44px; background: none; border: 0; border-bottom: 2px solid transparent; color: var(--t2); }
@@ -813,7 +820,7 @@ html[lang="en"] .overview dt { font-size: 12px; white-space: normal; }
 html[lang="en"] .seg button { padding-inline: 5px; font-size: 13px; }
 html[lang="en"] #quickPanel .actions .btn { font-size: 13px; }
 html[lang="en"] .preset-card b { font-size: 13px; }
-html[lang="en"] .viewer-tools select { width: 100px; }
+html[lang="en"] .viewer-tools select { width: 120px; }
 html[lang="en"] .quick-body .actions { flex-wrap: wrap; }
 html[lang="en"] #quickPanel summary { font-size: 14px; }
 html[lang="en"] .bar b { font-size: 15px; }
@@ -917,3 +924,178 @@ button.icon-only[aria-pressed="true"] .icon { stroke-width: 2; }
 .swatch:has(:checked) { border-color: var(--bg); box-shadow: 0 0 0 2px var(--accent); }
 .swatch:has(:focus-visible) { outline: 2px solid var(--t1); outline-offset: 4px; }
 @media (max-width: 767px) { .swatch { height: 44px; } }
+
+/* Reset icon in the lower right corner of each aircraft card */
+.preset-slot { position: relative; display: grid; min-width: 0; --aircraft: var(--t3); }
+.preset-slot:has([data-preset-card="freestyle4s"]) { --aircraft: #ff9159; }
+.preset-slot:has([data-preset-card="race6s"]) { --aircraft: #d6ef40; }
+.preset-slot:has([data-preset-card="cine7s"]) { --aircraft: #64baff; }
+.preset-slot:has([data-preset-card="tiny35"]) { --aircraft: #ff78bc; }
+.preset-reset {
+    position: absolute; right: 5px; bottom: 5px; display: grid; place-items: center;
+    width: 28px; height: 28px; min-height: 0; padding: 0; border: 0; border-radius: 6px;
+    background: var(--aircraft); color: #17131f; cursor: pointer;
+}
+.preset-reset .icon { width: 16px; height: 16px; margin: 0; }
+.preset-reset:hover { filter: brightness(1.12); }
+.preset-reset:disabled { background: none; color: var(--t2, var(--t3)); opacity: .85; pointer-events: none; }
+@media (max-width: 767px) {
+    .preset-reset { width: 36px; height: 36px; }
+    .preset-reset .icon { width: 18px; height: 18px; }
+}
+
+/* Test flight */
+html:has(#flight[open]) { overflow: hidden; }
+#flight { width: 100vw; height: 100dvh; max-width: none; max-height: none; margin: 0; border: 0; border-radius: 0; padding: 0; overflow: hidden;
+    background: #1a1530; }
+#flightView { position: absolute; inset: 0; }
+#flight[data-state="menu"] { cursor: pointer; }
+#flight[data-state="menu"] #flightPanel { cursor: auto; }
+#flightView canvas { display: block; pointer-events: none; }
+#flightHud { position: absolute; inset: 0; outline: none; touch-action: none; user-select: none; -webkit-user-select: none; }
+#flightPanel { position: absolute; inset: 0; margin: auto; width: min(560px, calc(100vw - 24px)); height: fit-content; max-height: calc(100dvh - 24px);
+    overflow-y: auto; padding: 22px 24px; border: 2px solid #484257; border-radius: 14px; background: #1c1928; box-shadow: 0 5px 0 #0d0c14; }
+#flightPanel > h2 { font-size: 22px; }
+/* Stays in the corner while the menu scrolls. */
+#flightClose { position: sticky; z-index: 3; top: -10px; float: right; width: 44px; height: 44px; margin: -10px -12px 0 8px; display: grid; place-items: center; padding: 0;
+    border: 2px solid #484257; border-radius: 10px; background: #2a2639; color: #fff; cursor: pointer; }
+#flight:not([data-state="menu"]) #flightClose { display: none; }
+#flightClose svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; }
+#flightClose:hover { border-color: var(--accent); color: var(--accent); }
+#flightClose:focus-visible { outline: 2px solid var(--accent-t); outline-offset: 2px; }
+#flightMenu, #flightPause, #flightResult { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; margin-top: 8px; }
+#flightPanel fieldset { display: grid; gap: 8px; border: 0; min-width: 0; }
+#flightPanel legend { margin-bottom: 6px; }
+#flightPanel .check { margin-top: 0; color: var(--t1); }
+#flightPanel .actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; }
+#flightPanel .actions .btn { flex: 1 1 auto; min-height: 44px; }
+#flightPanel .icon-row .btn { flex: 1 1 0; min-height: 56px; display: grid; place-items: center; padding: 0; }
+.choice-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.choice { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 8px 12px; border: 2px solid #484257; border-radius: 10px; background: #2a2639; cursor: pointer; }
+.choice:has(input:checked) { border-color: var(--accent); }
+.choice:has(input:focus-visible) { outline: 2px solid var(--accent-t); outline-offset: 2px; }
+.choice input { flex: none; width: 18px; height: 18px; accent-color: var(--accent); }
+.choice b, .choice small { display: block; }
+.choice small { color: var(--t2); font-size: 13px; }
+/* Aircraft for the flight, with see-through arrows at both sides */
+.craft-pick { display: flex; align-items: center; gap: 10px; margin: 4px -10px 0; clear: both; }
+.craft-pick button { flex: none; width: 44px; height: 72px; display: grid; place-items: center; padding: 0; border: 0; border-radius: 10px; background: transparent; color: #ffffffa6; cursor: pointer; }
+.craft-pick svg { width: 30px; height: 30px; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+.craft-pick button:hover { background: #ffffff14; color: #fff; }
+.craft-pick button:focus-visible { outline: 2px solid var(--accent-t); outline-offset: -2px; }
+.craft-pick canvas { flex: none; width: 190px; height: 112px; border-radius: 10px; background: radial-gradient(#8a80ac, #4a4264 75%); }
+.craft-pick canvas.waiting { opacity: 0.35; }
+.craft-pick p { flex: 1 1 0; min-width: 0; margin: 0; }
+.craft-pick b { display: block; font-size: 18px; line-height: 1.3; }
+@media (max-width: 480px) {
+    .craft-pick { gap: 6px; }
+    .craft-pick button { width: 36px; }
+    .craft-pick canvas { width: 116px; height: 84px; }
+    .craft-pick b { font-size: 16px; }
+    .craft-pick span { font-size: 13px; }
+}
+
+/* Games: pictures of the field, side by side, with the next one showing at the edge. */
+.game-stage { position: relative; margin: 0 -24px; }
+.field-cards { display: flex; gap: 12px; padding: 4px 24px; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scroll-padding-inline: 24px; scrollbar-width: none; }
+.field-cards::-webkit-scrollbar { display: none; }
+.field-cards.dragging { scroll-snap-type: none; }
+.field-cards.dragging, .field-cards.dragging .field-card { cursor: grabbing; }
+.field-card { position: relative; flex: 0 0 min(82%, 46dvh); aspect-ratio: 16 / 10; overflow: hidden; border: 3px solid #484257; border-radius: 14px; background: #2a2639; cursor: grab; user-select: none; -webkit-user-select: none; scroll-snap-align: center; }
+.field-card img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.field-card span { position: absolute; inset: 0 0 auto; padding: 12px 48px 34px 14px; background: linear-gradient(#171128e6 45%, #17112800); color: #fff; }
+.field-card b { display: block; font-size: 19px; line-height: 1.3; }
+.field-card small { display: block; font-size: 14px; }
+.field-card input { position: absolute; z-index: 1; top: 14px; right: 14px; width: 22px; height: 22px; margin: 0; accent-color: var(--accent); }
+.field-card:hover { border-color: #8d84a8; }
+.field-card:has(input:checked) { border-color: var(--accent); }
+.field-card:has(input:focus-visible) { outline: 2px solid #fff; outline-offset: 2px; }
+.key-list > div { display: flex; gap: 12px; padding: 4px 0; }
+.key-list dt { flex: 0 0 72px; }
+.key-list dd { color: var(--t2); }
+kbd { display: inline-block; min-width: 24px; padding: 1px 6px; border: 1px solid var(--ctl); border-radius: 5px; text-align: center; font: 600 12px/1.5 var(--readout); }
+.flight-times { width: 100%; border-collapse: collapse; }
+.flight-times th, .flight-times td { padding: 6px 0; border-bottom: 1px solid var(--line); text-align: left; font-weight: 500; }
+.flight-times td, .flight-times thead th:not(:first-child) { text-align: right; }
+.fr-time { font: 750 48px/1.1 var(--readout); color: var(--accent-t); }
+
+.fh-top { position: absolute; top: 14px; left: 14px; right: 14px; display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; pointer-events: none; }
+.fh-box { display: flex; gap: 18px; padding: 8px 14px; border-radius: 10px; background: #181524e6; box-shadow: 0 3px 0 #0d0c14; }
+.fh-box dt { color: var(--t2); font-size: 12px; line-height: 1.3; }
+.fh-box dd { font: 700 22px/1.2 var(--readout); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.fh-box small { font-size: 13px; font-weight: 600; color: var(--t2); }
+#fhTime { min-width: 3.2ch; }
+#fhPower { flex-direction: column; gap: 6px; margin-left: auto; min-width: 148px; }
+.fh-bar { height: 6px; border-radius: 3px; background: #484257; overflow: hidden; }
+.fh-bar i { display: block; height: 100%; background: var(--ok); transform-origin: left; }
+#fhPower.low dd span { color: var(--bad); }
+#fhPower.low .fh-bar i { background: var(--bad); }
+#fhGps { position: absolute; left: 14px; bottom: 14px; pointer-events: none; }
+#fhGps dd > span { display: inline-block; min-width: 2ch; }
+#fhCompass { width: 16px; height: 16px; margin-right: 6px; fill: var(--accent); vertical-align: -1px; }
+.fh-side { position: absolute; right: 14px; bottom: 14px; display: flex; align-items: center; gap: 8px; }
+.fh-side .btn { width: 48px; min-height: 48px; display: grid; place-items: center; padding: 0; border-radius: 10px; background: #181524e6; }
+.fh-side .btn[hidden] { display: none; }
+.fh-side svg, .icon-row svg { width: 26px; height: 26px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.fh-side #fhPause svg { stroke-width: 3.6; }
+/* Under the battery: holds it at 100% */
+#fhEndless { position: absolute; top: 92px; right: 14px; min-width: 148px; min-height: 44px; display: flex; align-items: center; justify-content: center; gap: 8px; padding: 0 12px; border: 2px solid #6a627f; border-radius: 10px;
+    background: #181524e6; color: #fff; font-size: 14px; font-weight: 700; white-space: nowrap; cursor: pointer; }
+#fhEndless svg { flex: none; width: 30px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+#fhEndless:hover { border-color: #fff; }
+#fhEndless[aria-pressed="true"] { border-color: var(--accent); background: var(--accent); color: #171524; }
+#fhEndless:focus-visible, .fh-side .btn:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+.fh-side #fhFlip { background: var(--accent); color: #171524; }
+.fh-tag { padding: 4px 10px; border-radius: 8px; background: #181524e6; color: var(--accent-t); font-weight: 700; }
+#fhMessage { position: absolute; top: 22%; left: 16px; right: 16px; text-align: center; font-size: 30px; line-height: 1.2; font-weight: 850; pointer-events: none;
+    color: #fff; text-shadow: 0 2px 0 #100e19, 0 0 14px #100e19; }
+#fhArrow { position: absolute; top: 50%; left: 50%; width: 38px; height: 38px; pointer-events: none; }
+#fhArrow svg { display: block; fill: var(--accent); stroke: #171524; stroke-width: 1.5; }
+.stick { display: none; position: absolute; bottom: 22px; width: 132px; height: 132px; border-radius: 50%; border: 2px solid #ffffff4d; background: #18152499; touch-action: none; }
+.stick i { position: absolute; inset: 0; margin: auto; width: 52px; height: 52px; border-radius: 50%; background: var(--accent); pointer-events: none; }
+.stick span { position: absolute; bottom: 100%; left: -10px; right: -10px; padding-bottom: 4px; text-align: center; font-size: 12px; color: #fff; text-shadow: 0 1px 3px #000; pointer-events: none; }
+#stickLeft { left: 20px; }
+#stickRight { right: 20px; }
+#flight[data-touch] .stick { display: block; }
+#flight[data-touch] .fh-side { top: 92px; right: 78px; bottom: auto; flex-wrap: wrap; justify-content: flex-end; left: 14px; }
+#flight[data-touch] #fhPower { min-width: 118px; }
+#flight[data-touch] #fhEndless { width: 48px; min-width: 0; min-height: 48px; padding: 0; }
+#flight[data-touch] #fhEndless span { display: none; }
+#flight[data-touch] #fhGps { bottom: auto; top: 148px; padding: 6px 12px; gap: 12px; }
+#flight[data-touch] #fhGps dd { font-size: 17px; }
+@media (max-width: 420px) {
+    .fh-box { gap: 12px; padding: 7px 10px; }
+    .fh-side { gap: 6px; }
+    .fh-tag { display: none; }
+    #flight[data-touch] #fhMessage { top: 27%; }
+}
+@media (max-height: 480px) {
+    #fhMessage { top: 12%; }
+    .stick { width: 116px; height: 116px; bottom: 14px; }
+    #flight[data-touch] .fh-side { top: 14px; left: auto; right: 160px; flex-wrap: nowrap; }
+    #flight[data-touch] #fhGps { top: 78px; }
+    #flight[data-touch] #fhMessage { top: 74px; font-size: 24px; }
+}
+/* Test flight button: a splash of paint above the thrust ratio. */
+#openFlight { position: absolute; z-index: 6; right: 12px; bottom: 78px; width: 198px; height: 153px; display: flex; align-items: center; justify-content: center; gap: 7px; padding: 0; border: 0; background: none; color: #000; font-size: 18px; font-weight: 800; white-space: nowrap; cursor: pointer; pointer-events: none; }
+#openFlight .splat { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; fill: #fff; }
+#openFlight .splat > path { pointer-events: auto; filter: drop-shadow(0 3px 0 #100e19); }
+#openFlight .icon, #openFlight span { position: relative; pointer-events: none; }
+#openFlight:not(:disabled):hover .splat { fill: #efe6ff; }
+#openFlight:focus-visible { outline: 3px solid #d2ff38; outline-offset: -8px; border-radius: 40px; }
+#openFlight:disabled { color: #4a4658; cursor: not-allowed; }
+#openFlight:disabled .splat { fill: #8f8ca0; }
+#viewer[data-inspection] #openFlight { bottom: 16px; }
+@media (max-width: 1099px) { #openFlight { bottom: 10px; } }
+@media (max-width: 767px) { #openFlight { right: 4px; bottom: 6px; width: 152px; height: 118px; gap: 5px; font-size: 16px; } html[lang="en"] #openFlight { font-size: 14px; } }
+@media (max-width: 1099px) { #viewer:has(#quickAlerts:not([hidden])) #openFlight { bottom: 60px; } }
+@media (prefers-reduced-motion: no-preference) {
+    #openFlight .splat { transition: transform .18s ease-out; }
+    #openFlight:not(:disabled):hover .splat { transform: scale(1.05) rotate(-3deg); }
+    #openFlight:not(:disabled):active .splat { transform: scale(.96); }
+}
+/* English "Diameter" keeps its full width; the size box gives way instead. */
+html[lang="en"] #quickPropRow label { flex-shrink: 0; }
+html[lang="en"] #quickPropRow #quickDiameter { min-width: 80px; }
+html[lang="en"] #loadPercent { width: 168px; }
+@media (max-width: 999px) { html[lang="en"] #loadPercent { width: min(172px, 48vw); padding: 0 24px 0 9px; background-position: right 7px center; } }

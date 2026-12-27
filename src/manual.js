@@ -37,6 +37,68 @@ function manualPDF(images) {
     return new Blob(parts, { type: 'application/pdf' });
 }
 
+// The fly head from thumbnails/logo.svg, drawn as shapes: a picture file would lock
+// the canvas when the page is opened from disk. The eye dots are larger for print.
+function drawFlyHead(ctx, x, y, height) {
+    const ink = '#100e19';
+    const head = 'M-46-120L0-142L46-120L70 20L136 84L104 138L48 166L-48 166L-104 138L-136 84L-70 20z';
+    const mouth = 'M-30 150H30L42 188L22 208H-22L-42 188z';
+    const spikes = 'M-40-112L-46-160L-16-130zM40-112L46-160L16-130zM-12-132L0-178L12-132zM-112 100L-158 122L-104 132zM112 100L158 122L104 132zM-88 134L-116 168L-62 154zM88 134L116 168L62 154z';
+    const eye = 'M-30-66C-58-128-146-156-196-98C-228-52-214 30-162 72C-126 98-82 88-62 52C-44 16-20-16-30-66z';
+    const shape = (d, fill, stroke, width) => {
+        const path = new Path2D(d);
+        if (fill) { ctx.fillStyle = fill; ctx.fill(path); }
+        if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = width; ctx.stroke(path); }
+    };
+    const both = draw => {
+        draw();
+        ctx.save();
+        ctx.scale(-1, 1);
+        draw();
+        ctx.restore();
+    };
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.scale(height / 480, height / 480);
+    ctx.translate(262, 224);
+    ctx.lineJoin = 'round';
+    for (const [color, width] of [['#a36bff', 62], [ink, 34]]) {
+        shape(head + mouth + spikes, color, color, width);
+        both(() => shape(eye, color, color, width));
+    }
+    shape(spikes + mouth, '#746a97');
+    shape('M-19 208L-15 178M0 208V174M19 208L15 178', null, ink, 7);
+    shape(head, '#4a4264', ink, 12);
+    both(() => {
+        shape('M-128 88L-74 36L-52 78L-88 124z', '#746a97');
+        shape('M-100 134L-48 162H0V146L-44 140L-84 122z', '#2f2944');
+    });
+    both(() => {
+        ctx.save();
+        ctx.clip(new Path2D(eye));
+        shape(eye, '#b7e32e');
+        shape('M-230 20C-170 50-90 60-20-60L-20 110H-230z', '#7fa614');
+        ctx.fillStyle = '#4f6b06';
+        for (let row = 0; row < 11; row++) {
+            for (let dotX = -222 + row % 2 * 13; dotX < -20; dotX += 26) {
+                const dotY = -150 + row * 22.5;
+                ctx.beginPath();
+                ctx.arc(dotX, dotY, 9.5 * (1 - 0.55 * Math.hypot(dotX + 150, dotY + 78) / 190), 0, Math.PI * 2);
+                ctx.fill();
+            }
+        }
+        shape('M-202-62C-196-92-170-108-138-106C-162-96-180-78-188-44C-198-42-204-50-202-62z', '#fff');
+        ctx.restore();
+        shape(eye, null, ink, 12);
+        shape('M-6-22L-36-40L-104-92L-166-134L-88-148L-24-122L-6-126z', '#4a4264', ink, 11);
+        shape('M-138-133L-86-140L-24-115L-24-98L-88-122z', '#746a97');
+    });
+    shape('M-15-136H15L20-44L0-14L-20-44z', '#a36bff', ink, 10);
+    shape('M0-118V-52', null, ink, 8);
+    both(() => shape('M-5-6L-26 14L-38 72Q-28 92-14 78L-4 26z', '#d9ff5c', ink, 10));
+    ctx.restore();
+}
+
 function manualPage(number, title, model) {
     const canvas = document.createElement('canvas');
     canvas.width = 1190;
@@ -54,6 +116,11 @@ function manualPage(number, title, model) {
         ctx.fillStyle = color;
         ctx.fillRect(x, y, width, height);
     }
+    function caption(value, x, y) {
+        ctx.textAlign = 'center';
+        text(value, x, y, 10);
+        ctx.textAlign = 'left';
+    }
     function section(label, y) {
         block(38, y - 13, 5, 16, '#8054d5');
         text(label, 52, y, 14, ink, 800);
@@ -68,34 +135,45 @@ function manualPage(number, title, model) {
     }
     block(0, 0, 595, 842, '#fff');
     block(0, 0, 595, 96, ink);
-    text('ROTORCONFIG', 38, 31, 13, '#d2ff38', 900);
+    drawFlyHead(ctx, 37, 11, 30);
+    text('ROTORCONFIG', 76, 31, 13, '#d2ff38', 900);
     text(title, 38, 71, 24, '#fff', 800, 350);
     text(model, 392, 69, 13, '#fff', 700, 165);
     block(38, 793, 519, 1, '#d7d2e2');
     text('RotorConfig   /   ' + new Date().toISOString().slice(0, 10), 38, 813, 10, muted);
     text('0' + number + '  /  02', 506, 813, 10, muted);
-    return { ctx, text, block, section, rows, canvas };
+    return { ctx, text, block, caption, section, rows, canvas };
 }
 
+// Directions on the picture in aircraft coordinates: the nose is +z and up is +y,
+// so seen from above with the nose at the top, +x is on the left.
+const MANUAL_VIEWS = {
+    top: { right: [-1, 0, 0], up: [0, 0, 1], toward: [0, 1, 0], light: [-0.5, 1, 0.3] },
+    // Isometric, close to the cameras in the nose
+    nose: { right: [Math.SQRT1_2, 0, -Math.SQRT1_2], up: [-1 / Math.sqrt(6), 2 / Math.sqrt(6), -1 / Math.sqrt(6)],
+        toward: [1 / Math.sqrt(3), 1 / Math.sqrt(3), 1 / Math.sqrt(3)], light: [-0.2, 1, 0.75], focus: /^(FPV_CAM|ACTION_CAM)/ }
+};
+
 // Orthographic projection of the assembled meshes in aircraft coordinates.
-// A depth buffer keeps the topmost part visible without changing the live camera.
-function manualTopView(aircraft, frame) {
+// A depth buffer keeps the nearest part visible without changing the live camera.
+// Without a scale the parts in focus are fitted to the picture.
+function manualView(aircraft, view, width, height, scale = 0) {
     const canvas = document.createElement('canvas');
-    const width = canvas.width = 860;
-    const height = canvas.height = 690;
+    canvas.width = width;
+    canvas.height = height;
     const ctx = canvas.getContext('2d');
     const pixels = ctx.createImageData(width, height);
     const depth = new Float32Array(width * height).fill(-Infinity);
-    const span = Math.max(...frame.corners.flat().map(Math.abs)) + Math.max(frame.propRadius, (guardSpec(getConfig())?.outer ?? 0) / 25.4);
-    const scale = height * 0.46 / span;
-    const centerX = width / 2, centerY = height / 2;
+    const [right, up, toward] = [view.right, view.up, view.toward].map(axis => new THREE.Vector3(...axis));
+    let centerX = width / 2, centerY = height / 2;
+    const meshes = [];
     aircraft.updateWorldMatrix(true, true);
     const inverse = aircraft.matrixWorld.clone().invert();
     const point = new THREE.Vector3(), normal = new THREE.Vector3();
     const stationary = new Map(propGroups.map(prop => [
         prop, new THREE.Matrix4().makeRotationY(-prop.rotation.y)
     ]));
-    const light = new THREE.Vector3(-0.5, 1, 0.3).normalize();
+    const light = new THREE.Vector3(...view.light).normalize();
     aircraft.traverseVisible(mesh => {
         if (!mesh.isMesh || !mesh.geometry.attributes.normal || !mesh.material.color) return;
         const geometry = mesh.geometry;
@@ -117,10 +195,28 @@ function manualTopView(aircraft, frame) {
             const illumination = 0.45 + 0.85 * Math.max(0, normal.dot(light));
             const highlight = 0.11 * Math.pow(Math.max(0, normal.y), 8);
             const shade = channel => Math.min(255, 255 * Math.sqrt(channel * illumination + highlight + 0.006));
-            vertices.push({ x: centerX + point.x * scale, y: centerY - point.z * scale, z: point.y,
+            vertices.push({ x: point.dot(right), y: -point.dot(up), z: point.dot(toward),
                 rgb: [shade(color.r), shade(color.g), shade(color.b)] });
         }
-        const index = geometry.index?.array;
+        meshes.push({ vertices, index: geometry.index?.array, near: view.focus?.test(mesh.name || mesh.parent.name) });
+    });
+    if (!scale) {
+        const fit = parts => {
+            const low = [Infinity, Infinity], high = [-Infinity, -Infinity];
+            for (const { vertices } of parts) for (const { x, y } of vertices) {
+                low[0] = Math.min(low[0], x); high[0] = Math.max(high[0], x);
+                low[1] = Math.min(low[1], y); high[1] = Math.max(high[1], y);
+            }
+            return { scale: Math.min(width / (high[0] - low[0]), height / (high[1] - low[1])), x: (low[0] + high[0]) / 2, y: (low[1] + high[1]) / 2 };
+        };
+        const whole = fit(meshes), near = meshes.filter(mesh => mesh.near), focus = near.length ? fit(near) : whole;
+        // A small camera alone would fill the picture, so the zoom is limited.
+        scale = near.length ? Math.min(focus.scale * 0.8, whole.scale * 2) : whole.scale * 0.97;
+        centerX -= focus.x * scale;
+        centerY -= focus.y * scale;
+    }
+    for (const { vertices, index } of meshes) {
+        for (const vertex of vertices) { vertex.x = centerX + vertex.x * scale; vertex.y = centerY + vertex.y * scale; }
         for (let i = 0; i < (index?.length ?? vertices.length); i += 3) {
             const a = vertices[index ? index[i] : i];
             const b = vertices[index ? index[i+1] : i+1];
@@ -150,27 +246,36 @@ function manualTopView(aircraft, frame) {
                 }
             }
         }
-    });
+    }
     ctx.putImageData(pixels, 0, 0);
+    return canvas;
+}
+
+function manualTopView(aircraft, frame) {
+    const width = 860, height = 690, centerX = width / 2, centerY = height / 2;
+    const span = Math.max(...frame.corners.flat().map(Math.abs)) + Math.max(frame.propRadius, (guardSpec(getConfig())?.outer ?? 0) / 25.4);
+    const scale = height * 0.46 / span;
+    const canvas = manualView(aircraft, MANUAL_VIEWS.top, width, height, scale);
+    const ctx = canvas.getContext('2d');
     const color = frame.clearanceMm <= 0 ? '#bc2144' : '#6743b8';
     ctx.strokeStyle = color;
     ctx.lineWidth = 2;
     ctx.setLineDash([7, 6]);
     for (const [x, z] of frame.corners) {
         ctx.beginPath();
-        ctx.arc(centerX + x * scale, centerY - z * scale, frame.propRadius * scale, 0, Math.PI * 2);
+        ctx.arc(centerX - x * scale, centerY - z * scale, frame.propRadius * scale, 0, Math.PI * 2);
         ctx.stroke();
     }
     ctx.setLineDash([]);
     const [[ax, az], [bx, bz]] = frame.gap;
     ctx.beginPath();
-    ctx.moveTo(centerX + ax * scale, centerY - az * scale);
-    ctx.lineTo(centerX + bx * scale, centerY - bz * scale);
+    ctx.moveTo(centerX - ax * scale, centerY - az * scale);
+    ctx.lineTo(centerX - bx * scale, centerY - bz * scale);
     ctx.lineWidth = 5;
     ctx.stroke();
     ctx.font = 'bold 32px Arial, sans-serif';
     ctx.textAlign = 'center';
-    const x = centerX + (ax + bx) * scale / 2;
+    const x = centerX - (ax + bx) * scale / 2;
     const y = centerY - (az + bz) * scale / 2;
     const gap = signedGap(frame.clearanceMm) + ' mm';
     ctx.lineWidth = 9;
@@ -181,7 +286,7 @@ function manualTopView(aircraft, frame) {
     return canvas;
 }
 
-function buildManualPages(config, checks, photo, englishMode) {
+function buildManualPages(config, checks, englishMode) {
     const label = (zh, en) => englishMode ? en : zh;
     const key = config.selectedPreset;
     const kit = kitOf(PRESETS[key].model);
@@ -192,19 +297,16 @@ function buildManualPages(config, checks, photo, englishMode) {
     const performance = calculatePerformance(config);
     const flight = estimateEndurance(config);
     const page = manualPage(1, label('整機配置說明書', 'Aircraft build manual'), model);
-    if (photo) {
-        page.block(38, 115, 222, 128, '#39334c');
-        page.ctx.drawImage(photo, 38, 115, 222, 128);
-        page.text(label('機型特寫', 'Preset detail'), 38, 258, 10);
-    } else {
-        page.block(38, 115, 222, 128, '#39334c');
-        page.text(model, 54, 161, 18, '#fff', 800, 190);
-        page.text(config.batS + 'S  /  ' + config.customKV + ' KV', 54, 192, 13, '#d2ff38');
-        page.text(diameter + '"  /  ' + config.bladeCount + label(' 葉', ' blades'), 54, 216, 12, '#fff');
-    }
-    const plan = manualTopView(droneGroup, frame);
-    page.ctx.drawImage(plan, 320, 105, 186, 149);
-    page.text(label('整機俯視圖', 'Aircraft top view'), 367, 262, 10);
+    // Lighter behind the aircraft, so that its black parts stand out on the dark card.
+    const glow = page.ctx.createRadialGradient(183, 182, 20, 183, 182, 165);
+    glow.addColorStop(0, '#a79fc6');
+    glow.addColorStop(0.5, '#7b719e');
+    glow.addColorStop(1, '#39334c');
+    page.block(38, 112, 290, 138, glow);
+    page.ctx.drawImage(manualView(droneGroup, MANUAL_VIEWS.nose, 1160, 552), 38, 112, 290, 138);
+    page.caption(label('機頭特寫（等角）', 'Nose close-up, isometric'), 183, 265);
+    page.ctx.drawImage(manualTopView(droneGroup, frame), 350, 106, 186, 149);
+    page.caption(label('整機俯視圖', 'Aircraft top view'), 443, 265);
     page.section(label('機架與零件', 'Frame and components'), 293);
     page.rows([
         [label('機架', 'Frame'), label(frame.armText, translate(frame.armText)) + '   /   ' + label('對角', 'Wheelbase') + ' ' + frame.wheelbaseMm + ' mm'],
@@ -222,7 +324,7 @@ function buildManualPages(config, checks, photo, englishMode) {
     page.section(label('組裝前核對', 'Before assembly'), 660);
     page.text(label('核對馬達孔距、螺絲長度、槳軸和電池接頭，確認零件符合實際機架。', 'Check motor mounts, screw length, prop shafts and battery connectors against the actual frame.'), 38, 687);
     page.text(label('斷電後確認槳葉方向與間距。接線及馬達測試前先拆下螺旋槳。', 'Check prop direction and clearance with power off. Remove propellers before wiring or testing motors.'), 38, 709);
-    page.text(label('圖示依預設機型製作，實際零件與安裝方式請參考原廠文件。', 'The detail image shows the preset. Follow the component manufacturers’ installation instructions.'), 38, 752, 10);
+    page.text(label('圖示依目前的配置繪製，實際零件與安裝方式請參考原廠文件。', 'The pictures show the current build. Follow the installation instructions of each manufacturer.'), 38, 752, 10);
     const results = manualPage(2, label('性能估算與檢查', 'Performance and checks'), model);
     const { load, sagPct, twRatio, totThr, actualV, rpm } = performance;
     const value = (number, unit) => load.inRange ? number.toFixed(2) + ' ' + unit : '—';
@@ -246,7 +348,7 @@ function buildManualPages(config, checks, photo, englishMode) {
         results.text(label(m, translate(m)), 94, y + 15, 9.5, '#57536b', 500, 463);
     });
     results.text(label('槳尖間距依機架尺寸計算。機身干涉僅檢查已載入模型的可辨識零件外框。', 'Tip clearance uses frame dimensions. Body checks cover identified bounds on the loaded model only.'), 38, 731, 10);
-    results.text(label('續航假設保留 20% 電量。推力依輸入效率換算，實際結果受零件與飛行條件影響。', 'Flight time assumes a 20% reserve. Thrust uses the entered efficiency. Actual results vary.'), 38, 751, 10);
+    results.text(label('續航假設保留 20% 電量。推力依馬達轉速、槳和輸入效率推算，實際結果受零件與飛行條件影響。', 'Flight time assumes a 20% reserve. Thrust uses motor speed, propeller and the entered efficiency. Actual results vary.'), 38, 751, 10);
     results.text(label('此文件為配置估算，未經實體試裝或試飛驗證。', 'Estimates only. Physical fit and flight performance have not been verified.'), 38, 771, 10);
     return [page.canvas, results.canvas];
 }
@@ -274,16 +376,7 @@ function downloadManual() {
             status.textContent = '請等機體模型載入完成後再下載。';
             return;
         }
-        const photo = document.querySelector('[data-preset-card="' + config.selectedPreset + '"] img');
-        const pages = image => buildManualPages(config, manualChecks, image, document.documentElement.lang === 'en');
-        let images;
-        try {
-            images = pages(photo?.naturalWidth ? photo : null).map(manualImage);
-        } catch (error) {
-            // A local file:// thumbnail can prevent canvas export in some browsers.
-            if (error.name !== 'SecurityError') throw error;
-            images = pages(null).map(manualImage);
-        }
+        const images = buildManualPages(config, manualChecks, document.documentElement.lang === 'en').map(manualImage);
         link.href = URL.createObjectURL(manualPDF(images));
         link.download = 'RotorConfig-' + config.selectedPreset + '.pdf';
         link.hidden = false;
