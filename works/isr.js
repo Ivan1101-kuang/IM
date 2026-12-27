@@ -208,7 +208,7 @@
     return scene.children[0];
   }
 
-  function finishGlass(template, shade, tint, { sideLight = 0, film, silverCoating = 0 } = {}) {
+  function finishGlass(template, shade, tint, studio, { sideLight = 0, film, silverCoating = 0 } = {}) {
     const material = template.clone();
     material.color.set(shade);
     material.envMapIntensity = .48;
@@ -222,6 +222,9 @@
       shader.uniforms.isrFilmGrazing = { value: grazingFilm };
       shader.uniforms.isrFilmStrength = { value: film?.[2] ?? 0 };
       shader.uniforms.isrSilverCoating = { value: silverCoating };
+      shader.uniforms.isrKeyDirection = { value: studio.key };
+      shader.uniforms.isrRimDirection = { value: studio.rim };
+      shader.uniforms.isrFillDirection = { value: studio.fill };
       shader.fragmentShader = shader.fragmentShader.replace('#include <common>', /* glsl */`
         #include <common>
         uniform vec3 isrCoating;
@@ -230,6 +233,9 @@
         uniform vec3 isrFilmGrazing;
         uniform float isrFilmStrength;
         uniform float isrSilverCoating;
+        uniform vec3 isrKeyDirection;
+        uniform vec3 isrRimDirection;
+        uniform vec3 isrFillDirection;
 
         float isrStudioCard(vec3 direction, vec3 center, vec2 size) {
           center = normalize(center);
@@ -243,21 +249,19 @@
         vec3 lensReflection = inverseTransformDirection(reflect(-lensEye, normal), viewMatrix);
         float incidence = saturate(dot(normal, lensEye));
         float lensEdge = pow(1.0 - incidence, 2.5);
-        float key = isrStudioCard(lensReflection, vec3(0.43, -0.38, 0.82), vec2(0.43, 0.22));
-        float strip = isrStudioCard(lensReflection, vec3(-0.41, 0.53, 0.75), vec2(0.105, 0.36));
-        float sideStrip = isrStudioCard(lensReflection, vec3(0.63, -0.55, 0.55), vec2(0.16, 0.35));
-        float field = pow(max(dot(lensReflection, normalize(vec3(0.22, -0.24, 0.94))), 0.0), 7.0);
-        outgoingLight += isrCoating * (0.034 * field + 0.21 * lensEdge + 0.075 * strip);
-        outgoingLight += vec3(0.81, 0.83, 0.83) * (0.34 * key + 0.13 * strip);
-        outgoingLight += vec3(0.55, 0.67, 0.66) * isrSideLight * sideStrip;
+        float key = isrStudioCard(lensReflection, isrKeyDirection, vec2(0.30, 0.34));
+        float strip = isrStudioCard(lensReflection, isrRimDirection, vec2(0.12, 0.32));
+        float sideStrip = isrStudioCard(lensReflection, isrFillDirection, vec2(0.24, 0.25));
+        float field = pow(max(dot(lensReflection, isrFillDirection), 0.0), 5.0);
+        outgoingLight += isrCoating * (0.028 * field + 0.16 * lensEdge + 0.065 * strip);
         // Keep the film on the reflected highlights and let the tint shift at grazing angles.
         float filmShift = smoothstep(0.09, 0.66, 1.0 - incidence);
-        float filmReflection = 0.16 * key + 0.13 * field + 0.21 * lensEdge + 0.12 * strip + 0.12 * sideStrip;
+        float filmReflection = 0.095 * key + 0.095 * field + 0.15 * lensEdge + 0.095 * strip + 0.21 * isrSideLight * sideStrip;
         outgoingLight += mix(isrFilmNear, isrFilmGrazing, filmShift) * (filmReflection * isrFilmStrength);
 
         // Reflect the studio lights in the silver film, leaving the glass visible through the coating.
         vec3 silverReflection = vec3(0.21, 0.25, 0.30) * (0.23 + 0.65 * field + 0.45 * lensEdge)
-          + vec3(0.88, 0.94, 1.0) * (0.83 * key + 0.70 * strip + 0.38 * sideStrip);
+          + vec3(0.88, 0.94, 1.0) * (0.50 * key + 0.39 * strip + 0.24 * sideStrip);
         float silverReflectance = isrSilverCoating * mix(0.58, 1.0, lensEdge);
         outgoingLight = mix(outgoingLight, silverReflection, silverReflectance);
         #include <opaque_fragment>
@@ -304,7 +308,7 @@
     }
   }
 
-  async function addLensFinishes(loader, gltf, rig, environment, Vector3) {
+  async function addLensFinishes(loader, gltf, rig, environment, studio, Vector3) {
     const insert = await createOpticalInsert(loader);
     const [glass] = insert.children;
     glass.material.envMap = environment;
@@ -315,7 +319,7 @@
     for (const [object, reference] of gltf.parser.associations) {
       if (!object.isMesh) continue;
       if (reference.nodes === 137) {
-        object.material = finishGlass(glass.material, 0x101819, 0x8fbeb0, {
+        object.material = finishGlass(glass.material, 0x101819, 0x8fbeb0, studio, {
           sideLight: .23, film: [0x2bb69d, 0x647ac4, .86],
         });
       }
@@ -331,7 +335,7 @@
     ];
     for (const { center, radius, curvature, shade, tint, film, silverCoating } of inserts) {
       const optic = insert.clone();
-      optic.children[0].material = finishGlass(glass.material, shade, tint, { film, silverCoating });
+      optic.children[0].material = finishGlass(glass.material, shade, tint, studio, { film, silverCoating });
       optic.position.set(...center).sub(rig.pivot);
       optic.scale.set(radius, radius, radius * curvature);
       rig.tiltJoint.add(optic);
@@ -342,7 +346,7 @@
     cover.position.set(...lenses.ct35.aperture).sub(rig.pivot);
     cover.quaternion.setFromUnitVectors(new Vector3(0, 0, 1), new Vector3(...lenses.ct35.rimNormal).normalize());
     cover.scale.set(.0191, .0215, .0218);
-    cover.material = finishGlass(glass.material, 0xf4faff, 0xa0acb9, { silverCoating: .46 });
+    cover.material = finishGlass(glass.material, 0xf4faff, 0xa0acb9, studio, { silverCoating: .46 });
     cover.material.envMapIntensity = .73;
     cover.material.transmission = .98;
     cover.material.ior = 1.46;
@@ -651,8 +655,8 @@
 
   async function start() {
     const {
-      ACESFilmicToneMapping, DRACOLoader, GLTFLoader, Group, HemisphereLight, LoadingManager,
-      OrthographicCamera, PMREMGenerator, RoomEnvironment, Scene, Vector3, WebGLRenderer,
+      ACESFilmicToneMapping, DRACOLoader, GLTFLoader, Group, LoadingManager,
+      OrthographicCamera, Scene, Vector3, WebGLRenderer,
     } = globalThis.KTG1Render;
     const source = globalThis.ISRModelData;
     status.textContent = 'LOADING 3D MODEL…';
@@ -688,16 +692,11 @@
 
     const scene = new Scene();
     const camera = new OrthographicCamera(-1, 1, 1, -1, .01, 4);
-    const room = new RoomEnvironment();
-    const reflections = new PMREMGenerator(renderer);
-    scene.environment = reflections.fromScene(room, .04).texture;
-    scene.environmentIntensity = .62;
-    room.dispose();
-    reflections.dispose();
-    scene.add(new HemisphereLight(0xffffff, 0x8c93b0, 1.15));
     const rig = prepareRig(gltf, assembly, scene, Group, Vector3);
+    const studio = GimbalStudio.lightGimbal(renderer, scene, rig.pivot);
     applyHousingFinishes(gltf, scene.environment);
-    await addLensFinishes(loader, gltf, rig, scene.environment, Vector3);
+    await addLensFinishes(loader, gltf, rig, scene.environment, studio, Vector3);
+    GimbalStudio.setGimbalShadows(rig.assembly);
     const glow = await createLensGlow(loader);
     rig.tiltJoint.add(glow);
     runViewer(renderer, scene, camera, rig, glow, Vector3);

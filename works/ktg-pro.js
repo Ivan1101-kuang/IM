@@ -344,8 +344,8 @@
 
   async function start() {
     const {
-      ACESFilmicToneMapping, GLTFLoader, DRACOLoader, Group, HemisphereLight, LoadingManager,
-      OrthographicCamera, PMREMGenerator, RoomEnvironment, Scene, Vector3, WebGLRenderer,
+      ACESFilmicToneMapping, GLTFLoader, DRACOLoader, Group, LoadingManager,
+      OrthographicCamera, Scene, Vector3, WebGLRenderer,
     } = globalThis.KTG1Render;
     const source = globalThis.KTGProModelData;
     const renderer = new WebGLRenderer({ antialias: true, alpha: false });
@@ -376,13 +376,9 @@
     const model = prepareModel(gltf, assembly, source, Group, Vector3);
     const scene = new Scene();
     const camera = new OrthographicCamera(-1, 1, 1, -1, .01, 4);
-    const room = new RoomEnvironment();
-    const reflections = new PMREMGenerator(renderer);
-    scene.environment = reflections.fromScene(room, .035).texture;
-    scene.environmentIntensity = .62;
-    room.dispose();
-    reflections.dispose();
-    scene.add(new HemisphereLight(0xffffff, 0x8c93b0, 1.15), assembly);
+    GimbalStudio.lightGimbal(renderer, scene, new Vector3(-.024, .012, .043));
+    GimbalStudio.setGimbalShadows(assembly);
+    scene.add(assembly);
     runViewer(renderer, scene, camera, model, Vector3);
     viewer.classList.add('ready');
   }
