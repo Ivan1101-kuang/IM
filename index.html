@@ -129,6 +129,33 @@ html[lang="zh-Hant"] .about-facts li:not(:last-child)::after { content: "、"; }
 /* Overlaps the hero by 2px, so a fractional height never shows a white hairline. */
 #research { position: relative; z-index: 1; margin-top: -2px; padding-top: clamp(28px, 3vw, 44px); border-top: 0; background: var(--bk); }
 @media (max-width: 650px) { .hero { --base: max(720px, 100svh - 103px); --stage: max(720px, 100svh - 103px + var(--fade)); height: calc(max(520px, 100svh - 103px) + var(--fade)); } }
+/* RotorConfig: a full-width row below the gimbals, image left and text right. */
+/* Uses the same three columns as the gimbal cards: the brand logo takes two columns, the text takes one. */
+.work-card--wide { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: center; gap: clamp(16px, 2vw, 28px); }
+.work-card--wide .work-media { grid-column: span 2; margin: 0; }
+.work-card--wide .work-media img { width: 58%; margin-inline: auto; aspect-ratio: auto; max-height: none; object-fit: contain; background: none; }
+.work-card--wide .work-copy { margin-top: 0; }
+.work-card--wide .work-copy .work-kind { min-height: 0; font-size: clamp(20px, 1.9vw, 28px); font-weight: 700; line-height: 1.2; letter-spacing: -.02em; text-wrap: balance; }
+.work-card--wide .work-copy .work-detail { order: 0; opacity: 1; }
+/* Logo top meets the heading's cap height; the name's letter bottom meets the link's baseline. The image also holds a small shadow below the letters. */
+@media (min-width: 761px) {
+  .work-card--wide { align-items: stretch; }
+  .work-card--wide .work-media img { --w: max(46%, 374px); width: var(--w); margin-block: calc(var(--w) * -.003) calc(var(--w) * -.023); }
+  .work-card--wide .work-copy { grid-template-rows: auto auto 1fr; }
+  .work-card--wide .work-kind { margin-top: -.15em; }
+  .work-card--wide .text-link { align-self: end; margin-bottom: -17px; }
+}
+/* The trailer covers the two logo columns while the pointer is anywhere in the section. */
+.trailer { display: none; }
+@media (hover: hover) and (pointer: fine) and (min-width: 761px) and (prefers-reduced-motion: no-preference) {
+  #software { --gap: clamp(16px, 2vw, 28px); position: relative; }
+  #software .work-media { position: static; }
+  #software h2, #software .work-media img { transition: opacity .2s ease; }
+  .trailer { display: block; position: absolute; top: 0; left: var(--gutter); width: calc((100% - 2 * var(--gutter) - 2 * var(--gap)) * 2 / 3 + var(--gap)); height: 100%; object-fit: contain; object-position: left center; opacity: 0; transition: opacity .2s ease; }
+  #software[data-playing] :is(h2, .work-media img) { opacity: 0; }
+  #software[data-playing] .trailer { opacity: 1; }
+}
+@media (max-width: 760px) { .work-card--wide { grid-template-columns: minmax(0, 1fr); gap: 20px; } .work-card--wide .work-media { grid-column: auto; } .work-card--wide .work-media img { width: 68%; } }
 </style><link rel="stylesheet" href="assets/language.css"></head><body><div class="shell" id="top"><header class="head"><a class="brand" href="#top">IM</a><nav class="nav" aria-label="Main navigation"><a href="#research">RESEARCH</a><a href="#work">WORKS &amp; PROTOTYPES</a><a href="#contact">CONTACT</a><a href="#about">ABOUT</a></nav><button type="button" class="lang-switch" id="langSwitch" hidden>中文</button></header><main><section class="hero" id="hero" aria-label="Interactive chrome filament sculpture"><canvas id="field" aria-label="3D chrome filaments. Drag to rotate, or click or tap to send a blue shockwave."></canvas><canvas id="currentGlow" aria-hidden="true"></canvas><div class="copy"><div class="toplabel">INDUSTRIAL DESIGN / INTERACTIVE TECHNOLOGY</div><div class="title-stage" id="titleStage" tabindex="0" role="button" aria-label="MINDFULNESS. ALWAYS. Press Enter or Space to turn the headline into a rotating ring."><h1 id="heroHeadline"><span>MINDFULNESS.</span><span>ALWAYS.</span></h1><div class="title-orbit" id="titleOrbit" aria-hidden="true"><div class="orbit-disc" id="orbitDisc"></div></div></div><p>Be present in everything you do.<br>Form, technology, and human experience — in motion.</p><a href="#work" class="cta">EXPLORE MY WORK ↗</a></div><div class="hint"><span class="hint-mouse">DRAG TO ORBIT · CLICK FOR SHOCKWAVE</span><span class="hint-touch">SWIPE SIDEWAYS TO ORBIT · TAP FOR SHOCKWAVE</span></div><div class="metabr meta">SCROLL TO EXPLORE ↓</div></section>
 <section class="section" id="research" aria-labelledby="research-title">
   <h2 id="research-title">Selected research</h2>
@@ -147,7 +174,7 @@ html[lang="zh-Hant"] .about-facts li:not(:last-child)::after { content: "、"; }
   </article>
 </section>
 <section class="section" id="work" aria-labelledby="works-title">
-  <h2 id="works-title">Selected work</h2>
+  <h2 id="works-title">Mechanical design</h2>
   <div class="work-grid">
     <a class="work-card work-card--reveal" href="works/ktg1.html" aria-labelledby="ktg1-card-title ktg1-card-kind ktg1-card-link" aria-describedby="ktg1-card-detail">
       <div class="work-media">
@@ -193,6 +220,20 @@ html[lang="zh-Hant"] .about-facts li:not(:last-child)::after { content: "、"; }
     </a>
   </div>
 </section>
+<section class="section" id="software" aria-labelledby="software-title">
+  <h2 id="software-title">Software design</h2>
+  <a class="work-card work-card--wide" href="works/rotorconfig.html" aria-labelledby="rotor-card-title rotor-card-kind rotor-card-link" aria-describedby="rotor-card-detail">
+    <h3 class="work-media" id="rotor-card-title">
+      <img src="works/assets/rotorconfig-logo.png" width="1220" height="690" loading="lazy" decoding="async" alt="RotorConfig">
+      <video class="trailer" src="works/assets/rotorconfig-trailer.mp4" width="1280" height="720" muted loop playsinline preload="none" tabindex="-1" aria-hidden="true"></video>
+    </h3>
+    <div class="work-copy">
+      <p class="work-kind" id="rotor-card-kind">Interactive drone build website</p>
+      <p class="work-detail" id="rotor-card-detail">Choose the motors, propellers and battery in 3D, check the estimated thrust and flight time, then fly the drone in the browser.</p>
+      <span id="rotor-card-link" class="text-link">VIEW PROJECT <span aria-hidden="true">↗</span></span>
+    </div>
+  </a>
+</section>
 <div class="section closing">
   <section id="contact" aria-labelledby="contact-title">
     <h2 id="contact-title">Contact</h2>
@@ -234,6 +275,39 @@ html[lang="zh-Hant"] .about-facts li:not(:last-child)::after { content: "、"; }
   </section>
 </div></main></div>
 <script src="assets/language.js"></script>
+<script>
+// RotorConfig trailer: plays while the pointer or keyboard focus is in the section.
+(() => {
+  const section = document.getElementById('software'), video = section.querySelector('.trailer'), link = section.querySelector('a');
+  const allowed = matchMedia('(hover: hover) and (pointer: fine) and (min-width: 761px) and (prefers-reduced-motion: no-preference)');
+  let wanted = false, resting = 0;
+  const start = () => {
+    if (!allowed.matches || wanted) return;
+    wanted = true;
+    clearTimeout(resting);
+    video.currentTime = 0;
+    video.play().catch(() => { wanted = false; });
+  };
+  const stop = () => {
+    wanted = false;
+    section.removeAttribute('data-playing');
+    clearTimeout(resting);
+    resting = setTimeout(() => video.pause(), 220);
+  };
+  video.addEventListener('playing', () => { if (wanted) section.setAttribute('data-playing', ''); });
+  section.addEventListener('pointerenter', event => { if (event.pointerType !== 'touch') start(); });
+  section.addEventListener('pointerleave', () => { if (!link.matches(':focus-visible')) stop(); });
+  link.addEventListener('focus', () => { if (link.matches(':focus-visible')) start(); });
+  link.addEventListener('blur', () => { if (!section.matches(':hover')) stop(); });
+  allowed.addEventListener('change', () => { if (!allowed.matches) stop(); });
+  // Load the file only when the section is about to come into view.
+  new IntersectionObserver((entries, observer) => {
+    if (!allowed.matches || !entries.some(entry => entry.isIntersecting)) return;
+    observer.disconnect();
+    if (video.preload !== 'auto') { video.preload = 'auto'; if (video.paused) video.load(); }
+  }, { rootMargin: '300px' }).observe(section);
+})();
+</script>
 <script>
 (()=>{
 'use strict';

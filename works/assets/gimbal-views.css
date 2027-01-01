@@ -69,10 +69,63 @@
 
 .detail figure { min-width: 0; margin: 0; }
 .detail img { display: block; width: 100%; height: auto; background: #15171b; }
+/* One picture divided into five joined tiles by lines in the page color. */
+.tiles { --seam: clamp(4px, .5vw, 8px); --line: linear-gradient(#080808, #080808); position: relative; }
+.tiles::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background:
+    var(--line) 40% 0 / var(--seam) 100%,
+    var(--line) 0 64% / 40% var(--seam),
+    var(--line) 100% 34% / 60% var(--seam),
+    var(--line) 76% 100% / var(--seam) 66%;
+  background-repeat: no-repeat;
+}
+/* Each gimbal has its own divisions, placed clear of its main lens. */
+.tiles--pro::after {
+  background:
+    var(--line) 54% 0 / var(--seam) 38%,
+    var(--line) 0 38% / 100% var(--seam),
+    var(--line) 38% 100% / var(--seam) 62%,
+    var(--line) 0 72% / 38% var(--seam);
+  background-repeat: no-repeat;
+}
+.tiles--isr::after {
+  background:
+    var(--line) 67.3% 0 / var(--seam) 54.3%,
+    var(--line) 0 54.3% / 100% var(--seam),
+    var(--line) 0 27.3% / 67.3% var(--seam),
+    var(--line) 30% 100% / var(--seam) 45.7%;
+  background-repeat: no-repeat;
+}
 .detail figcaption { margin-top: 10px; color: var(--muted); font-size: 13px; }
 .detail-copy { display: grid; gap: clamp(28px, 3.4vw, 48px); }
 .detail h2 { margin: 0 0 12px; font-size: clamp(24px, 2.6vw, 36px); line-height: 1.15; letter-spacing: -.04em; text-wrap: balance; }
 .detail p { max-width: 46ch; color: var(--muted); font-size: clamp(16px, 1.3vw, 18px); text-wrap: pretty; }
+
+/* Assembly photos: notes on the left, one larger photo and four small ones on the right. */
+.build {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.45fr);
+  align-items: center;
+  gap: 24px clamp(22px, 4vw, 56px);
+  margin-top: clamp(40px, 6vw, 80px);
+  padding-top: clamp(28px, 4vw, 56px);
+  border-top: 1px solid var(--rule);
+}
+.build h2 { margin: 0 0 12px; font-size: clamp(24px, 2.6vw, 36px); line-height: 1.15; letter-spacing: -.04em; text-wrap: balance; }
+.build header p { max-width: 46ch; color: var(--muted); font-size: clamp(16px, 1.3vw, 18px); text-wrap: pretty; }
+.build-photos { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 12px clamp(8px, .7vw, 12px); }
+.build figure { display: flex; flex-direction: column; min-width: 0; margin: 0; }
+.build-main { grid-row: 1 / 3; }
+.build img { display: block; width: 100%; height: auto; aspect-ratio: 1; object-fit: cover; background: #15171b; }
+.build-main img { flex: 1; min-height: 0; aspect-ratio: auto; }
+.build figcaption { margin-top: 6px; color: var(--muted); font-size: 13px; line-height: 1.35; }
+@media (max-width: 1000px) { .build { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 600px) {
+  .build-photos { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .build-main { grid-row: auto; grid-column: 1 / -1; }
+  .build-main img { aspect-ratio: 10 / 9; }
+}
 
 .page-contact {
   display: flex;

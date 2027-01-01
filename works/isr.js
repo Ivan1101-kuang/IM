@@ -15,6 +15,28 @@
   const tiltLimit = 60;
   const views = { isometric: [-45, Math.atan(1 / Math.sqrt(2)) / radians], top: [0, 90], front: [0, 0], right: [90, 0] };
   const arrows = { ArrowLeft: [-8, 0], ArrowRight: [8, 0], ArrowUp: [0, 8], ArrowDown: [0, -8] };
+  // Original node IDs. Offsets are in millimetres in the Y-up assembly, mainly along the lens axis.
+  const movement = [
+    { nodes: [149], offset: [0, 0, 145], start: 0, end: .62 }, // Front cover
+    { nodes: [197], offset: [0, 0, -72], start: 0, end: .62 }, // Rear cover
+    { nodes: [198], offset: [0, 0, -185], start: .04, end: .72 }, // Outer yoke
+    { nodes: [153], offset: [-10, 40, 42], start: .22, end: .86 }, // Tele camera
+    { nodes: [154], offset: [-10, 0, 42], start: .25, end: .88 }, // Thermal camera
+    { nodes: [155], offset: [-10, -38, 42], start: .28, end: .90 }, // CT11 35 mm camera
+    { nodes: [179], offset: [36, -34, 42], start: .28, end: .90 }, // CT11 13.4 mm camera
+    { nodes: [2], offset: [44, 20, 42], start: .25, end: .88 }, // Fifth camera
+    { nodes: [150], offset: [34, 50, -20], start: .38, end: 1 }, // Camera brackets
+    { nodes: [199], offset: [44, 2, -24], start: .38, end: 1 },
+    { nodes: [152], offset: [-10, 18, -16], start: .38, end: 1 },
+    { nodes: [151], offset: [-10, -18, -18], start: .38, end: 1 },
+    { nodes: [200], offset: [-10, -58, -18], start: .38, end: 1 },
+    { nodes: [202], offset: [-40, -38, -14], start: .38, end: 1 },
+    { nodes: [203], offset: [66, -36, -28], start: .38, end: 1 },
+    { nodes: [176], offset: [-34, -4, 0], start: .34, end: .94 }, // Tilt axis and motor
+    { nodes: [177], offset: [-62, -4, 0], start: .32, end: .92 },
+    { nodes: [178], offset: [-94, -4, 0], start: .30, end: .90 },
+    { nodes: [201], offset: [74, -4, -6], start: .32, end: .92 }, // Bearing
+  ];
   const lenses = {
     tele: {
       title: 'CEO Tele', caption: 'TELEPHOTO ILLUSTRATION', crop: .30, aperture: [.0138, .0111, .071], radius: .0087,
@@ -311,6 +333,41 @@
     }
   }
 
+  // Replace the CAD identification colors on the internal parts, which only the exploded view shows.
+  function applyInternalFinishes(gltf, rig) {
+    const finishes = {
+      black: [0x1c1f23, .25, .5], aluminum: [0xa3abb3, .6, .42], steel: [0xc2c8ce, .8, .3],
+      graphite: [0x3a4047, .35, .5], board: [0x1d4d3b, .1, .55],
+    };
+    const byPart = new Map();
+    const assign = (finish, ids) => ids.forEach(id => byPart.set(id, finish));
+    assign('black', [2, 118, 153, 154, 155, 179]);
+    assign('aluminum', [128, 150, 151, 152, 177, 199, 200, 202, 203]);
+    assign('graphite', [140, 176, 178]);
+    assign('steel', [201]);
+    assign('board', [110, 144, 175, 181]);
+    const materials = new Map();
+    for (const stage of new Set(rig.stages.values())) {
+      stage.traverse(object => {
+        if (!object.isMesh) return;
+        let finish;
+        for (let part = object; part !== stage && !finish; part = part.parent) {
+          finish = byPart.get(gltf.parser.associations.get(part)?.nodes);
+        }
+        if (!finish) return;
+        if (!materials.has(finish)) {
+          const [color, metalness, roughness] = finishes[finish];
+          const material = object.material.clone();
+          material.name = `ISR internal ${finish}`;
+          material.color.set(color);
+          Object.assign(material, { metalness, roughness });
+          materials.set(finish, material);
+        }
+        object.material = materials.get(finish);
+      });
+    }
+  }
+
   async function addLensFinishes(loader, gltf, rig, environment, studio, Vector3) {
     const insert = await createOpticalInsert(loader);
     const [glass] = insert.children;
@@ -331,17 +388,17 @@
 
     // Display glass for apertures whose CAD assemblies use simplified solids.
     const inserts = [
-      { center: lenses.tele.aperture, radius: .008, curvature: 1.10, shade: 0x111519, tint: 0xaebdca, silverCoating: .92 },
-      { center: [.0135, -.0165, .0792], radius: .0087, curvature: .68, shade: 0x181615, tint: 0xb49b89 },
-      { center: [.0135, -.0527, .052], radius: .0107, curvature: 1.23, shade: 0x111519, tint: 0x849db2, film: [0x318bc4, 0x9364cc, .66] },
-      { center: [.0483, -.0494, .0625], radius: .0088, curvature: .87, shade: 0x111718, tint: 0x97aca2 },
+      { center: lenses.tele.aperture, radius: .008, curvature: 1.10, shade: 0x111519, tint: 0xaebdca, silverCoating: .92, camera: 153 },
+      { center: [.0135, -.0165, .0792], radius: .0087, curvature: .68, shade: 0x181615, tint: 0xb49b89, camera: 154 },
+      { center: [.0135, -.0527, .052], radius: .0107, curvature: 1.23, shade: 0x111519, tint: 0x849db2, film: [0x318bc4, 0x9364cc, .66], camera: 155 },
+      { center: [.0483, -.0494, .0625], radius: .0088, curvature: .87, shade: 0x111718, tint: 0x97aca2, camera: 179 },
     ];
-    for (const { center, radius, curvature, shade, tint, film, silverCoating } of inserts) {
+    for (const { center, radius, curvature, shade, tint, film, silverCoating, camera } of inserts) {
       const optic = insert.clone();
       optic.children[0].material = finishGlass(glass.material, shade, tint, studio, { film, silverCoating });
       optic.position.set(...center).sub(rig.pivot);
       optic.scale.set(radius, radius, radius * curvature);
-      rig.tiltJoint.add(optic);
+      rig.stages.get(camera).add(optic);
     }
 
     const cover = glass.clone();
@@ -364,7 +421,7 @@
     coverRetainer.quaternion.copy(cover.quaternion);
     coverRetainer.scale.copy(cover.scale).multiplyScalar(.90);
     coverRetainer.translateZ(-.0015);
-    rig.tiltJoint.add(cover, coverRetainer);
+    rig.stages.get(149).add(cover, coverRetainer);
   }
 
   function prepareRig(gltf, assembly, scene, Group, Vector3) {
@@ -383,17 +440,34 @@
     scene.add(panJoint);
     panJoint.attach(assembly);
     panJoint.add(tiltJoint);
-    for (const id of tiltParts) tiltJoint.attach(parts.get(id));
-    return { assembly: panJoint, panJoint, tiltJoint, pivot };
+    // Each stage is a group at its joint, so lens glass travels with the part that holds it.
+    const stages = new Map();
+    for (const { nodes, offset, start, end } of movement) {
+      const stage = new Group();
+      const onTilt = tiltParts.includes(nodes[0]);
+      (onTilt ? tiltJoint : panJoint).add(stage);
+      for (const id of nodes) {
+        if (!parts.has(id)) throw new Error('Incomplete ISR explosion layout.');
+        stage.attach(parts.get(id));
+        stages.set(id, stage);
+      }
+      stage.userData.step = { delta: new Vector3(...offset).multiplyScalar(.001), start, end };
+    }
+    return { assembly: panJoint, panJoint, tiltJoint, pivot, stages };
   }
 
   function runViewer(renderer, scene, camera, rig, glow, Vector3) {
     const { assembly, panJoint, tiltJoint, pivot } = rig;
+    const stages = [...new Set(rig.stages.values())];
     const corners = [];
+    const cornerStages = [];
     const min = new Vector3(Infinity, Infinity, Infinity);
     const max = new Vector3(-Infinity, -Infinity, -Infinity);
     assembly.updateWorldMatrix(true, true);
-    assembly.traverseVisible(object => {
+    const collectCorners = (object, stage) => {
+      if (!object.visible) return;
+      if (object.userData.step) stage = object;
+      for (const child of object.children) collectCorners(child, stage);
       if (!object.isMesh) return;
       object.geometry.computeBoundingBox();
       const bounds = object.geometry.boundingBox;
@@ -404,10 +478,12 @@
             min.min(corner);
             max.max(corner);
             corners.push(corner);
+            cornerStages.push(stage);
           }
         }
       }
-    });
+    };
+    collectCorners(assembly, null);
     if (!corners.length) throw new Error('ISR assembly has no visible geometry.');
     const aimRadius = Math.sqrt(corners.reduce((largest, corner) => Math.max(largest, corner.distanceToSquared(pivot)), 0));
     const center = min.clone().lerp(max, .5);
@@ -429,6 +505,16 @@
     let tiltTarget = 0;
     let aimFrame = 0;
     let lastAimTime = 0;
+    let progress = 0;
+
+    const smooth = value => value * value * (3 - 2 * value);
+
+    function applyPose() {
+      for (const stage of stages) {
+        const { delta, start, end } = stage.userData.step;
+        stage.position.copy(delta).multiplyScalar(smooth(Math.max(0, Math.min(1, (progress - start) / (end - start)))));
+      }
+    }
 
     function render() {
       const yaw = azimuth * radians;
@@ -436,25 +522,40 @@
       const horizontal = Math.cos(pitch);
       right.set(Math.cos(yaw), 0, -Math.sin(yaw));
       camera.up.set(-Math.sin(yaw) * Math.sin(pitch), horizontal, -Math.cos(yaw) * Math.sin(pitch));
+      const spread = smooth(progress);
       target.copy(mode === 'aim' ? pivot : center);
+      if (mode === 'aim' && spread) target.lerp(center, spread);
       if (inspectedLens) target.lerp(offset.set(...lenses[inspectedLens].aperture), .24);
-      offset.copy(target).sub(center);
-      camera.position.set(Math.sin(yaw) * horizontal, Math.sin(pitch), Math.cos(yaw) * horizontal).add(target);
-      camera.lookAt(target);
 
-      if (mode === 'aim') {
-        camera.top = .96 * aimRadius * Math.max(1, 1 / aspect);
+      const aimTop = .96 * aimRadius * Math.max(1, 1 / aspect);
+      if (mode === 'aim' && !spread) {
+        camera.top = aimTop;
       } else {
-        let halfWidth = 0;
-        let halfHeight = 0;
+        // Fit the parts where they are now, and center the view on them as they separate.
+        let left = Infinity;
+        let rightEdge = -Infinity;
+        let bottom = Infinity;
+        let top = -Infinity;
+        for (const [index, corner] of corners.entries()) {
+          const shift = cornerStages[index]?.position;
+          const x = corner.dot(right) + (shift ? shift.dot(right) : 0);
+          const y = corner.dot(camera.up) + (shift ? shift.dot(camera.up) : 0);
+          left = Math.min(left, x);
+          rightEdge = Math.max(rightEdge, x);
+          bottom = Math.min(bottom, y);
+          top = Math.max(top, y);
+        }
+        target.addScaledVector(right, (left + rightEdge) / 2 * spread).addScaledVector(camera.up, (bottom + top) / 2 * spread);
+        offset.copy(target).sub(center);
         const shiftX = offset.dot(right);
         const shiftY = offset.dot(camera.up);
-        for (const corner of corners) {
-          halfWidth = Math.max(halfWidth, Math.abs(corner.dot(right) - shiftX));
-          halfHeight = Math.max(halfHeight, Math.abs(corner.dot(camera.up) - shiftY));
-        }
+        const halfWidth = Math.max(rightEdge - shiftX, shiftX - left);
+        const halfHeight = Math.max(top - shiftY, shiftY - bottom);
         camera.top = (inspectedLens ? 1.05 : 1.11) * Math.max(halfHeight, halfWidth / aspect);
+        if (mode === 'aim') camera.top = Math.max(aimTop, camera.top);
       }
+      camera.position.set(Math.sin(yaw) * horizontal, Math.sin(pitch), Math.cos(yaw) * horizontal).add(target);
+      camera.lookAt(target);
       camera.bottom = -camera.top;
       camera.right = camera.top * aspect;
       camera.left = -camera.right;
@@ -484,22 +585,33 @@
       viewer.classList.remove('dragging');
       cancelAnimationFrame(aimFrame);
       aimFrame = 0;
-      pan = panTarget = tilt = tiltTarget = 0;
-      panJoint.rotation.y = tiltJoint.rotation.x = 0;
       reticle.hidden = true;
       mode = nextMode;
+      const exploding = mode === 'explode';
+      tiltTarget = 0;
+      if (exploding) panTarget = nearestTurn(0, pan);
+      else {
+        pan = panTarget = tilt = 0;
+        panJoint.rotation.y = tiltJoint.rotation.x = 0;
+      }
       const aiming = mode === 'aim';
       viewer.classList.toggle('aim', aiming);
       for (const button of modeButtons) button.setAttribute('aria-pressed', String(button.dataset.mode === mode));
       instructions.textContent = aiming
         ? touch ? 'Tap the model to aim the camera. Tap near an edge to reach its limits.' : 'Move your pointer or tap to aim. Use the arrow keys to move or Home to center.'
+        : exploding ? touch ? 'Drag to orbit the separated parts. Select Exploded View again to reassemble.' : 'Drag or use the arrow keys to rotate the exploded assembly. Select Exploded View again to reassemble.'
         : touch ? 'Tap a lens icon to inspect it. Drag to rotate the model.' : 'Choose a lens icon to inspect it. Drag or use the arrow keys to rotate. Press Home for the isometric view.';
+      if (exploding || progress) queueAim();
+    }
+
+    function modeLabel() {
+      return mode === 'aim' ? aimLabel : mode === 'explode' ? 'EXPLODED VIEW' : 'MODEL ORBIT';
     }
 
     function chooseView(view) {
       inspectedLens = null;
       [azimuth, elevation] = views[view];
-      report(mode === 'aim' ? aimLabel : 'MODEL ORBIT');
+      report(modeLabel());
       render();
     }
 
@@ -507,14 +619,23 @@
       const elapsed = Math.max(0, Math.min(now - lastAimTime, 40));
       const ease = reducedMotion.matches ? 1 : 1 - Math.exp(-elapsed / 95);
       lastAimTime = now;
-      pan += (panTarget - pan) * ease;
-      tilt += (tiltTarget - tilt) * ease;
-      if (Math.abs(panTarget - pan) < .05) pan = panTarget;
-      if (Math.abs(tiltTarget - tilt) < .05) tilt = tiltTarget;
+      // Hold the joints at center until the parts are back together.
+      if (!progress) {
+        pan += (panTarget - pan) * ease;
+        tilt += (tiltTarget - tilt) * ease;
+        if (Math.abs(panTarget - pan) < .05) pan = panTarget;
+        if (Math.abs(tiltTarget - tilt) < .05) tilt = tiltTarget;
+      }
+      const goal = Number(mode === 'explode');
+      if (progress !== goal && (!goal || (pan === panTarget && tilt === tiltTarget))) {
+        const travel = elapsed / 2300;
+        progress = reducedMotion.matches ? goal : Math.max(0, Math.min(1, progress + (goal ? travel : -travel)));
+        applyPose();
+      }
       panJoint.rotation.y = pan * radians;
       tiltJoint.rotation.x = -tilt * radians;
       render();
-      aimFrame = pan === panTarget && tilt === tiltTarget ? 0 : requestAnimationFrame(drawAim);
+      aimFrame = progress === goal && pan === panTarget && tilt === tiltTarget ? 0 : requestAnimationFrame(drawAim);
     }
 
     function queueAim() {
@@ -554,7 +675,7 @@
     function rotate(dx, dy) {
       azimuth = (azimuth + dx) % 360;
       elevation = Math.max(-90, Math.min(90, elevation + dy));
-      report('MODEL ORBIT');
+      report(modeLabel());
       render();
     }
 
@@ -588,6 +709,10 @@
         centerAim();
         return;
       }
+      if (mode === 'explode') {
+        render();
+        return;
+      }
       inspectedLens = key;
       azimuth = key === 'ct13' ? 12 : -12;
       elevation = 7;
@@ -596,11 +721,18 @@
     };
     for (const button of modeButtons) button.addEventListener('click', () => {
       clearThumbnail();
-      setMode(button.dataset.mode);
-      chooseView('isometric');
+      const nextMode = button.dataset.mode;
+      const wasExploded = mode === 'explode';
+      setMode(nextMode === 'explode' && wasExploded ? 'orbit' : nextMode);
+      // Keep the visitor's angle while the parts separate and come back together.
+      if (nextMode === 'explode' || (nextMode === 'orbit' && wasExploded)) {
+        inspectedLens = null;
+        report(modeLabel());
+        render();
+      } else chooseView('isometric');
     });
     viewer.addEventListener('pointerdown', event => {
-      if (mode !== 'orbit' || !event.isPrimary || event.button !== 0 || event.target.closest('button')) return;
+      if (mode === 'aim' || !event.isPrimary || event.button !== 0 || event.target.closest('button')) return;
       drag = { id: event.pointerId, x: event.clientX, y: event.clientY };
       viewer.setPointerCapture(event.pointerId);
       viewer.classList.add('dragging');
@@ -700,10 +832,11 @@
     const rig = prepareRig(gltf, assembly, scene, Group, Vector3);
     const studio = GimbalStudio.lightGimbal(renderer, scene, rig.pivot);
     applyHousingFinishes(gltf, scene.environment);
+    applyInternalFinishes(gltf, rig);
     await addLensFinishes(loader, gltf, rig, scene.environment, studio, Vector3);
     GimbalStudio.setGimbalShadows(rig.assembly);
     const glow = await createLensGlow(loader);
-    rig.tiltJoint.add(glow);
+    rig.stages.get(149).add(glow);
     runViewer(renderer, scene, camera, rig, glow, Vector3);
     viewer.classList.add('ready');
   }

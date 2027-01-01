@@ -1,0 +1,316 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="RotorConfig checks a drone build from its part specifications before anything is bought or wired.">
+  <meta name="theme-color" content="#080808">
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
+  <title>RotorConfig — IM</title>
+  <link rel="stylesheet" href="assets/gimbal-views.css">
+  <style>
+    :root {
+      color-scheme: dark;
+      --black: #080808;
+      --silver: #e8ebf0;
+      --muted: #afb7c4;
+      --blue: #161599;
+      --rule: rgba(232,235,240,.17);
+      --gutter: max(clamp(20px, 5vw, 86px), 50vw - 774px);
+      --mono: ui-monospace, Consolas, monospace;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--black);
+      color: var(--silver);
+      font: 16px/1.6 Inter, "Helvetica Neue", Arial, sans-serif;
+    }
+    h1, h2, p, dl, dd { margin: 0; }
+    a { color: inherit; text-underline-offset: .25em; }
+    a:focus-visible { outline: 2px solid var(--silver); outline-offset: 4px; }
+    .header {
+      display: flex;
+      min-height: 78px;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px 18px;
+      flex-wrap: wrap;
+      padding: 10px var(--gutter);
+      border-bottom: 1px solid var(--rule);
+    }
+    .header a { display: inline-flex; align-items: center; min-height: 44px; text-decoration: none; }
+    .brand { font-size: 21px; font-weight: 780; letter-spacing: -.06em; }
+    .back { font: 13px/1.4 var(--mono); letter-spacing: .08em; }
+    .project {
+      padding: clamp(28px, 5vw, 60px) var(--gutter) 70px;
+    }
+    .intro {
+      display: flex;
+      align-items: end;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px 24px;
+      margin-bottom: 22px;
+    }
+    h1 { font-size: clamp(48px, 10vw, 108px); line-height: .9; letter-spacing: -.085em; }
+    .subtitle { color: var(--muted); font-size: clamp(16px, 2vw, 22px); }
+    .intro { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: flex-start; gap: 8px clamp(18px, 2.4vw, 36px); }
+    .next { margin-top: clamp(40px, 6vw, 80px); border-top: 1px solid var(--rule); }
+    .next a { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 6px 28px; padding-top: 28px; text-decoration: none; }
+    .next-name { align-self: end; font-size: clamp(30px, 4vw, 56px); font-weight: 760; line-height: 1; letter-spacing: -.04em; }
+    .next-desc { grid-row: 2; align-self: start; color: var(--muted); font-size: 16px; }
+    .next img { grid-column: 2; grid-row: 1 / 3; display: block; width: clamp(112px, 16vw, 220px); height: auto; background: #242732; }
+    .next a:hover .next-name { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: .14em; }
+    h1 { padding-bottom: .1em; }
+    .overview { margin-top: 0; padding-top: 0; border-top: 0; }
+    .open-site { display: inline-flex; align-items: center; gap: 12px; min-height: 48px; margin-top: 20px; padding: 10px 20px; background: var(--silver); color: var(--blue); font: 700 14px/1.4 var(--mono); letter-spacing: .06em; text-decoration: none; }
+    .open-site:hover { background: #fff; }
+    h3 { margin: 0; }
+    .block { margin-top: clamp(40px, 6vw, 80px); padding-top: clamp(28px, 4vw, 56px); border-top: 1px solid var(--rule); }
+    .block--joined { padding-top: 0; border-top: 0; }
+    .block h2 { margin-bottom: clamp(20px, 2.4vw, 32px); font-size: clamp(24px, 2.6vw, 36px); line-height: 1.15; letter-spacing: -.04em; text-wrap: balance; }
+    .block h3, .steps h3 { font-size: 18px; line-height: 1.35; letter-spacing: -.01em; }
+    .block p, .steps p { color: var(--muted); font-size: 16px; text-wrap: pretty; }
+    .block .lead { max-width: 60ch; font-size: clamp(16px, 1.3vw, 18px); }
+    .block .note { margin-top: 18px; font-size: 15px; }
+    .checks { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: clamp(22px, 4vw, 56px); }
+    .checks div { padding: 14px 0; border-top: 1px solid var(--rule); }
+    .checks dt { font-size: 18px; font-weight: 700; line-height: 1.35; }
+    .checks dd { margin-top: 4px; color: var(--muted); }
+    .cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px clamp(16px, 2vw, 28px); margin: 0; padding: 0; list-style: none; }
+    .cards img { display: block; width: 100%; height: auto; margin-bottom: 14px; background: #24232f; }
+    .cards p { margin-top: 2px; }
+    .notes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px clamp(22px, 4vw, 56px); }
+    .notes h3 { margin-bottom: 8px; }
+    .pages { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(10px, 1.4vw, 20px); }
+    .list { margin: 0; padding-left: 1.2em; color: var(--muted); font-size: clamp(16px, 1.3vw, 18px); }
+    .list li + li { margin-top: 6px; }
+    .detail--top { align-items: start; }
+    .steps { display: grid; gap: 18px; margin: 0; padding: 0; list-style: none; }
+    @media (max-width: 760px) { .checks, .notes { grid-template-columns: minmax(0, 1fr); } .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 26px 16px; } .cards p { font-size: 15px; } }
+    @media (max-width: 620px) { .header { min-height: 62px; } }
+  </style>
+  <link rel="stylesheet" href="../assets/language.css">
+</head>
+<body>
+  <header class="header">
+    <a class="brand" href="../index.html">IM</a>
+    <a class="back" href="../index.html#software">← SELECTED WORK</a>
+    <button type="button" class="lang-switch" id="langSwitch" hidden>中文</button>
+  </header>
+  <main class="project">
+    <header class="intro">
+      <h1>RotorConfig</h1>
+      <p class="subtitle">Interactive drone build website</p>
+    </header>
+    <section class="detail overview">
+      <img class="screen" decoding="async" src="assets/rotorconfig-build.webp" width="1920" height="1200" alt="RotorConfig screen with a 3D drone, part settings and performance estimates.">
+      <div class="detail-copy">
+        <div>
+          <h2>Why I made it</h2>
+          <p>I wanted to build my own drone, but had no experience or background in it. The parts are expensive, and a wrong connection can easily burn them out. So I made a website to simulate the build first.</p>
+          <a class="open-site" href="https://ivan1101-kuang.github.io/RotorConfig/" target="_blank" rel="noopener"><span>OPEN THE WEBSITE</span> <span aria-hidden="true">↗</span></a>
+        </div>
+      </div>
+    </section>
+    <dl class="project-facts">
+      <div>
+        <dt>My role</dt>
+        <dd>Concept, feature planning, design direction and testing; first drone models in SolidWorks</dd>
+      </div>
+      <div>
+        <dt>Made with</dt>
+        <dd>AI collaboration: started with Gemini, completed with Claude and Codex</dd>
+      </div>
+    </dl>
+    <section class="detail">
+      <figure>
+        <img src="assets/rotorconfig-check.webp" width="1920" height="1200" loading="lazy" decoding="async" alt="RotorConfig showing five failed checks, with the affected drone parts marked in red.">
+        <figcaption>The same drone with a 6S battery: five checks fail</figcaption>
+      </figure>
+      <div class="detail-copy">
+        <div>
+          <h2>Find problems before buying</h2>
+          <p>Enter the part specifications and RotorConfig checks whether they work together. It marks risky parts in red and explains what to change.</p>
+        </div>
+      </div>
+    </section>
+    <section class="block">
+      <h2>Seven checks for every build</h2>
+      <dl class="checks">
+        <div><dt>Battery voltage sag</dt><dd>How far the voltage drops under load</dd></div>
+        <div><dt>Motor speed</dt><dd>Whether the blade tips would spin too fast</dd></div>
+        <div><dt>Propeller and KV match</dt><dd>Whether the propeller overloads the motor</dd></div>
+        <div><dt>ESC capacity</dt><dd>Whether the speed controller can carry the motor current</dd></div>
+        <div><dt>Flight controller voltage</dt><dd>Whether the battery exceeds the controller’s limit</dd></div>
+        <div><dt>Battery discharge</dt><dd>Whether the battery can supply every motor at once</dd></div>
+        <div><dt>Thrust-to-weight ratio</dt><dd>Whether the drone has enough thrust for its weight</dd></div>
+      </dl>
+      <p class="note">Propeller clearance is checked separately, using the frame dimensions.</p>
+    </section>
+    <section class="block">
+      <h2>Six drones to start from</h2>
+      <ul class="cards">
+        <li>
+          <img src="assets/rotorconfig-freestyle4s.webp" width="900" height="630" loading="lazy" decoding="async" alt="5-inch Freestyle drone with an orange camera mount.">
+          <h3>5” Freestyle</h3>
+          <p>All-round build with an adjustable arm length</p>
+        </li>
+        <li>
+          <img src="assets/rotorconfig-race6s.webp" width="900" height="630" loading="lazy" decoding="async" alt="5-inch Race drone with yellow-green parts.">
+          <h3>5” Race</h3>
+          <p>Stretched X frame with a low body</p>
+        </li>
+        <li>
+          <img src="assets/rotorconfig-cine7s.webp" width="900" height="630" loading="lazy" decoding="async" alt="7-inch Long Range drone with a blue camera mount.">
+          <h3>7” Long Range</h3>
+          <p>Front and rear arms of different lengths, with GPS</p>
+        </li>
+        <li>
+          <img src="assets/rotorconfig-tiny35.webp" width="900" height="630" loading="lazy" decoding="async" alt="3.5-inch Tiny drone with pink parts.">
+          <h3>3.5” Tiny</h3>
+          <p>One-piece base plate for small spaces</p>
+        </li>
+        <li>
+          <img src="assets/rotorconfig-hexa10.webp" width="900" height="630" loading="lazy" decoding="async" alt="10-inch hexacopter with purple parts and a gimbal camera.">
+          <h3>10” Hexacopter</h3>
+          <p>Mission drone with a gimbal camera and retractable legs</p>
+        </li>
+        <li>
+          <img src="assets/rotorconfig-hexa15.webp" width="900" height="630" loading="lazy" decoding="async" alt="15-inch hexacopter with a large battery and a gimbal camera.">
+          <h3>15” Hexacopter</h3>
+          <p>Larger mission drone on a 12S battery</p>
+        </li>
+      </ul>
+    </section>
+    <section class="block">
+      <h2>How the estimates work</h2>
+      <div class="notes">
+        <div>
+          <h3>Checked against bench tests</h3>
+          <p>Quadcopter thrust and current are calibrated with three published full-throttle motor tests. The model matches them to within 4%.</p>
+        </div>
+        <div>
+          <h3>Real parts</h3>
+          <p>Users can choose from 16 real motors. Each one changes the calculation and the 3D model, including its size and mounting holes.</p>
+        </div>
+        <div>
+          <h3>Save and compare</h3>
+          <p>Each drone keeps its own settings. Builds can be saved and compared with each other.</p>
+        </div>
+      </div>
+    </section>
+    <section class="detail">
+      <figure>
+        <div class="pages">
+          <img src="assets/rotorconfig-manual-1.jpg" width="1190" height="1684" loading="lazy" decoding="async" alt="First page of the PDF manual, with two drone views and the parts list.">
+          <img src="assets/rotorconfig-manual-2.jpg" width="1190" height="1684" loading="lazy" decoding="async" alt="Second page of the PDF manual, with performance estimates and seven build checks.">
+        </div>
+        <figcaption>The PDF made for the 5” Freestyle build</figcaption>
+      </figure>
+      <div class="detail-copy">
+        <div>
+          <h2>Take the build with you as a PDF</h2>
+          <p>One click turns the current settings into a two-page build manual, ready to use when buying parts or assembling the drone.</p>
+        </div>
+        <div>
+          <h2>What the manual includes</h2>
+          <ul class="list">
+            <li>A close-up and a top view of the current build</li>
+            <li>Frame size, propellers, motors and battery</li>
+            <li>Estimated current, thrust and flight time</li>
+            <li>The result of all seven checks</li>
+            <li>Reminders to go through before assembly</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+    <section class="detail">
+      <figure>
+        <img src="assets/rotorconfig-flight.webp" width="1920" height="1200" loading="lazy" decoding="async" alt="RotorConfig test flight through a course of rings.">
+        <figcaption>Test flight in the browser</figcaption>
+      </figure>
+      <div class="detail-copy">
+        <div>
+          <h2>Fly the build</h2>
+          <p>The test flight uses the estimated thrust, voltage drop and power use of the chosen parts, so each build flies differently.</p>
+        </div>
+        <div>
+          <h2>Beginner or manual</h2>
+          <p>Beginner mode keeps the drone level and holds its height. Manual mode leaves tilt and throttle to the pilot. Both work with a keyboard or on-screen sticks.</p>
+        </div>
+      </div>
+    </section>
+    <section class="block block--joined">
+      <h2>Six ways to fly</h2>
+      <ul class="cards">
+        <li>
+          <img src="assets/rotorconfig-field-race.webp" width="720" height="450" loading="lazy" decoding="async" alt="">
+          <h3>Ring time trial</h3>
+          <p>Fly through 12 rings in order</p>
+        </li>
+        <li>
+          <img src="assets/rotorconfig-field-trick.webp" width="720" height="450" loading="lazy" decoding="async" alt="">
+          <h3>Trick challenge</h3>
+          <p>Link flips and gaps in 90 seconds</p>
+        </li>
+        <li>
+          <img src="assets/rotorconfig-field-far.webp" width="720" height="450" loading="lazy" decoding="async" alt="">
+          <h3>Long delivery</h3>
+          <p>Land at a distant station, then fly back</p>
+        </li>
+        <li>
+          <img src="assets/rotorconfig-field-indoor.webp" width="720" height="450" loading="lazy" decoding="async" alt="">
+          <h3>Indoor run</h3>
+          <p>Thread through three rooms without GPS</p>
+        </li>
+        <li>
+          <img src="assets/rotorconfig-field-paint.webp" width="720" height="450" loading="lazy" decoding="async" alt="">
+          <h3>Paint the floor</h3>
+          <p>Fly low to colour the ground in 60 seconds</p>
+        </li>
+        <li>
+          <img src="assets/rotorconfig-field-free.webp" width="720" height="450" loading="lazy" decoding="async" alt="">
+          <h3>Free flight</h3>
+          <p>Explore an open world by day, dusk or night</p>
+        </li>
+      </ul>
+    </section>
+    <section class="detail detail--top">
+      <figure>
+        <img src="assets/rotorconfig-early.webp" width="1920" height="1200" loading="lazy" decoding="async" alt="An earlier RotorConfig screen with a dark blue layout and a simpler drone.">
+        <figcaption>Saved version from 24 December 2026, before the redesign</figcaption>
+      </figure>
+      <div class="detail-copy">
+        <div>
+          <h2>How it developed</h2>
+          <ol class="steps">
+          <li><h3>October 2026</h3><p>Chose a bold look for drone hobbyists and replaced the unrealistic drone with models I built in SolidWorks.</p></li>
+          <li><h3>November 2026</h3><p>Made the controls more direct and reworked the lighting and materials through repeated versions.</p></li>
+          <li><h3>25–26 December</h3><p>Rebuilt the four drones to look like real self-built ones, then added real motors.</p></li>
+          <li><h3>27–28 December</h3><p>Added the test flight, because people who finish a build will want to fly it.</p></li>
+          <li><h3>29–31 December</h3><p>Added two hexacopters for mission use, with support for batteries up to 12S.</p></li>
+          </ol>
+        </div>
+      </div>
+    </section>
+    <section class="block">
+      <h2>What it cannot prove</h2>
+      <p class="lead">The results are estimates based on part specifications. They have not been verified on a real drone, and wiring still needs to be checked by hand.</p>
+    </section>
+    <nav class="next" aria-label="Next project">
+      <a href="ktg1.html">
+        <span class="next-name">Next: KTG</span>
+        <span class="next-desc">Two-axis thermal imaging gimbal</span>
+        <img src="assets/ktg1-view-isometric.webp" width="240" height="180" loading="lazy" alt="">
+      </a>
+    </nav>
+    <footer class="page-contact">
+      <span>Contact</span>
+      <a href="mailto:kuang552688@gmail.com">kuang552688@gmail.com</a>
+    </footer>
+  </main>
+  <script src="../assets/language.js"></script>
+</body>
+</html>

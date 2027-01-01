@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Aim the ISR gimbal with your pointer, orbit its 3D model, and compare four lens illustrations.">
+  <meta name="description" content="Aim the ISR gimbal with your pointer, orbit its 3D model, open the exploded view, and compare four lens illustrations.">
   <meta name="theme-color" content="#080808">
   <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
   <title>ISR — IM</title>
@@ -217,6 +217,7 @@
           <div role="group" aria-label="Interaction mode">
             <button type="button" data-mode="aim" aria-pressed="true" aria-controls="isr-viewer">AIM CAMERA</button>
             <button type="button" data-mode="orbit" aria-pressed="false" aria-controls="isr-viewer">ORBIT MODEL</button>
+            <button type="button" data-mode="explode" aria-pressed="false" aria-controls="isr-viewer">EXPLODED VIEW</button>
           </div>
         </div>
         <div class="viewer-layout">
@@ -289,8 +290,7 @@
     </dl>
     <section class="detail">
       <figure>
-        <img src="assets/isr-closeup.webp" width="1600" height="1120" loading="lazy" decoding="async" alt="Close-up of three coated lenses in the ISR housing.">
-        <figcaption>Rendered close-up</figcaption>
+        <div class="tiles tiles--isr"><img src="assets/isr-tiles.webp" width="1600" height="1120" loading="lazy" decoding="async" alt="ISR from the front left, showing the five lenses in its spherical housing."></div>
       </figure>
       <div class="detail-copy">
         <div>
@@ -298,16 +298,16 @@
           <p>ISR is a multi-role spherical gimbal that switches between its lenses and thermal imager to suit each mission. It can be mounted on drones and uncrewed boats for tracking and reconnaissance.</p>
         </div>
         <div>
-          <h2>Four lenses, one housing</h2>
-          <p>The ISR housing holds a telephoto lens, a thermal lens and two CT11 lenses, at 35 mm and 13.4 mm.</p>
+          <h2>Five lenses, one housing</h2>
+          <p>The ISR housing holds five lenses, including a telephoto lens, a thermal lens and two CT11 lenses, at 35 mm and 13.4 mm.</p>
         </div>
       </div>
     </section>
     <nav class="next" aria-label="Next project">
-      <a href="ktg1.html">
-        <span class="next-name">Next: KTG</span>
-        <span class="next-desc">Two-axis thermal imaging gimbal</span>
-        <img src="assets/ktg1-view-isometric.webp" width="240" height="180" loading="lazy" alt="">
+      <a href="rotorconfig.html">
+        <span class="next-name">Next: RotorConfig</span>
+        <span class="next-desc">Interactive drone build website</span>
+        <img src="assets/rotorconfig-build.webp" width="1920" height="1200" loading="lazy" alt="">
       </a>
     </nav>
     <footer class="page-contact">
