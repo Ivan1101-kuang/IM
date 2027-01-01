@@ -3,7 +3,7 @@ const isrLensScene = (() => {
 
   const photo = new Image();
   const thermalPhoto = new Image();
-  photo.src = 'assets/isr-kingfisher.jpg';
+  photo.src = 'assets/isr-kingfisher.webp';
   thermalPhoto.src = 'assets/isr-kingfisher-thermal.webp';
   const loaded = Promise.all([photo.decode(), thermalPhoto.decode()]);
 

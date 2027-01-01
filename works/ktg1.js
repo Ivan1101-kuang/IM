@@ -12,6 +12,8 @@
   const angles = viewer.querySelector('.angles');
   const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
   const degrees = Math.PI / 180;
+  // Touch screens have no pointer to follow and no arrow keys, so they get their own wording.
+  const touch = matchMedia('(hover: none) and (pointer: coarse)').matches;
   const panLimit = 75;
   const tiltLimit = 35;
   const upperBoard = 'Zaxis v2_0-1';
@@ -183,7 +185,7 @@
 
   function beginInteraction(renderer, scene, perspective, orthographic, rig) {
     const modeButtons = controls.querySelectorAll('[data-mode]');
-    const aimInstructions = instructions.textContent;
+    const aimInstructions = touch ? 'Tap the model to aim the camera. Tap near an edge to reach its limits.' : instructions.textContent;
     const axisKeys = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, 1], ArrowDown: [0, -1] };
     const views = { isometric: [45, Math.atan(1 / Math.sqrt(2)) / degrees], top: [0, 90], front: [0, 0], right: [90, 0] };
     let mode = 'aim';
@@ -324,12 +326,12 @@
     function updateInstructions() {
       if (exploded) {
         status.textContent = 'EXPLODED VIEW';
-        instructions.textContent = 'Drag or use the arrow keys to rotate the exploded assembly. Select Exploded View again to reassemble.';
+        instructions.textContent = touch ? 'Drag to orbit the separated parts. Select Exploded View again to reassemble.' : 'Drag or use the arrow keys to rotate the exploded assembly. Select Exploded View again to reassemble.';
       } else if (mode === 'orbit') {
         status.textContent = 'MODEL ORBIT';
-        instructions.textContent = 'Drag to rotate the model view. Use the arrow keys to orbit or Home for the front view.';
+        instructions.textContent = touch ? 'Drag to rotate the model.' : 'Drag to rotate the model view. Use the arrow keys to orbit or Home for the front view.';
       } else {
-        status.textContent = 'POINTER TRACKING';
+        status.textContent = touch ? 'TAP TO AIM' : 'POINTER TRACKING';
         instructions.textContent = aimInstructions;
       }
     }

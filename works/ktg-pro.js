@@ -9,7 +9,9 @@
   const angles = document.getElementById('ktg-pro-angles');
   const panReadout = document.getElementById('ktg-pro-pan');
   const tiltReadout = document.getElementById('ktg-pro-tilt');
-  const aimInstructions = instructions.textContent;
+  // Touch screens have no pointer to follow and no arrow keys, so they get their own wording.
+  const touch = matchMedia('(hover: none) and (pointer: coarse)').matches;
+  const aimInstructions = touch ? 'Tap the model to aim the camera. Tap near an edge to reach its limits.' : instructions.textContent;
   const radians = Math.PI / 180;
   const panLimit = 75;
   const tiltLimit = 45;
@@ -175,7 +177,9 @@
     }
 
     function report(text) {
-      if (status.textContent !== text) status.textContent = text;
+      if (status.dataset.label === text) return;
+      status.dataset.label = text;
+      status.textContent = text;
     }
 
     function draw(now) {
@@ -205,7 +209,7 @@
       angles.hidden = mode !== 'aim' || progress > 0;
       render();
       if (progress !== goal) report(expanded ? 'Separating assembly' : 'Reassembling');
-      else report(expanded ? 'Exploded view' : mode === 'aim' ? 'Pointer tracking' : 'Model orbit');
+      else report(expanded ? 'Exploded view' : mode === 'aim' ? touch ? 'Tap to aim' : 'Pointer tracking' : 'Model orbit');
       const aimSettled = mode === 'aim' ? pan === panTarget && tilt === tiltTarget : pan === 0 && tilt === 0;
       if (progress !== goal || !aimSettled) {
         frame = requestAnimationFrame(draw);
@@ -235,7 +239,7 @@
       for (const button of modeButtons) button.setAttribute('aria-pressed', String(button.dataset.mode === mode));
       instructions.textContent = mode === 'aim' ? aimInstructions
         : mode === 'explode' ? 'Drag to orbit the separated parts. Select Exploded View again to reassemble.'
-        : 'Drag or use the arrow keys to orbit. Select Exploded View to separate the parts.';
+        : touch ? 'Drag to rotate the model. Select Exploded View to separate the parts.' : 'Drag or use the arrow keys to orbit. Select Exploded View to separate the parts.';
       queueAnimation();
     }
 

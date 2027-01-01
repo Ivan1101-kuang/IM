@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Aim the ISR gimbal with your pointer, orbit its 3D model, and compare four lens illustrations.">
   <meta name="theme-color" content="#080808">
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
   <title>ISR — IM</title>
   <link rel="stylesheet" href="assets/gimbal-views.css">
   <style>
@@ -14,7 +15,7 @@
       --muted: #afb7c4;
       --blue: #161599;
       --rule: rgba(232, 235, 240, .17);
-      --gutter: clamp(18px, 5vw, 76px);
+      --gutter: max(clamp(20px, 5vw, 86px), 50vw - 774px);
       --mono: ui-monospace, Consolas, monospace;
     }
     * { box-sizing: border-box; }
@@ -22,7 +23,7 @@
       margin: 0;
       background: #080808;
       color: var(--silver);
-      font: 15px/1.6 Inter, "Helvetica Neue", Arial, sans-serif;
+      font: 16px/1.6 Inter, "Helvetica Neue", Arial, sans-serif;
     }
     h1, p { margin: 0; }
     a { color: inherit; text-decoration: none; }
@@ -41,10 +42,8 @@
     }
     .header a { display: inline-flex; align-items: center; min-height: 44px; }
     .brand { font-size: 21px; font-weight: 780; letter-spacing: -.06em; }
-    .back { font: 11px/1.4 var(--mono); letter-spacing: .08em; }
+    .back { font: 13px/1.4 var(--mono); letter-spacing: .08em; }
     .project {
-      max-width: 1380px;
-      margin-inline: auto;
       padding: clamp(28px, 5vw, 60px) var(--gutter) 70px;
     }
     .intro { align-items: end; margin-bottom: 22px; }
@@ -59,7 +58,7 @@
       border: 1px solid var(--rule);
       background: transparent;
       color: var(--silver);
-      font: 11px/1.35 var(--mono);
+      font: 13px/1.35 var(--mono);
       cursor: pointer;
     }
     .viewer-toolbar button:hover { border-color: var(--silver); }
@@ -71,7 +70,7 @@
     .instrument { display: grid; grid-template-columns: minmax(0, 2.25fr) minmax(270px, 1fr); gap: clamp(16px, 2vw, 26px); align-items: start; }
     .viewer {
       position: relative;
-      height: clamp(360px, 58vw, 640px);
+      height: clamp(340px, 55vw, 680px);
       overflow: hidden;
       background: #f0f2f8;
       color: var(--blue);
@@ -89,11 +88,11 @@
       left: clamp(10px, 2vw, 24px);
       padding: 3px 6px;
       background: #f0f2f8;
-      font: 11px/1.5 var(--mono);
+      font: 12px/1.5 var(--mono);
       text-transform: uppercase;
       pointer-events: none;
     }
-    .caption { margin-top: 11px; color: var(--muted); font-size: 13px; }
+    .caption { margin-top: 12px; color: var(--muted); font-size: 15px; }
     .aim-reticle {
       position: absolute;
       width: 22px;
@@ -126,9 +125,12 @@
     .lens-picker button {
       display: grid;
       place-items: center;
-      width: clamp(35px, 5vw, 44px);
-      height: 44px;
+      align-content: center;
+      gap: 2px;
+      width: 60px;
+      height: 52px;
       padding: 0;
+      font: 600 12px/1.2 Inter, "Helvetica Neue", Arial, sans-serif;
       border: 1px solid rgba(22, 21, 153, .24);
       border-radius: 4px;
       background: rgba(240, 242, 248, .96);
@@ -149,7 +151,7 @@
       background: transparent;
       color: var(--silver);
       text-align: left;
-      font: 11px/1.4 var(--mono);
+      font: 12px/1.4 var(--mono);
       cursor: pointer;
     }
     .lens-compare[aria-pressed="true"] {
@@ -159,37 +161,55 @@
     }
     .lens-compare:hover { border-color: var(--silver); }
     .lens-copy h3 { margin: 0 0 4px; font-size: 17px; line-height: 1.2; }
-    .lens-copy p, .lens-note { color: var(--muted); font-size: 13px; }
+    .lens-copy p, .lens-note { color: var(--muted); font-size: 15px; line-height: 1.5; }
     .lens-frames { display: grid; grid-template-columns: minmax(0, 1fr); gap: 9px; margin-top: 14px; }
     .lens-frames.compare { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .lens-frames figure { min-width: 0; margin: 0; }
-    .lens-frames canvas { display: block; width: 100%; height: auto; background: #242732; }
-    .lens-frames figcaption { padding-top: 5px; color: var(--silver); font: 10px/1.4 var(--mono); }
+    .lens-frames canvas { display: block; width: 100%; height: auto; background: #f0f2f8; }
+    .lens-frames figcaption { padding-top: 5px; color: var(--silver); font: 12px/1.4 var(--mono); }
     .lens-compare { width: 100%; margin-top: 12px; text-align: center; }
-    .thermal-key { margin-top: 12px; font: 10px/1.4 var(--mono); color: var(--muted); }
+    .thermal-key { margin-top: 12px; font: 12px/1.4 var(--mono); color: var(--muted); }
     .thermal-key:not([hidden]) { display: flex; align-items: center; justify-content: space-between; gap: 9px; }
     .thermal-key span { flex: 1; height: 6px; background: linear-gradient(90deg, #241451, #673394, #bc4278, #f68552, #fff4ab); }
     .lens-note { margin-top: 10px; }
-    .lens-credit { margin-top: 9px; color: var(--muted); font-size: 11px; }
+    .lens-credit { margin-top: 9px; color: var(--muted); font-size: 13px; }
     .lens-credit a { text-decoration: underline; text-underline-offset: 2px; }
     @media (max-width: 850px) {
       .instrument { grid-template-columns: minmax(0, 1fr); }
     }
+    @media (max-width: 370px) { .lens-picker { flex-wrap: wrap; width: 124px; } }
     @media (max-width: 620px) {
       .header { min-height: 62px; }
       .viewer-status { top: auto; bottom: 13px; }
     }
+    .intro { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: flex-start; gap: 8px clamp(18px, 2.4vw, 36px); }
+    .next { margin-top: clamp(40px, 6vw, 80px); border-top: 1px solid var(--rule); }
+    .next a { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 6px 28px; padding-top: 28px; text-decoration: none; }
+    .next-name { align-self: end; font-size: clamp(30px, 4vw, 56px); font-weight: 760; line-height: 1; letter-spacing: -.04em; }
+    .next-desc { grid-row: 2; align-self: start; color: var(--muted); font-size: 16px; }
+    .next img { grid-column: 2; grid-row: 1 / 3; display: block; width: clamp(112px, 16vw, 220px); height: auto; background: #f0f2f8; }
+    .next a:hover .next-name { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: .14em; }
+    /* Laptops: keep the title, controls and the whole 3D viewer on one screen. */
+    @media (min-width: 851px) and (max-height: 1000px) {
+      .header { min-height: 64px; }
+      .project { padding-top: 3.4svh; }
+      .intro { margin-bottom: 16px; }
+      h1 { font-size: clamp(56px, 11svh, 108px); }
+      .viewer { height: clamp(340px, 86svh - 155px, 680px); }
+    }
   </style>
+  <link rel="stylesheet" href="../assets/language.css">
 </head>
 <body>
   <header class="header">
     <a class="brand" href="../index.html">IM</a>
     <a class="back" href="../index.html#work">← SELECTED WORK</a>
+    <button type="button" class="lang-switch" id="langSwitch" hidden>中文</button>
   </header>
   <main class="project">
     <header class="intro">
       <h1>ISR</h1>
-      <p class="subtitle">Gimbal mechanism design</p>
+      <p class="subtitle">Multi-role spherical gimbal</p>
     </header>
     <div class="instrument">
       <div>
@@ -207,15 +227,19 @@
             <div class="lens-picker" role="group" aria-label="Select a lens" hidden>
               <button type="button" data-lens="tele" aria-label="CEO Tele" title="CEO Tele" aria-controls="isr-lenses">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10" cy="10" r="5.5"/><path d="m14 14 5 5M8 10h4m-2-2v4"/></svg>
+                <span>Tele</span>
               </button>
               <button type="button" data-lens="thermal" aria-label="CEO Thermal" title="CEO Thermal" aria-controls="isr-lenses">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M7 19c-1.7-2.2-1.7-4.4 0-7s1.7-4.8 0-7m5 14c-1.7-2.2-1.7-4.4 0-7s1.7-4.8 0-7m5 14c-1.7-2.2-1.7-4.4 0-7s1.7-4.8 0-7"/></svg>
+                <span>Thermal</span>
               </button>
               <button type="button" data-lens="ct35" aria-label="CT11 35 mm, narrower view" title="CT11 35 mm · Narrower view" aria-controls="isr-lenses">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2" opacity=".48"/><rect x="8" y="9" width="8" height="6" rx=".7"/></svg>
+                <span>35 mm</span>
               </button>
               <button type="button" data-lens="ct13" aria-label="CT11 13.4 mm, wider view" title="CT11 13.4 mm · Wider view" aria-controls="isr-lenses">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M11 12H6m2-2-2 2 2 2m5-2h5m-2-2 2 2-2 2"/></svg>
+                <span>13.4 mm</span>
               </button>
             </div>
           </div>
@@ -253,7 +277,45 @@
         <p class="lens-credit">Kingfisher photo by <a href="https://commons.wikimedia.org/wiki/File:Common_kingfisher_on_a_branch_01.jpg">Alexis Lours</a> · <a href="https://creativecommons.org/licenses/by/2.0/">CC BY 2.0</a> · Cropped and recolored for demonstration</p>
       </section>
     </div>
+    <dl class="project-facts">
+      <div>
+        <dt>My role</dt>
+        <dd>Assisted with mechanism design</dd>
+      </div>
+      <div>
+        <dt>Background</dt>
+        <dd>Two-month internship at AVIX Technology Inc., on a project for an overseas client</dd>
+      </div>
+    </dl>
+    <section class="detail">
+      <figure>
+        <img src="assets/isr-closeup.webp" width="1600" height="1120" loading="lazy" decoding="async" alt="Close-up of three coated lenses in the ISR housing.">
+        <figcaption>Rendered close-up</figcaption>
+      </figure>
+      <div class="detail-copy">
+        <div>
+          <h2>One gimbal, different missions</h2>
+          <p>ISR is a multi-role spherical gimbal that switches between its lenses and thermal imager to suit each mission. It can be mounted on drones and uncrewed boats for tracking and reconnaissance.</p>
+        </div>
+        <div>
+          <h2>Four lenses, one housing</h2>
+          <p>The ISR housing holds a telephoto lens, a thermal lens and two CT11 lenses, at 35 mm and 13.4 mm.</p>
+        </div>
+      </div>
+    </section>
+    <nav class="next" aria-label="Next project">
+      <a href="ktg1.html">
+        <span class="next-name">Next: KTG</span>
+        <span class="next-desc">Two-axis thermal imaging gimbal</span>
+        <img src="assets/ktg1-view-isometric.webp" width="240" height="180" loading="lazy" alt="">
+      </a>
+    </nav>
+    <footer class="page-contact">
+      <span>Contact</span>
+      <a href="mailto:kuang552688@gmail.com">kuang552688@gmail.com</a>
+    </footer>
   </main>
+  <script src="../assets/language.js"></script>
   <script defer src="assets/ktg1-renderer.js"></script>
   <script defer src="assets/gimbal-studio.js"></script>
   <script defer src="assets/isr-model-data.js"></script>

@@ -8,6 +8,9 @@
   const reticle = document.getElementById('isr-reticle');
   const radians = Math.PI / 180;
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+  // Touch screens have no pointer to follow and no arrow keys, so they get their own wording.
+  const touch = matchMedia('(hover: none) and (pointer: coarse)').matches;
+  const aimLabel = touch ? 'TAP TO AIM' : 'POINTER TRACKING';
   const halfTurn = 180;
   const tiltLimit = 60;
   const views = { isometric: [-45, Math.atan(1 / Math.sqrt(2)) / radians], top: [0, 90], front: [0, 0], right: [90, 0] };
@@ -63,8 +66,8 @@
       figures[1].hidden = !showingComparison;
       const shown = showingComparison ? ['ct13', 'ct35'] : [current];
       note.textContent = ct11
-        ? 'Illustrative framing from a fixed viewpoint with equal sensor sizes. CT11 sensor type is unconfirmed.'
-        : thermal ? 'Simulated thermal palette applied to a wildlife photograph. No measured temperatures.' : 'Illustrative crop. The CEO Tele focal length is unspecified.';
+        ? 'Illustrative framing from a fixed viewpoint with equal sensor sizes.'
+        : thermal ? 'Simulated thermal palette applied to a wildlife photograph. No measured temperatures.' : 'Illustrative crop.';
       for (const button of buttons) button.setAttribute('aria-pressed', String(button.dataset.lens === current));
 
       const version = ++previewVersion;
@@ -469,7 +472,9 @@
     }
 
     function report(label) {
-      if (status.textContent !== label) status.textContent = label;
+      if (status.dataset.label === label) return;
+      status.dataset.label = label;
+      status.textContent = label;
     }
 
     function setMode(nextMode) {
@@ -487,14 +492,14 @@
       viewer.classList.toggle('aim', aiming);
       for (const button of modeButtons) button.setAttribute('aria-pressed', String(button.dataset.mode === mode));
       instructions.textContent = aiming
-        ? 'Move your pointer or tap to aim. Use the arrow keys to move or Home to center.'
-        : 'Choose a lens icon to inspect it. Drag or use the arrow keys to rotate. Press Home for the isometric view.';
+        ? touch ? 'Tap the model to aim the camera. Tap near an edge to reach its limits.' : 'Move your pointer or tap to aim. Use the arrow keys to move or Home to center.'
+        : touch ? 'Tap a lens icon to inspect it. Drag to rotate the model.' : 'Choose a lens icon to inspect it. Drag or use the arrow keys to rotate. Press Home for the isometric view.';
     }
 
     function chooseView(view) {
       inspectedLens = null;
       [azimuth, elevation] = views[view];
-      report(mode === 'aim' ? 'POINTER TRACKING' : 'MODEL ORBIT');
+      report(mode === 'aim' ? aimLabel : 'MODEL ORBIT');
       render();
     }
 
@@ -648,7 +653,7 @@
     controls.hidden = false;
     instructions.hidden = false;
     setMode('aim');
-    report('POINTER TRACKING');
+    report(aimLabel);
     fit();
     new ResizeObserver(fit).observe(viewer);
   }

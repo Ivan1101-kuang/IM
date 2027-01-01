@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#080808">
   <meta name="description" content="Mindfulness Pad is a classroom prototype using pressure sensing and a haptic cue to make habitual phone pickups more noticeable.">
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
   <title>Mindfulness Pad — IM</title>
   <style>
     :root {
@@ -14,7 +15,7 @@
       --muted: #b5bdc8;
       --blue: #161599;
       --rule: rgba(232, 235, 240, .17);
-      --gutter: clamp(20px, 5vw, 86px);
+      --gutter: max(clamp(20px, 5vw, 86px), 50vw - 774px);
       --mono: ui-monospace, Consolas, monospace;
     }
     * { box-sizing: border-box; }
@@ -26,8 +27,8 @@
       -webkit-font-smoothing: antialiased;
     }
     a { color: inherit; text-decoration: none; }
-    a:focus-visible { outline: 2px solid var(--blue); outline-offset: 4px; }
-    a:hover { color: var(--blue); }
+    a:focus-visible { outline: 2px solid var(--silver); outline-offset: 4px; }
+    a:hover { text-decoration: underline; text-underline-offset: 4px; }
     h1, h2, h3, p, figure, ol { margin: 0; }
     .header {
       display: flex;
@@ -41,11 +42,9 @@
     }
     .header a { display: inline-flex; align-items: center; min-height: 44px; }
     .brand { font-size: 21px; font-weight: 790; letter-spacing: -.06em; }
-    .back, .label { font: 11px/1.4 var(--mono); letter-spacing: .10em; }
-    .label { color: var(--blue); }
+    .back, .label { font: 12px/1.4 var(--mono); letter-spacing: .10em; }
+    .label { color: var(--silver); }
     .case-study {
-      max-width: 1280px;
-      margin-inline: auto;
       padding: clamp(36px, 7vw, 96px) var(--gutter) 80px;
     }
     .intro { display: grid; gap: 18px; margin-bottom: 36px; }
@@ -95,7 +94,7 @@
       display: inline-flex;
       min-height: 44px;
       align-items: center;
-      color: var(--blue);
+      color: var(--silver);
     }
     figcaption a:hover { text-decoration: underline; }
     .topic {
@@ -119,6 +118,7 @@
     }
     .topic > p { max-width: 72ch; }
     .topic > p + p { margin-top: 12px; }
+    .reasoning p, .steps p, .checks p, .technical-layout p { max-width: 68ch; }
     .reasoning, .steps, .checks {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -133,7 +133,7 @@
       border-top: 1px solid var(--rule);
       padding-top: 12px;
     }
-    .steps h3 { color: var(--blue); }
+    .steps h3 { color: var(--silver); }
     .technical-layout {
       display: grid;
       grid-template-columns: minmax(0, 1fr) minmax(0, 1.85fr);
@@ -161,11 +161,13 @@
       }
     }
   </style>
+  <link rel="stylesheet" href="../assets/language.css">
 </head>
 <body>
   <header class="header">
     <a class="brand" href="../index.html">IM</a>
     <a class="back" href="../index.html#research">← SELECTED RESEARCH</a>
+    <button type="button" class="lang-switch" id="langSwitch" hidden>中文</button>
   </header>
   <main class="case-study">
     <header class="intro">
@@ -329,5 +331,6 @@
       <p>Chih-Hsien Kuang and Kao-Hua Liu. <cite>Mindfulness Pad: Designing Pressure Sensing and Haptic Cues for Classroom Problematic Smartphone Use Intervention</cite>. IEEE GCCE 2026, pp. 696–700.</p>
     </section>
   </main>
+  <script src="../assets/language.js"></script>
 </body>
 </html>

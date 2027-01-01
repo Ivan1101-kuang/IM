@@ -41,3 +41,54 @@
   outline: 2px solid var(--silver);
   outline-offset: 2px;
 }
+
+/* Role and background, shown right after the 3D viewer. */
+.project-facts {
+  display: grid;
+  grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
+  gap: 20px clamp(22px, 4vw, 56px);
+  margin: clamp(40px, 6vw, 80px) 0 0;
+  padding-top: 24px;
+  border-top: 1px solid var(--rule);
+}
+
+.project-facts dt { color: var(--muted); font-size: 15px; }
+.project-facts dd { margin: 4px 0 0; font-size: clamp(18px, 1.5vw, 21px); line-height: 1.4; text-wrap: balance; }
+.project-facts + .detail { margin-top: clamp(28px, 4vw, 56px); }
+
+/* Rendered close-up beside the project notes, shared by every gimbal page. */
+.detail {
+  display: grid;
+  grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
+  align-items: center;
+  gap: 28px clamp(22px, 4vw, 56px);
+  margin-top: clamp(40px, 6vw, 80px);
+  padding-top: clamp(28px, 4vw, 56px);
+  border-top: 1px solid var(--rule);
+}
+
+.detail figure { min-width: 0; margin: 0; }
+.detail img { display: block; width: 100%; height: auto; background: #15171b; }
+.detail figcaption { margin-top: 10px; color: var(--muted); font-size: 13px; }
+.detail-copy { display: grid; gap: clamp(28px, 3.4vw, 48px); }
+.detail h2 { margin: 0 0 12px; font-size: clamp(24px, 2.6vw, 36px); line-height: 1.15; letter-spacing: -.04em; text-wrap: balance; }
+.detail p { max-width: 46ch; color: var(--muted); font-size: clamp(16px, 1.3vw, 18px); text-wrap: pretty; }
+
+.page-contact {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 24px;
+  margin-top: clamp(32px, 4vw, 56px);
+  padding-top: 20px;
+  border-top: 1px solid var(--rule);
+}
+
+.page-contact span { color: var(--muted); }
+.page-contact a { display: inline-flex; align-items: center; min-height: 44px; font-size: clamp(18px, 1.6vw, 22px); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .25em; }
+.page-contact a:hover { text-decoration-thickness: 2px; }
+
+@media (max-width: 760px) {
+  .project-facts { grid-template-columns: minmax(0, 1fr); }
+  .detail { grid-template-columns: minmax(0, 1fr); }
+}

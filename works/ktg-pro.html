@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Explore KTG PRO, the next generation of the KTG thermal imaging gimbal, in an interactive 3D exploded view.">
   <meta name="theme-color" content="#080808">
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
   <title>KTG PRO — IM</title>
   <link rel="stylesheet" href="assets/gimbal-views.css">
   <style>
@@ -14,7 +15,7 @@
       --muted: #afb7c4;
       --blue: #161599;
       --rule: rgba(232, 235, 240, .17);
-      --gutter: clamp(18px, 5vw, 76px);
+      --gutter: max(clamp(20px, 5vw, 86px), 50vw - 774px);
       --mono: ui-monospace, Consolas, monospace;
     }
     * { box-sizing: border-box; }
@@ -22,7 +23,7 @@
       margin: 0;
       background: #080808;
       color: var(--silver);
-      font: 15px/1.6 Inter, "Helvetica Neue", Arial, sans-serif;
+      font: 16px/1.6 Inter, "Helvetica Neue", Arial, sans-serif;
     }
     h1, p { margin: 0; }
     a { color: inherit; text-decoration: none; }
@@ -44,10 +45,8 @@
     }
     .header a { display: inline-flex; align-items: center; min-height: 44px; }
     .brand { font-size: 21px; font-weight: 780; letter-spacing: -.06em; }
-    .back { font: 11px/1.4 var(--mono); letter-spacing: .08em; }
+    .back { font: 13px/1.4 var(--mono); letter-spacing: .08em; }
     .project {
-      max-width: 1380px;
-      margin-inline: auto;
       padding: clamp(28px, 5vw, 60px) var(--gutter) 70px;
     }
     .intro { align-items: end; margin-bottom: 22px; }
@@ -63,7 +62,7 @@
       border: 1px solid var(--rule);
       background: transparent;
       color: var(--silver);
-      font: 11px/1.35 var(--mono);
+      font: 13px/1.35 var(--mono);
       cursor: pointer;
     }
     .viewer-toolbar button:hover { border-color: var(--silver); }
@@ -75,7 +74,7 @@
     .viewer {
       position: relative;
       min-height: 340px;
-      height: clamp(340px, 55vw, 550px);
+      height: clamp(340px, 55vw, 680px);
       overflow: hidden;
       background: #abb6c8;
       color: var(--blue);
@@ -93,7 +92,7 @@
       left: clamp(10px, 2vw, 24px);
       padding: 3px 6px;
       background: #abb6c8;
-      font: 11px/1.5 var(--mono);
+      font: 12px/1.5 var(--mono);
       text-transform: uppercase;
       pointer-events: none;
     }
@@ -126,25 +125,41 @@
       flex-wrap: wrap;
       gap: 4px;
       margin: 0;
-      font: 11px/1.5 var(--mono);
+      font: 12px/1.5 var(--mono);
       font-variant-numeric: tabular-nums;
       pointer-events: none;
     }
     .viewer-angles[hidden] { display: none; }
     .viewer-angles div { display: flex; gap: 6px; padding: 3px 6px; background: #abb6c8; }
     .viewer-angles dd { min-width: 4ch; margin: 0; text-align: end; }
-    .caption { margin-top: 11px; color: var(--muted); font-size: 13px; }
-    .project-notes { max-width: 65ch; margin-top: 28px; color: var(--muted); }
+    .caption { margin-top: 12px; color: var(--muted); font-size: 15px; }
     @media (max-width: 620px) {
       .header { min-height: 62px; }
       .viewer { height: 380px; }
     }
+    .intro { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: flex-start; gap: 8px clamp(18px, 2.4vw, 36px); }
+    .next { margin-top: clamp(40px, 6vw, 80px); border-top: 1px solid var(--rule); }
+    .next a { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 6px 28px; padding-top: 28px; text-decoration: none; }
+    .next-name { align-self: end; font-size: clamp(30px, 4vw, 56px); font-weight: 760; line-height: 1; letter-spacing: -.04em; }
+    .next-desc { grid-row: 2; align-self: start; color: var(--muted); font-size: 16px; }
+    .next img { grid-column: 2; grid-row: 1 / 3; display: block; width: clamp(112px, 16vw, 220px); height: auto; background: #f0f2f8; }
+    .next a:hover .next-name { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: .14em; }
+    /* Laptops: keep the title, controls and the whole 3D viewer on one screen. */
+    @media (min-width: 851px) and (max-height: 1000px) {
+      .header { min-height: 64px; }
+      .project { padding-top: 3.4svh; }
+      .intro { margin-bottom: 16px; }
+      h1 { font-size: clamp(56px, 11svh, 108px); }
+      .viewer { height: clamp(340px, 86svh - 155px, 680px); }
+    }
   </style>
+  <link rel="stylesheet" href="../assets/language.css">
 </head>
 <body>
   <header class="header">
     <a class="brand" href="../index.html">IM</a>
     <a class="back" href="../index.html#work">← SELECTED WORK</a>
+    <button type="button" class="lang-switch" id="langSwitch" hidden>中文</button>
   </header>
   <main class="project">
     <header class="intro">
@@ -184,8 +199,45 @@
       </div>
     </div>
     <p id="ktg-pro-instructions" class="caption">Move the pointer or tap to aim. Use the arrow keys to move or Home to center the camera.</p>
-    <p class="project-notes">KTG PRO is the next generation of KTG and uses the same thermal imaging camera. Within the clear enclosure, the matte black anodized gimbal pans ±75° on the Z axis and tilts ±45° on the X axis.</p>
+    <dl class="project-facts">
+      <div>
+        <dt>My role</dt>
+        <dd>Mechanism design, exterior design, engineering drawings and assembly</dd>
+      </div>
+      <div>
+        <dt>Background</dt>
+        <dd>Two-month internship at AVIX Technology Inc.</dd>
+      </div>
+    </dl>
+    <section class="detail">
+      <figure>
+        <img src="assets/ktg-pro-closeup.webp" width="1600" height="1120" loading="lazy" decoding="async" alt="Close-up of the KTG PRO thermal lens behind its clear enclosure.">
+        <figcaption>Rendered close-up</figcaption>
+      </figure>
+      <div class="detail-copy">
+        <div>
+          <h2>Inside the clear enclosure</h2>
+          <p>KTG PRO is the next generation of KTG and uses the same thermal imaging camera. Within the clear enclosure, the matte black anodized gimbal pans ±75° on the Z axis and tilts ±45° on the X axis.</p>
+        </div>
+        <div>
+          <h2>An extra-flat Z-axis housing</h2>
+          <p>The housing for the Z-axis circuit board is exceptionally flat. Light and compact, it fits closely against the glass enclosure and sits at its center. The flat shape reduces weight, keeps the view clear and makes the most of the limited space inside the glass.</p>
+        </div>
+      </div>
+    </section>
+    <nav class="next" aria-label="Next project">
+      <a href="isr.html">
+        <span class="next-name">Next: ISR</span>
+        <span class="next-desc">Multi-role spherical gimbal</span>
+        <img src="assets/isr-view-isometric.webp" width="240" height="180" loading="lazy" alt="">
+      </a>
+    </nav>
+    <footer class="page-contact">
+      <span>Contact</span>
+      <a href="mailto:kuang552688@gmail.com">kuang552688@gmail.com</a>
+    </footer>
   </main>
+  <script src="../assets/language.js"></script>
   <script defer src="assets/ktg1-renderer.js"></script>
   <script defer src="assets/gimbal-studio.js"></script>
   <script defer src="assets/ktg-pro-model-data.js"></script>
