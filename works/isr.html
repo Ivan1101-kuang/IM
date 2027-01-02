@@ -177,10 +177,12 @@
     @media (max-width: 850px) {
       .instrument { grid-template-columns: minmax(0, 1fr); }
     }
-    @media (max-width: 370px) { .lens-picker { flex-wrap: wrap; width: 124px; } }
     @media (max-width: 620px) {
       .header { min-height: 62px; }
+      .viewer { height: 400px; }
       .viewer-status { top: auto; bottom: 13px; }
+      .lens-picker { left: 6px; right: 6px; gap: 3px; }
+      .lens-picker button { flex: 1; width: auto; min-width: 0; letter-spacing: -.02em; white-space: nowrap; }
     }
     .intro { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: flex-start; gap: 8px clamp(18px, 2.4vw, 36px); }
     .next { margin-top: clamp(40px, 6vw, 80px); border-top: 1px solid var(--rule); }
@@ -304,10 +306,10 @@
       </div>
     </section>
     <nav class="next" aria-label="Next project">
-      <a href="rotorconfig.html">
-        <span class="next-name">Next: RotorConfig</span>
-        <span class="next-desc">Interactive drone build website</span>
-        <img src="assets/rotorconfig-build.webp" width="1920" height="1200" loading="lazy" alt="">
+      <a href="e-paper.html">
+        <span class="next-name">Next: E-paper</span>
+        <span class="next-desc">Smart target, door handle and ID badge</span>
+        <img src="assets/epaper-home.webp" width="1500" height="730" loading="lazy" alt="">
       </a>
     </nav>
     <footer class="page-contact">

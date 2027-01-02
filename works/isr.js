@@ -495,7 +495,11 @@
     const rimNormal = new Vector3();
     const modeButtons = controls.querySelectorAll('[data-mode]');
     let [azimuth, elevation] = views.isometric;
+    const picker = viewer.querySelector('.lens-picker');
     let aspect = 1;
+    // Strips covered by the lens buttons and the status line, in pixels.
+    let clearTop = 0;
+    let clearBottom = 0;
     let drag = null;
     let inspectedLens = null;
     let mode = 'aim';
@@ -556,9 +560,11 @@
       }
       camera.position.set(Math.sin(yaw) * horizontal, Math.sin(pitch), Math.cos(yaw) * horizontal).add(target);
       camera.lookAt(target);
-      camera.bottom = -camera.top;
+      const unitsPerPixel = 2 * camera.top / Math.max(1, viewer.clientHeight - clearTop - clearBottom);
       camera.right = camera.top * aspect;
       camera.left = -camera.right;
+      camera.bottom = -camera.top - clearBottom * unitsPerPixel;
+      camera.top += clearTop * unitsPerPixel;
       camera.updateProjectionMatrix();
       renderer.render(scene, camera);
 
@@ -567,7 +573,11 @@
     function fit() {
       const width = Math.max(1, viewer.clientWidth);
       const height = Math.max(1, viewer.clientHeight);
-      aspect = width / height;
+      // Keep the model clear of the lens buttons in every mode.
+      const covered = !picker.hidden;
+      clearTop = covered ? picker.offsetTop + picker.offsetHeight + 6 : 0;
+      clearBottom = covered && status.offsetTop > height / 2 ? height - status.offsetTop : 0;
+      aspect = width / Math.max(1, height - clearTop - clearBottom);
       renderer.setSize(width, height, false);
       render();
     }
@@ -656,9 +666,10 @@
       const x = Math.max(0, Math.min(1, (event.clientX - bounds.left) / bounds.width));
       const y = Math.max(0, Math.min(1, (event.clientY - bounds.top) / bounds.height));
       // Leave an inset at each edge so the full travel remains reachable on small screens.
+      const aimY = Math.max(0, Math.min(1, (event.clientY - bounds.top - clearTop) / (bounds.height - clearTop - clearBottom)));
       const travel = fraction => Math.max(-1, Math.min(1, (2 * fraction - 1) / .84));
       panTarget = nearestTurn(travel(x) * halfTurn, panTarget);
-      tiltTarget = -travel(y) * tiltLimit;
+      tiltTarget = -travel(aimY) * tiltLimit;
       reticle.style.left = `${x * 100}%`;
       reticle.style.top = `${y * 100}%`;
       reticle.hidden = false;
@@ -787,7 +798,9 @@
     setMode('aim');
     report(aimLabel);
     fit();
-    new ResizeObserver(fit).observe(viewer);
+    const resizes = new ResizeObserver(fit);
+    resizes.observe(viewer);
+    resizes.observe(picker);
   }
 
   async function start() {

@@ -1,0 +1,270 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="E-paper projects: games for a laser target, and assembly and testing of a smart door handle and an ID badge.">
+  <meta name="theme-color" content="#080808">
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
+  <title>E-paper — IM</title>
+  <link rel="stylesheet" href="assets/gimbal-views.css">
+  <style>
+    :root {
+      color-scheme: dark;
+      --black: #080808;
+      --silver: #e8ebf0;
+      --muted: #afb7c4;
+      --blue: #161599;
+      --rule: rgba(232,235,240,.17);
+      --gutter: max(clamp(20px, 5vw, 86px), 50vw - 774px);
+      --mono: ui-monospace, Consolas, monospace;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--black);
+      color: var(--silver);
+      font: 16px/1.6 Inter, "Helvetica Neue", Arial, sans-serif;
+    }
+    h1, h2, p, dl, dd { margin: 0; }
+    a { color: inherit; text-underline-offset: .25em; }
+    a:focus-visible { outline: 2px solid var(--silver); outline-offset: 4px; }
+    .header {
+      display: flex;
+      min-height: 78px;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px 18px;
+      flex-wrap: wrap;
+      padding: 10px var(--gutter);
+      border-bottom: 1px solid var(--rule);
+    }
+    .header a { display: inline-flex; align-items: center; min-height: 44px; text-decoration: none; }
+    .brand { font-size: 21px; font-weight: 780; letter-spacing: -.06em; }
+    .back { font: 13px/1.4 var(--mono); letter-spacing: .08em; }
+    .project {
+      padding: clamp(28px, 5vw, 60px) var(--gutter) 70px;
+    }
+    .intro {
+      display: flex;
+      align-items: end;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px 24px;
+      margin-bottom: 22px;
+    }
+    h1 { font-size: clamp(48px, 10vw, 108px); line-height: .9; letter-spacing: -.085em; }
+    .subtitle { color: var(--muted); font-size: clamp(16px, 2vw, 22px); }
+    .intro { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: flex-start; gap: 8px clamp(18px, 2.4vw, 36px); }
+    .next { margin-top: clamp(40px, 6vw, 80px); border-top: 1px solid var(--rule); }
+    .next a { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 6px 28px; padding-top: 28px; text-decoration: none; }
+    .next-name { align-self: end; font-size: clamp(30px, 4vw, 56px); font-weight: 760; line-height: 1; letter-spacing: -.04em; }
+    .next-desc { grid-row: 2; align-self: start; color: var(--muted); font-size: 16px; }
+    .next img { grid-column: 2; grid-row: 1 / 3; display: block; width: clamp(112px, 16vw, 220px); height: auto; background: #f0f2f8; }
+    .next a:hover .next-name { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: .14em; }
+    h1 { padding-bottom: .1em; }
+    h3, figure, dt, dd { margin: 0; }
+    .group { margin-top: clamp(56px, 7vw, 112px); padding-top: clamp(32px, 4.5vw, 64px); border-top: 1px solid var(--rule); }
+    .group--first { margin-top: 0; padding-top: 0; border-top: 0; }
+    .group h2 { margin: 0 0 14px; font-size: clamp(28px, 3.1vw, 46px); line-height: 1.08; letter-spacing: -.045em; text-wrap: balance; }
+    .group h3 { font-size: 19px; line-height: 1.3; letter-spacing: -.015em; }
+    .group p { color: var(--muted); text-wrap: pretty; }
+    .lead-row { display: grid; grid-template-columns: minmax(0, 1.9fr) minmax(0, 1fr); align-items: start; gap: 24px clamp(22px, 3vw, 44px); }
+    .lead-copy p { max-width: 46ch; font-size: clamp(16px, 1.25vw, 18px); }
+    .role { margin: 22px 0 0; padding-top: 14px; border-top: 1px solid var(--rule); }
+    .role dt { color: var(--muted); font-size: 14px; }
+    .role dd { margin-top: 2px; font-size: 17px; line-height: 1.4; }
+    .group p.role-note { margin-top: 10px; font-size: 15px; }
+    .pair-intro, .devices { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px clamp(22px, 3vw, 44px); align-items: start; }
+    .pair-intro .role { margin-top: 16px; }
+    .devices { margin-top: clamp(32px, 3.4vw, 52px); }
+    .devices h3 { margin-bottom: 14px; }
+    /* Slideshow: every photo of a project shares one frame; the list below follows it. */
+    .frame { position: relative; overflow: hidden; aspect-ratio: 16 / 9; background: #15171b; }
+    .frame--photo { aspect-ratio: 4 / 3; }
+    .slide { position: absolute; inset: 0; opacity: 0; transition: opacity 0s .7s; }
+    .slide.is-on { z-index: 1; opacity: 1; transition: opacity .7s ease-out; }
+    .slide img, .slide video, .slide svg { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: cover; }
+    .slide path { fill: none; stroke: var(--blue); stroke-width: 9; stroke-linejoin: round; }
+    .reel-toggle { position: absolute; z-index: 2; right: 10px; bottom: 10px; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; color: var(--silver); background: rgba(8, 8, 8, .72); cursor: pointer; }
+    .reel-toggle[hidden] { display: none; }
+    .reel-toggle:hover { background: var(--blue); }
+    .reel-toggle svg { width: 20px; height: 20px; fill: currentColor; }
+    .reel-toggle .play, .reel-toggle.is-playing .pause { display: inline; }
+    .reel-toggle .pause, .reel-toggle.is-playing .play { display: none; }
+    /* Photo notes: hover with a mouse, or tap on a phone or tablet, to read what is being done. */
+    .note { position: absolute; inset: 0; display: grid; align-content: center; gap: 8px; padding: clamp(22px, 3vw, 48px); color: #fff; background: var(--blue); opacity: 0; transition: opacity .25s ease; }
+    .note strong { font-size: clamp(22px, 2.1vw, 32px); line-height: 1.15; letter-spacing: -.03em; }
+    .group .note p { max-width: 30ch; margin: 0; color: #fff; font-size: clamp(17px, 1.4vw, 21px); line-height: 1.5; }
+    .frame.is-noted .note { opacity: 1; }
+    .note-toggle { position: absolute; z-index: 2; inset: 0; padding: 0; border: 0; background: none; cursor: default; }
+    .note-toggle[hidden] { display: none; }
+    .frame .note-toggle:focus-visible { outline-offset: -4px; }
+    @media (hover: none), (pointer: coarse) {
+      .note-toggle::before { content: "i"; position: absolute; left: 10px; bottom: 10px; display: grid; place-items: center; width: 44px; height: 44px; color: #fff; background: var(--blue); font: 700 20px/1 Georgia, serif; }
+      .is-noted .note-toggle::before { content: "×"; background: rgba(8, 8, 8, .72); font-family: inherit; font-size: 26px; }
+    }
+    @media (prefers-reduced-motion: reduce) { .note, .slide, .slide.is-on { transition: none; } }
+    .reel button:focus-visible { outline: 2px solid var(--silver); outline-offset: 2px; }
+    .strip { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 0 clamp(14px, 1.8vw, 26px); margin: 18px 0 0; padding: 0; list-style: none; }
+    .tab { position: relative; padding: 12px 0 6px; border-top: 1px solid var(--rule); }
+    .tab button { display: block; width: 100%; padding: 0; border: 0; color: var(--muted); background: none; font-family: inherit; font-size: 19px; font-weight: 700; line-height: 1.3; letter-spacing: -.015em; text-align: left; cursor: pointer; transition: color .3s; }
+    .devices .tab button { font-size: 15px; font-weight: 500; letter-spacing: 0; }
+    .tab button::after { content: ""; position: absolute; inset: 0; }
+    .tab button::before { content: ""; position: absolute; top: -1px; left: 0; width: 100%; height: 2px; background: var(--silver); transform: scaleX(0); transform-origin: left; }
+    .tab.is-on button, .tab button:hover { color: var(--silver); }
+    .tab.is-on button::before { animation: reel-progress var(--time, 4500ms) linear forwards paused; }
+    .is-running .tab.is-on button::before { animation-play-state: running; }
+    .tab p { margin-top: 4px; font-size: 15px; line-height: 1.5; }
+    @keyframes reel-progress { to { transform: scaleX(1); } }
+    .tests-title { margin-top: clamp(36px, 4vw, 60px); }
+    .tests { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 clamp(16px, 2vw, 28px); margin: 14px 0 0; }
+    .tests div { padding-top: 14px; border-top: 1px solid var(--rule); }
+    .tests dt { font-weight: 700; }
+    .tests dd { margin-top: 2px; color: var(--muted); font-size: 15px; line-height: 1.5; }
+    @media (max-width: 980px) { .tests { row-gap: 18px; }
+      .strip { grid-auto-flow: row; grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 14px; }
+    }
+    @media (max-width: 760px) {
+      .lead-row, .pair-intro, .devices { grid-template-columns: minmax(0, 1fr); }
+      .devices { row-gap: 44px; }
+      .group--first .strip { grid-template-columns: minmax(0, 1fr); gap: 12px; margin-top: 28px; }
+      .tests { grid-template-columns: minmax(0, 1fr); }
+    }
+    @media (max-width: 620px) { .header { min-height: 62px; } }
+  </style>
+  <link rel="stylesheet" href="../assets/language.css">
+</head>
+<body>
+  <header class="header">
+    <a class="brand" href="../index.html">IM</a>
+    <a class="back" href="../index.html#assembly">← SELECTED WORK</a>
+    <button type="button" class="lang-switch" id="langSwitch" hidden>中文</button>
+  </header>
+  <main class="project">
+    <header class="intro">
+      <h1>E-paper</h1>
+      <p class="subtitle">Smart target, door handle and ID badge</p>
+    </header>
+    <section class="group group--first reel" aria-labelledby="target-title">
+      <div class="lead-row">
+          <div class="frame">
+            <div class="slide is-on"><video src="assets/epaper-target.mp4" poster="assets/epaper-target-video.webp" width="1600" height="900" muted playsinline preload="metadata" aria-label="A hand aims a white laser device at the e-paper target, which changes after each shot."></video></div>
+            <div class="slide"><img src="assets/epaper-target-menu.webp" width="1920" height="1080" loading="lazy" decoding="async" alt="Game menu on the e-paper target, with four games to choose from."><svg viewBox="0 0 1920 1080" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><path d="M958 453 1062 439 1069 638 966 665ZM846 702 960 675 970 884 858 918Z"/></svg></div>
+            <div class="slide"><img src="assets/epaper-target-score.webp" width="1920" height="1080" loading="lazy" decoding="async" alt="E-paper target showing a score of 96 out of 100 beside a monitor with the results."></div>
+            <div class="slide"><img src="assets/epaper-target-visitor.webp" width="1920" height="1080" loading="lazy" decoding="async" alt="Visitor seen from behind, aiming the laser at the target on the booth counter."></div>
+            <button type="button" class="reel-toggle" aria-label="Pause slideshow" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path class="pause" d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/><path class="play" d="M8 5l11 7-11 7z"/></svg></button>
+          </div>
+        <div class="lead-copy">
+          <h2 id="target-title">Smart target</h2>
+          <p>Players aim a laser at an e-paper screen. It is a simulated shooting game: the screen shows the target, then the score.</p>
+          <dl class="role">
+            <dt>My role</dt>
+            <dd>Game ideas and introducing the project at the exhibition</dd>
+          </dl>
+          <p class="role-note">I worked on how the reaction and matching games play, not on the programming.</p>
+        </div>
+      </div>
+        <ol class="strip">
+          <li class="tab is-on" style="--time: 5100ms">
+            <button type="button">Laser shooting</button>
+            <p>The target changes after each shot.</p>
+          </li>
+          <li class="tab" style="--time: 6000ms">
+            <button type="button">Two games I planned</button>
+            <p>Reaction: fire as quickly as possible when a target appears.</p>
+            <p>Matching: look first, then fire only at the matching shape.</p>
+            <p>Both are outlined in blue.</p>
+          </li>
+          <li class="tab">
+            <button type="button">Scoring</button>
+            <p>The target shows the points for the last shot and the total. The monitor shows the full result.</p>
+          </li>
+          <li class="tab">
+            <button type="button">At the exhibition</button>
+            <p>Shown at TAITRONICS &amp; AIoT Taiwan 2026.</p>
+          </li>
+        </ol>
+    </section>
+    <section class="group" aria-labelledby="devices-title">
+      <div class="pair-intro">
+        <h2 id="devices-title">Smart door handle and ID badge</h2>
+        <div class="lead-copy">
+          <p>A smart door handle and an ID badge that both use e-paper screens. Several units of each were built side by side.</p>
+          <dl class="role">
+            <dt>My role</dt>
+            <dd>Assembly and testing</dd>
+          </dl>
+        </div>
+      </div>
+      <div class="devices">
+        <div class="reel" role="group" aria-labelledby="door-title">
+          <h3 id="door-title">Smart door handle</h3>
+          <div class="frame frame--photo">
+            <div class="slide is-on"><img src="assets/epaper-door-assembly.webp" width="1600" height="1200" loading="lazy" decoding="async" alt="Two people assembling door handle housings at a workbench covered with wired base plates and screws."><div class="note"><strong>Assembling the housings</strong><p>Putting the screens and wired base plates into the door handle housings by hand.</p></div></div>
+            <div class="slide"><img src="assets/epaper-door.webp" width="1920" height="1440" loading="lazy" decoding="async" alt="Stacked door handle base plates with circuit boards, batteries and wiring, beside e-paper screens that read VACANT."><div class="note"><strong>Circuit boards and screens</strong><p>Base plates fitted with circuit boards, batteries and wiring, beside the e-paper screens.</p></div></div>
+            <div class="slide"><img src="assets/epaper-door-lasercut.webp" width="1500" height="1125" loading="lazy" decoding="async" alt="E-paper screen reading VACANT, taped in place inside a laser cutter."><div class="note"><strong>Laser cutting</strong><p>Holding an e-paper screen in place with tape inside the laser cutter.</p></div></div>
+            <div class="slide"><img src="assets/epaper-door-cutting-wide.webp" width="1600" height="1200" loading="lazy" decoding="async" alt="A person cutting a dark sheet with a ruler on a cutting mat."><div class="note"><strong>Cutting sheet material</strong><p>Cutting a dark sheet by hand with a ruler on a cutting mat.</p></div></div>
+            <button type="button" class="note-toggle" aria-label="Show description" aria-expanded="false" hidden></button>
+            <button type="button" class="reel-toggle" aria-label="Pause slideshow" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path class="pause" d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/><path class="play" d="M8 5l11 7-11 7z"/></svg></button>
+          </div>
+        <ol class="strip">
+          <li class="tab is-on">
+            <button type="button">Assembling the housings</button>
+          </li>
+          <li class="tab">
+            <button type="button">Circuit boards and screens</button>
+          </li>
+          <li class="tab">
+            <button type="button">Laser cutting</button>
+          </li>
+          <li class="tab">
+            <button type="button">Cutting sheet material</button>
+          </li>
+        </ol>
+        </div>
+        <div class="reel" role="group" aria-labelledby="badge-title">
+          <h3 id="badge-title">ID badge</h3>
+          <div class="frame frame--photo">
+            <div class="slide is-on"><img src="assets/epaper-badge-bench-wide.webp" width="1600" height="1200" loading="lazy" decoding="async" alt="A person working on trays of ID badge screens, with a stack of white housings beside them."><div class="note"><strong>Working on the screens</strong><p>Working through trays of ID badge screens, with the white housings stacked beside them.</p></div></div>
+            <div class="slide"><img src="assets/epaper-badge.webp" width="1600" height="1200" loading="lazy" decoding="async" alt="Close-up of screens fitted in white badge housings."><div class="note"><strong>Screens fitted in their housings</strong><p>Each e-paper screen sits in its own white badge housing.</p></div></div>
+            <div class="slide"><img src="assets/epaper-badge-tray.webp" width="1600" height="1200" loading="lazy" decoding="async" alt="Ten badges with white housings laid out in a clear tray."><div class="note"><strong>Ten badges in one tray</strong><p>Laying out ten badges together in one clear tray.</p></div></div>
+            <button type="button" class="note-toggle" aria-label="Show description" aria-expanded="false" hidden></button>
+            <button type="button" class="reel-toggle" aria-label="Pause slideshow" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path class="pause" d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/><path class="play" d="M8 5l11 7-11 7z"/></svg></button>
+          </div>
+        <ol class="strip">
+          <li class="tab is-on">
+            <button type="button">Working on the screens</button>
+          </li>
+          <li class="tab">
+            <button type="button">Screens fitted in their housings</button>
+          </li>
+          <li class="tab">
+            <button type="button">Ten badges in one tray</button>
+          </li>
+        </ol>
+        </div>
+      </div>
+      <h3 class="tests-title">What I tested</h3>
+      <dl class="tests">
+        <div><dt>Screen</dt><dd>Whether the image changes correctly, including NFC updates on the ID badge</dd></div>
+        <div><dt>Power</dt><dd>Whether the battery supplies power and the e-paper screen receives it</dd></div>
+        <div><dt>Buttons</dt><dd>Whether the buttons switch as they should</dd></div>
+      </dl>
+    </section>
+    <nav class="next" aria-label="Next project">
+      <a href="rotorconfig.html">
+        <span class="next-name">Next: RotorConfig</span>
+        <span class="next-desc">Interactive drone build website</span>
+        <img src="assets/rotorconfig-build.webp" width="1920" height="1200" loading="lazy" alt="">
+      </a>
+    </nav>
+    <footer class="page-contact">
+      <span>Contact</span>
+      <a href="mailto:kuang552688@gmail.com">kuang552688@gmail.com</a>
+    </footer>
+  </main>
+  <script src="../assets/language.js"></script>
+  <script src="assets/reel.js"></script>
+</body>
+</html>

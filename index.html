@@ -107,7 +107,7 @@ html[lang="zh-Hant"] .about-facts li:not(:last-child)::after { content: "、"; }
 
 /* Hero small text: readable sizes, with a tight halo where it crosses the filaments (no boxes). */
 .toplabel { font-size: 12px; }
-.copy { top: min(var(--base)*.29, 100% - var(--fade) - 285px - min(13vw, 200px)); }
+.copy { top: max(32px, min(var(--base)*.29, 100% - var(--fade) - 285px - min(13vw, 200px)) - clamp(24px, 5svh, 52px)); }
 .copy p { max-width: 430px; font-size: 16px; line-height: 1.65; }
 .hint, .metabr, .cta { text-shadow: 0 0 2px #fff, 0 0 2px #fff, 0 0 3px #fff, 0 0 4px #fff, 0 0 6px #fff; }
 /* The hints sit in the clear area under the headline, away from the filaments. */
@@ -156,6 +156,24 @@ html[lang="zh-Hant"] .about-facts li:not(:last-child)::after { content: "、"; }
   #software[data-playing] .trailer { opacity: 1; }
 }
 @media (max-width: 760px) { .work-card--wide { grid-template-columns: minmax(0, 1fr); gap: 20px; } .work-card--wide .work-media { grid-column: auto; } .work-card--wide .work-media img { width: 68%; } }
+/* Phones and tablets have no pointer to hover with, so the trailer plays in the logo's place once it scrolls into view. */
+@media (hover: none), (pointer: coarse), (max-width: 760px) {
+  #software .work-media { position: relative; display: grid; place-items: center; align-self: center; aspect-ratio: 16 / 9; overflow: hidden; }
+  #software .work-media img { margin-block: 0; transition: opacity .3s ease; }
+}
+@media (hover: none) and (prefers-reduced-motion: no-preference), (pointer: coarse) and (prefers-reduced-motion: no-preference), (max-width: 760px) and (prefers-reduced-motion: no-preference) {
+  .trailer { display: block; position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; opacity: 0; transition: opacity .3s ease; }
+  #software[data-playing] .work-media img { opacity: 0; }
+  #software[data-playing] .trailer { opacity: 1; }
+}
+/* Side-by-side card: photo on the left half, notes on the right. */
+.work-card--side { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: center; gap: clamp(16px, 2vw, 28px); }
+.work-card--side .work-media { margin: 0; }
+.work-card--side .work-media img { width: 100%; height: auto; max-height: none; aspect-ratio: 1500 / 730; }
+.work-card--side .work-copy { margin-top: 0; }
+.work-card--side .work-copy .work-kind { min-height: 0; }
+.work-card--side .work-copy .work-detail { order: 0; opacity: 1; }
+@media (max-width: 760px) { .work-card--side { grid-template-columns: minmax(0, 1fr); gap: 20px; } }
 </style><link rel="stylesheet" href="assets/language.css"></head><body><div class="shell" id="top"><header class="head"><a class="brand" href="#top">IM</a><nav class="nav" aria-label="Main navigation"><a href="#research">RESEARCH</a><a href="#work">WORKS &amp; PROTOTYPES</a><a href="#contact">CONTACT</a><a href="#about">ABOUT</a></nav><button type="button" class="lang-switch" id="langSwitch" hidden>中文</button></header><main><section class="hero" id="hero" aria-label="Interactive chrome filament sculpture"><canvas id="field" aria-label="3D chrome filaments. Drag to rotate, or click or tap to send a blue shockwave."></canvas><canvas id="currentGlow" aria-hidden="true"></canvas><div class="copy"><div class="toplabel">INDUSTRIAL DESIGN / INTERACTIVE TECHNOLOGY</div><div class="title-stage" id="titleStage" tabindex="0" role="button" aria-label="MINDFULNESS. ALWAYS. Press Enter or Space to turn the headline into a rotating ring."><h1 id="heroHeadline"><span>MINDFULNESS.</span><span>ALWAYS.</span></h1><div class="title-orbit" id="titleOrbit" aria-hidden="true"><div class="orbit-disc" id="orbitDisc"></div></div></div><p>Be present in everything you do.<br>Form, technology, and human experience — in motion.</p><a href="#work" class="cta">EXPLORE MY WORK ↗</a></div><div class="hint"><span class="hint-mouse">DRAG TO ORBIT · CLICK FOR SHOCKWAVE</span><span class="hint-touch">SWIPE SIDEWAYS TO ORBIT · TAP FOR SHOCKWAVE</span></div><div class="metabr meta">SCROLL TO EXPLORE ↓</div></section>
 <section class="section" id="research" aria-labelledby="research-title">
   <h2 id="research-title">Selected research</h2>
@@ -220,6 +238,21 @@ html[lang="zh-Hant"] .about-facts li:not(:last-child)::after { content: "、"; }
     </a>
   </div>
 </section>
+<section class="section" id="assembly" aria-labelledby="assembly-title">
+  <h2 id="assembly-title">Interactive products</h2>
+  <a class="work-card work-card--side" href="works/e-paper.html" aria-labelledby="epaper-card-title epaper-card-kind epaper-card-link" aria-describedby="epaper-card-detail">
+    <div class="work-media">
+      <img src="works/assets/epaper-home.webp" width="1500" height="730" loading="lazy" decoding="async" alt="A hand aims a white laser device at the e-paper target, which shows that the last shot hit.">
+    </div>
+    <div class="work-copy">
+      <h3 id="epaper-card-title">E-paper</h3>
+      <p class="work-kind" id="epaper-card-kind">Smart target, door handle and ID badge</p>
+      <p class="work-detail" id="epaper-card-detail">Game ideas for a laser target, plus assembly and testing of a door handle and an ID badge.</p>
+      <span id="epaper-card-link" class="text-link">VIEW PROJECT <span aria-hidden="true">↗</span></span>
+    </div>
+  </a>
+</section>
+
 <section class="section" id="software" aria-labelledby="software-title">
   <h2 id="software-title">Software design</h2>
   <a class="work-card work-card--wide" href="works/rotorconfig.html" aria-labelledby="rotor-card-title rotor-card-kind rotor-card-link" aria-describedby="rotor-card-detail">
@@ -276,17 +309,19 @@ html[lang="zh-Hant"] .about-facts li:not(:last-child)::after { content: "、"; }
 </div></main></div>
 <script src="assets/language.js"></script>
 <script>
-// RotorConfig trailer: plays while the pointer or keyboard focus is in the section.
+// RotorConfig trailer: plays while the pointer or keyboard focus is in the section. On phones and tablets it plays while it is on screen.
 (() => {
   const section = document.getElementById('software'), video = section.querySelector('.trailer'), link = section.querySelector('a');
   const allowed = matchMedia('(hover: hover) and (pointer: fine) and (min-width: 761px) and (prefers-reduced-motion: no-preference)');
-  let wanted = false, resting = 0;
+  const calm = matchMedia('(prefers-reduced-motion: reduce)');
+  const auto = { get matches() { return !allowed.matches && !calm.matches; } };
+  let wanted = false, resting = 0, seen = false;
   const start = () => {
-    if (!allowed.matches || wanted) return;
+    if (!(allowed.matches || auto.matches) || wanted) return;
     wanted = true;
     clearTimeout(resting);
-    video.currentTime = 0;
-    video.play().catch(() => { wanted = false; });
+    if (allowed.matches) video.currentTime = 0;
+    video.play().then(() => { if (wanted) section.setAttribute('data-playing', ''); }).catch(() => { wanted = false; });
   };
   const stop = () => {
     wanted = false;
@@ -296,13 +331,19 @@ html[lang="zh-Hant"] .about-facts li:not(:last-child)::after { content: "、"; }
   };
   video.addEventListener('playing', () => { if (wanted) section.setAttribute('data-playing', ''); });
   section.addEventListener('pointerenter', event => { if (event.pointerType !== 'touch') start(); });
-  section.addEventListener('pointerleave', () => { if (!link.matches(':focus-visible')) stop(); });
+  section.addEventListener('pointerleave', () => { if (!auto.matches && !link.matches(':focus-visible')) stop(); });
   link.addEventListener('focus', () => { if (link.matches(':focus-visible')) start(); });
-  link.addEventListener('blur', () => { if (!section.matches(':hover')) stop(); });
-  allowed.addEventListener('change', () => { if (!allowed.matches) stop(); });
+  link.addEventListener('blur', () => { if (!auto.matches && !section.matches(':hover')) stop(); });
+  const recheck = () => { stop(); if (auto.matches && seen) start(); };
+  allowed.addEventListener('change', recheck);
+  calm.addEventListener('change', recheck);
+  new IntersectionObserver(([entry]) => {
+    seen = entry.intersectionRatio >= .6;
+    if (auto.matches) seen ? start() : stop();
+  }, { threshold: [0, .6] }).observe(section.querySelector('.work-media'));
   // Load the file only when the section is about to come into view.
   new IntersectionObserver((entries, observer) => {
-    if (!allowed.matches || !entries.some(entry => entry.isIntersecting)) return;
+    if (!(allowed.matches || auto.matches) || !entries.some(entry => entry.isIntersecting)) return;
     observer.disconnect();
     if (video.preload !== 'auto') { video.preload = 'auto'; if (video.paused) video.load(); }
   }, { rootMargin: '300px' }).observe(section);
