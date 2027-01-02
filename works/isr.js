@@ -10,7 +10,7 @@
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
   // Touch screens have no pointer to follow and no arrow keys, so they get their own wording.
   const touch = matchMedia('(hover: none) and (pointer: coarse)').matches;
-  const aimLabel = touch ? 'TAP TO AIM' : 'POINTER TRACKING';
+  const aimLabel = touch ? 'Tap to aim' : 'Pointer tracking';
   const halfTurn = 180;
   const tiltLimit = 60;
   const views = { isometric: [-45, Math.atan(1 / Math.sqrt(2)) / radians], top: [0, 90], front: [0, 0], right: [90, 0] };
@@ -39,20 +39,20 @@
   ];
   const lenses = {
     tele: {
-      title: 'CEO Tele', caption: 'TELEPHOTO ILLUSTRATION', crop: .30, aperture: [.0138, .0111, .071], radius: .0087,
+      title: 'CEO Tele', caption: 'Telephoto illustration', crop: .30, aperture: [.0138, .0111, .071], radius: .0087,
       description: 'The tightest crop brings the kingfisher’s eye and feather detail closer.',
     },
     thermal: {
-      title: 'CEO Thermal 40D', caption: 'THERMAL ILLUSTRATION', crop: 1, aperture: [.0135, -.0165, .0797], radius: .0094,
+      title: 'CEO Thermal 40D', caption: 'Thermal illustration', crop: 1, aperture: [.0135, -.0165, .0797], radius: .0094,
       description: 'A false-color treatment of the photograph illustrates how the bird could stand out from cooler surroundings.',
     },
     ct35: {
-      title: 'CT11 · 35 mm', caption: '35 MM · NARROWER VIEW', crop: 13.4 / 35,
+      title: 'CT11 · 35 mm', caption: '35 mm · Narrower view', crop: 13.4 / 35,
       aperture: [.0135, -.0527, .075], radius: .0165, rimNormal: [-.20, -.52, .83],
       description: 'The longer focal length shows a narrower part of the same scene.',
     },
     ct13: {
-      title: 'CT11 · 13.4 mm', caption: '13.4 MM · WIDER VIEW', crop: 1,
+      title: 'CT11 · 13.4 mm', caption: '13.4 mm · Wider view', crop: 1,
       aperture: [.0483, -.0494, .0755], radius: .0111, rimNormal: [.08, -.16, .984],
       description: 'The shorter focal length shows more of the surroundings.',
     },
@@ -615,7 +615,7 @@
     }
 
     function modeLabel() {
-      return mode === 'aim' ? aimLabel : mode === 'explode' ? 'EXPLODED VIEW' : 'MODEL ORBIT';
+      return mode === 'aim' ? aimLabel : mode === 'explode' ? 'Exploded view' : 'Model orbit';
     }
 
     function chooseView(view) {
@@ -727,7 +727,7 @@
       inspectedLens = key;
       azimuth = key === 'ct13' ? 12 : -12;
       elevation = 7;
-      report(`${lenses[key].title.toUpperCase()} · LENS INSPECTION`);
+      report(`${lenses[key].title} · Lens inspection`);
       render();
     };
     for (const button of modeButtons) button.addEventListener('click', () => {
@@ -809,7 +809,7 @@
       OrthographicCamera, Scene, Vector3, WebGLRenderer,
     } = globalThis.KTG1Render;
     const source = globalThis.ISRModelData;
-    status.textContent = 'LOADING 3D MODEL…';
+    status.textContent = 'Loading 3D model…';
     const renderer = new WebGLRenderer({ antialias: true, alpha: false });
     renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 1.6));
     renderer.transmissionResolutionScale = .75;
@@ -859,6 +859,6 @@
     console.warn('ISR interactive preview unavailable:', error);
     controls.hidden = true;
     instructions.hidden = true;
-    status.textContent = '3D PREVIEW UNAVAILABLE · STILL VIEW SHOWN';
+    status.textContent = '3D preview unavailable · Still view shown';
   });
 })();

@@ -17,14 +17,13 @@
       --blue: #161599;
       --rule: rgba(232,235,240,.17);
       --gutter: max(clamp(20px, 5vw, 86px), 50vw - 774px);
-      --mono: ui-monospace, Consolas, monospace;
     }
     * { box-sizing: border-box; }
     body {
       margin: 0;
       background: var(--black);
       color: var(--silver);
-      font: 16px/1.6 Inter, "Helvetica Neue", Arial, sans-serif;
+      font: 16px/1.6 var(--sans);
     }
     h1, h2, p, dl, dd { margin: 0; }
     a { color: inherit; text-underline-offset: .25em; }
@@ -41,7 +40,7 @@
     }
     .header a { display: inline-flex; align-items: center; min-height: 44px; text-decoration: none; }
     .brand { font-size: 21px; font-weight: 780; letter-spacing: -.06em; }
-    .back { font: 13px/1.4 var(--mono); letter-spacing: .08em; }
+    .back { font: 15px/1.4 var(--sans); }
     .project {
       padding: clamp(28px, 5vw, 60px) var(--gutter) 70px;
     }
@@ -53,7 +52,7 @@
       gap: 8px 24px;
       margin-bottom: 22px;
     }
-    h1 { font-size: clamp(48px, 10vw, 108px); line-height: .9; letter-spacing: -.085em; }
+    h1 { font-size: clamp(48px, 10vw, 108px); line-height: .9; letter-spacing: -.045em; }
     .subtitle { color: var(--muted); font-size: clamp(16px, 2vw, 22px); }
     .intro { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: flex-start; gap: 8px clamp(18px, 2.4vw, 36px); }
     .next { margin-top: clamp(40px, 6vw, 80px); border-top: 1px solid var(--rule); }
@@ -73,7 +72,7 @@
     .lead-copy p { max-width: 46ch; font-size: clamp(16px, 1.25vw, 18px); }
     .role { margin: 22px 0 0; padding-top: 14px; border-top: 1px solid var(--rule); }
     .role dt { color: var(--muted); font-size: 14px; }
-    .role dd { margin-top: 2px; font-size: 17px; line-height: 1.4; }
+    .role dd { text-wrap: balance; margin-top: 2px; font-size: 17px; line-height: 1.4; }
     .group p.role-note { margin-top: 10px; font-size: 15px; }
     .pair-intro, .devices { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px clamp(22px, 3vw, 44px); align-items: start; }
     .pair-intro .role { margin-top: 16px; }
@@ -132,13 +131,14 @@
       .tests { grid-template-columns: minmax(0, 1fr); }
     }
     @media (max-width: 620px) { .header { min-height: 62px; } }
+    @media (max-width: 358px) { .next-name { font-size: 24px; } }
   </style>
-  <link rel="stylesheet" href="../assets/language.css">
+  <link rel="preload" href="../assets/fonts/geist.woff" as="font" type="font/woff" crossorigin><link rel="stylesheet" href="../assets/language.css"><link rel="stylesheet" href="../assets/motion.css">
 </head>
 <body>
   <header class="header">
     <a class="brand" href="../index.html">IM</a>
-    <a class="back" href="../index.html#assembly">← SELECTED WORK</a>
+    <a class="back" href="../index.html#assembly">← Selected work</a>
     <button type="button" class="lang-switch" id="langSwitch" hidden>中文</button>
   </header>
   <main class="project">
@@ -264,7 +264,7 @@
       <a href="mailto:kuang552688@gmail.com">kuang552688@gmail.com</a>
     </footer>
   </main>
-  <script src="../assets/language.js"></script>
+  <script src="../assets/language.js"></script><script defer src="../assets/motion.js"></script>
   <script src="assets/reel.js"></script>
 </body>
 </html>

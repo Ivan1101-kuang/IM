@@ -325,13 +325,13 @@
 
     function updateInstructions() {
       if (exploded) {
-        status.textContent = 'EXPLODED VIEW';
+        status.textContent = 'Exploded view';
         instructions.textContent = touch ? 'Drag to orbit the separated parts. Select Exploded View again to reassemble.' : 'Drag or use the arrow keys to rotate the exploded assembly. Select Exploded View again to reassemble.';
       } else if (mode === 'orbit') {
-        status.textContent = 'MODEL ORBIT';
+        status.textContent = 'Model orbit';
         instructions.textContent = touch ? 'Drag to rotate the model.' : 'Drag to rotate the model view. Use the arrow keys to orbit or Home for the front view.';
       } else {
-        status.textContent = touch ? 'TAP TO AIM' : 'POINTER TRACKING';
+        status.textContent = touch ? 'Tap to aim' : 'Pointer tracking';
         instructions.textContent = aimInstructions;
       }
     }

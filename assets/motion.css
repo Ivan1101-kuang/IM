@@ -1,0 +1,6 @@
+/* Scroll entrance and press feedback, shared by every page. motion.js adds both classes, so nothing stays hidden without it. */
+.is-waiting { opacity: 0; }
+:is(.cta, .open-site, .lang-switch, .viewer-toolbar button, .view-thumbnails button, .lens-picker button, .lens-compare, .reel-toggle) { touch-action: manipulation; -webkit-tap-highlight-color: transparent; transition: scale .28s cubic-bezier(.2, .8, .2, 1), background-color .18s ease, border-color .18s ease, color .18s ease; }
+.is-pressed { scale: .95; transition-duration: .07s, .18s, .18s, .18s; }
+@media (prefers-reduced-motion: reduce) { .is-pressed { scale: none; } }
+@media print { .is-waiting { opacity: 1; } }

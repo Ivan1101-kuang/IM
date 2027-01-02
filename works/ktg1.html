@@ -17,14 +17,13 @@
       --blue: #161599;
       --rule: rgba(232,235,240,.17);
       --gutter: max(clamp(20px, 5vw, 86px), 50vw - 774px);
-      --mono: ui-monospace, Consolas, monospace;
     }
     * { box-sizing: border-box; }
     body {
       margin: 0;
       background: var(--black);
       color: var(--silver);
-      font: 16px/1.6 Inter, "Helvetica Neue", Arial, sans-serif;
+      font: 16px/1.6 var(--sans);
     }
     h1, h2, p, dl, dd { margin: 0; }
     a { color: inherit; text-underline-offset: .25em; }
@@ -41,7 +40,7 @@
     }
     .header a { display: inline-flex; align-items: center; min-height: 44px; text-decoration: none; }
     .brand { font-size: 21px; font-weight: 780; letter-spacing: -.06em; }
-    .back { font: 13px/1.4 var(--mono); letter-spacing: .08em; }
+    .back { font: 15px/1.4 var(--sans); }
     .project {
       padding: clamp(28px, 5vw, 60px) var(--gutter) 70px;
     }
@@ -53,7 +52,7 @@
       gap: 8px 24px;
       margin-bottom: 22px;
     }
-    h1 { font-size: clamp(48px, 10vw, 108px); line-height: .9; letter-spacing: -.085em; }
+    h1 { font-size: clamp(48px, 10vw, 108px); line-height: .9; letter-spacing: -.045em; }
     .subtitle { color: var(--muted); font-size: clamp(16px, 2vw, 22px); }
     .viewer-toolbar {
       display: flex;
@@ -71,7 +70,7 @@
       border: 1px solid var(--rule);
       background: transparent;
       color: var(--silver);
-      font: 13px/1.35 var(--mono);
+      font: 14px/1.35 var(--sans);
       cursor: pointer;
     }
     .viewer-toolbar button:hover { border-color: var(--silver); }
@@ -135,7 +134,7 @@
       max-width: calc(100% - 20px);
       padding: 3px 6px;
       background: #f0f2f8;
-      font: 12px/1.5 var(--mono);
+      font: 14px/1.5 var(--sans);
     }
     .angles {
       bottom: 13px;
@@ -143,7 +142,7 @@
       justify-content: space-between;
       gap: 5px 12px;
       flex-wrap: wrap;
-      font: 12px/1.5 var(--mono);
+      font: 14px/1.5 var(--sans);
       font-variant-numeric: tabular-nums;
     }
     .angles div { display: flex; gap: 8px; padding: 3px 6px; background: #f0f2f8; }
@@ -169,12 +168,12 @@
       .viewer { height: clamp(340px, 86svh - 155px, 680px); }
     }
   </style>
-  <link rel="stylesheet" href="../assets/language.css">
+  <link rel="preload" href="../assets/fonts/geist.woff" as="font" type="font/woff" crossorigin><link rel="stylesheet" href="../assets/language.css"><link rel="stylesheet" href="../assets/motion.css">
 </head>
 <body>
   <header class="header">
     <a class="brand" href="../index.html">IM</a>
-    <a class="back" href="../index.html#work">← SELECTED WORK</a>
+    <a class="back" href="../index.html#work">← Selected work</a>
     <button type="button" class="lang-switch" id="langSwitch" hidden>中文</button>
   </header>
   <main class="project">
@@ -184,9 +183,9 @@
     </header>
     <div id="ktg1-controls" class="viewer-toolbar" hidden>
       <div role="group" aria-label="Interaction mode">
-        <button type="button" data-mode="aim" aria-controls="ktg1-viewer" aria-pressed="true">AIM CAMERA</button>
-        <button type="button" data-mode="orbit" aria-controls="ktg1-viewer" aria-pressed="false">ORBIT MODEL</button>
-        <button type="button" id="ktg1-explode" aria-controls="ktg1-viewer" aria-pressed="false">EXPLODED VIEW</button>
+        <button type="button" data-mode="aim" aria-controls="ktg1-viewer" aria-pressed="true">Aim camera</button>
+        <button type="button" data-mode="orbit" aria-controls="ktg1-viewer" aria-pressed="false">Orbit model</button>
+        <button type="button" id="ktg1-explode" aria-controls="ktg1-viewer" aria-pressed="false">Exploded view</button>
       </div>
     </div>
     <div class="viewer-layout">
@@ -195,8 +194,8 @@
         <p id="ktg1-status" class="viewer-status" role="status">Loading 3D model…</p>
         <span id="ktg1-reticle" class="reticle" aria-hidden="true" hidden></span>
         <dl class="angles" aria-label="Gimbal angle" aria-live="off">
-          <div><dt>Z · PAN</dt><dd id="ktg1-pan">0°</dd></div>
-          <div><dt>X · TILT</dt><dd id="ktg1-tilt">0°</dd></div>
+          <div><dt>Z · Pan</dt><dd id="ktg1-pan">0°</dd></div>
+          <div><dt>X · Tilt</dt><dd id="ktg1-tilt">0°</dd></div>
         </dl>
       </div>
       <div class="view-thumbnails" role="group" aria-label="Preset model views" hidden>
@@ -280,7 +279,7 @@
       <a href="mailto:kuang552688@gmail.com">kuang552688@gmail.com</a>
     </footer>
   </main>
-  <script src="../assets/language.js"></script>
+  <script src="../assets/language.js"></script><script defer src="../assets/motion.js"></script>
   <script defer src="assets/ktg1-renderer.js"></script>
   <script defer src="assets/gimbal-studio.js"></script>
   <script defer src="assets/ktg1-model-data.js"></script>

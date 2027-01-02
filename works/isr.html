@@ -16,14 +16,13 @@
       --blue: #161599;
       --rule: rgba(232, 235, 240, .17);
       --gutter: max(clamp(20px, 5vw, 86px), 50vw - 774px);
-      --mono: ui-monospace, Consolas, monospace;
     }
     * { box-sizing: border-box; }
     body {
       margin: 0;
       background: #080808;
       color: var(--silver);
-      font: 16px/1.6 Inter, "Helvetica Neue", Arial, sans-serif;
+      font: 16px/1.6 var(--sans);
     }
     h1, p { margin: 0; }
     a { color: inherit; text-decoration: none; }
@@ -42,12 +41,12 @@
     }
     .header a { display: inline-flex; align-items: center; min-height: 44px; }
     .brand { font-size: 21px; font-weight: 780; letter-spacing: -.06em; }
-    .back { font: 13px/1.4 var(--mono); letter-spacing: .08em; }
+    .back { font: 15px/1.4 var(--sans); }
     .project {
       padding: clamp(28px, 5vw, 60px) var(--gutter) 70px;
     }
     .intro { align-items: end; margin-bottom: 22px; }
-    h1 { font-size: clamp(48px, 10vw, 108px); line-height: .9; letter-spacing: -.085em; }
+    h1 { font-size: clamp(48px, 10vw, 108px); line-height: .9; letter-spacing: -.045em; }
     .subtitle { color: var(--muted); font-size: clamp(16px, 2vw, 22px); }
     .viewer-toolbar, .viewer-toolbar [role="group"] { display: flex; flex-wrap: wrap; gap: 4px; }
     .viewer-toolbar { justify-content: space-between; gap: 8px 12px; margin-bottom: 10px; }
@@ -58,7 +57,7 @@
       border: 1px solid var(--rule);
       background: transparent;
       color: var(--silver);
-      font: 13px/1.35 var(--mono);
+      font: 14px/1.35 var(--sans);
       cursor: pointer;
     }
     .viewer-toolbar button:hover { border-color: var(--silver); }
@@ -88,8 +87,7 @@
       left: clamp(10px, 2vw, 24px);
       padding: 3px 6px;
       background: #f0f2f8;
-      font: 12px/1.5 var(--mono);
-      text-transform: uppercase;
+      font: 14px/1.5 var(--sans);
       pointer-events: none;
     }
     .caption { margin-top: 12px; color: var(--muted); font-size: 15px; }
@@ -127,10 +125,10 @@
       place-items: center;
       align-content: center;
       gap: 2px;
-      width: 60px;
-      height: 52px;
+      width: 68px;
+      height: 56px;
       padding: 0;
-      font: 600 12px/1.2 Inter, "Helvetica Neue", Arial, sans-serif;
+      font: 600 14px/1.2 var(--sans);
       border: 1px solid rgba(22, 21, 153, .24);
       border-radius: 4px;
       background: rgba(240, 242, 248, .96);
@@ -151,7 +149,7 @@
       background: transparent;
       color: var(--silver);
       text-align: left;
-      font: 12px/1.4 var(--mono);
+      font: 14px/1.4 var(--sans);
       cursor: pointer;
     }
     .lens-compare[aria-pressed="true"] {
@@ -166,9 +164,9 @@
     .lens-frames.compare { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .lens-frames figure { min-width: 0; margin: 0; }
     .lens-frames canvas { display: block; width: 100%; height: auto; background: #f0f2f8; }
-    .lens-frames figcaption { padding-top: 5px; color: var(--silver); font: 12px/1.4 var(--mono); }
+    .lens-frames figcaption { padding-top: 5px; color: var(--silver); font: 14px/1.4 var(--sans); }
     .lens-compare { width: 100%; margin-top: 12px; text-align: center; }
-    .thermal-key { margin-top: 12px; font: 12px/1.4 var(--mono); color: var(--muted); }
+    .thermal-key { margin-top: 12px; font: 14px/1.4 var(--sans); color: var(--muted); }
     .thermal-key:not([hidden]) { display: flex; align-items: center; justify-content: space-between; gap: 9px; }
     .thermal-key span { flex: 1; height: 6px; background: linear-gradient(90deg, #241451, #673394, #bc4278, #f68552, #fff4ab); }
     .lens-note { margin-top: 10px; }
@@ -187,6 +185,7 @@
     .intro { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: flex-start; gap: 8px clamp(18px, 2.4vw, 36px); }
     .next { margin-top: clamp(40px, 6vw, 80px); border-top: 1px solid var(--rule); }
     .next a { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 6px 28px; padding-top: 28px; text-decoration: none; }
+    @media (max-width: 389px) { .lens-picker button { font-size: 12px; } }
     .next-name { align-self: end; font-size: clamp(30px, 4vw, 56px); font-weight: 760; line-height: 1; letter-spacing: -.04em; }
     .next-desc { grid-row: 2; align-self: start; color: var(--muted); font-size: 16px; }
     .next img { grid-column: 2; grid-row: 1 / 3; display: block; width: clamp(112px, 16vw, 220px); height: auto; background: #f0f2f8; }
@@ -200,12 +199,12 @@
       .viewer { height: clamp(340px, 86svh - 155px, 680px); }
     }
   </style>
-  <link rel="stylesheet" href="../assets/language.css">
+  <link rel="preload" href="../assets/fonts/geist.woff" as="font" type="font/woff" crossorigin><link rel="stylesheet" href="../assets/language.css"><link rel="stylesheet" href="../assets/motion.css">
 </head>
 <body>
   <header class="header">
     <a class="brand" href="../index.html">IM</a>
-    <a class="back" href="../index.html#work">← SELECTED WORK</a>
+    <a class="back" href="../index.html#work">← Selected work</a>
     <button type="button" class="lang-switch" id="langSwitch" hidden>中文</button>
   </header>
   <main class="project">
@@ -217,9 +216,9 @@
       <div>
         <div id="isr-controls" class="viewer-toolbar" hidden>
           <div role="group" aria-label="Interaction mode">
-            <button type="button" data-mode="aim" aria-pressed="true" aria-controls="isr-viewer">AIM CAMERA</button>
-            <button type="button" data-mode="orbit" aria-pressed="false" aria-controls="isr-viewer">ORBIT MODEL</button>
-            <button type="button" data-mode="explode" aria-pressed="false" aria-controls="isr-viewer">EXPLODED VIEW</button>
+            <button type="button" data-mode="aim" aria-pressed="true" aria-controls="isr-viewer">Aim camera</button>
+            <button type="button" data-mode="orbit" aria-pressed="false" aria-controls="isr-viewer">Orbit model</button>
+            <button type="button" data-mode="explode" aria-pressed="false" aria-controls="isr-viewer">Exploded view</button>
           </div>
         </div>
         <div class="viewer-layout">
@@ -274,8 +273,8 @@
           <figure><canvas width="640" height="360" role="img"></canvas><figcaption></figcaption></figure>
           <figure hidden><canvas width="640" height="360" role="img"></canvas><figcaption></figcaption></figure>
         </div>
-        <button type="button" class="lens-compare" id="isr-lens-compare" aria-controls="isr-lens-frames">COMPARE 13.4 MM AND 35 MM</button>
-        <div class="thermal-key" id="isr-thermal-key" hidden>COOL <span aria-hidden="true"></span> WARM</div>
+        <button type="button" class="lens-compare" id="isr-lens-compare" aria-controls="isr-lens-frames">Compare 13.4 mm and 35 mm</button>
+        <div class="thermal-key" id="isr-thermal-key" hidden>Cool <span aria-hidden="true"></span> Warm</div>
         <p class="lens-note" id="isr-lens-note"></p>
         <p class="lens-credit">Kingfisher photo by <a href="https://commons.wikimedia.org/wiki/File:Common_kingfisher_on_a_branch_01.jpg">Alexis Lours</a> · <a href="https://creativecommons.org/licenses/by/2.0/">CC BY 2.0</a> · Cropped and recolored for demonstration</p>
       </section>
@@ -317,7 +316,7 @@
       <a href="mailto:kuang552688@gmail.com">kuang552688@gmail.com</a>
     </footer>
   </main>
-  <script src="../assets/language.js"></script>
+  <script src="../assets/language.js"></script><script defer src="../assets/motion.js"></script>
   <script defer src="assets/ktg1-renderer.js"></script>
   <script defer src="assets/gimbal-studio.js"></script>
   <script defer src="assets/isr-model-data.js"></script>

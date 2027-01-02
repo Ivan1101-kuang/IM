@@ -16,14 +16,13 @@
       --blue: #161599;
       --rule: rgba(232, 235, 240, .17);
       --gutter: max(clamp(20px, 5vw, 86px), 50vw - 774px);
-      --mono: ui-monospace, Consolas, monospace;
     }
     * { box-sizing: border-box; }
     body {
       margin: 0;
       background: var(--background);
       color: var(--silver);
-      font: 15px/1.6 Inter, "Helvetica Neue", Arial, sans-serif;
+      font: 15px/1.6 var(--sans);
       -webkit-font-smoothing: antialiased;
     }
     a { color: inherit; text-decoration: none; }
@@ -42,7 +41,7 @@
     }
     .header a { display: inline-flex; align-items: center; min-height: 44px; }
     .brand { font-size: 21px; font-weight: 790; letter-spacing: -.06em; }
-    .back, .label { font: 12px/1.4 var(--mono); letter-spacing: .10em; }
+    .back, .label { font: 15px/1.4 var(--sans); }
     .label { color: var(--silver); }
     .case-study {
       padding: clamp(36px, 7vw, 96px) var(--gutter) 80px;
@@ -161,17 +160,17 @@
       }
     }
   </style>
-  <link rel="stylesheet" href="../assets/language.css">
+  <link rel="preload" href="../assets/fonts/geist.woff" as="font" type="font/woff" crossorigin><link rel="stylesheet" href="../assets/language.css"><link rel="stylesheet" href="../assets/motion.css">
 </head>
 <body>
   <header class="header">
     <a class="brand" href="../index.html">IM</a>
-    <a class="back" href="../index.html#research">← SELECTED RESEARCH</a>
+    <a class="back" href="../index.html#research">← Selected research</a>
     <button type="button" class="lang-switch" id="langSwitch" hidden>中文</button>
   </header>
   <main class="case-study">
     <header class="intro">
-      <p class="label">IEEE GCCE 2026 · CONFERENCE PAPER</p>
+      <p class="label">IEEE GCCE 2026 · Conference paper</p>
       <h1>Mindfulness Pad</h1>
       <p class="lede">Can a vibration at the moment of pickup make a student notice why they reached for their phone?</p>
       <p class="authors">Chih-Hsien Kuang · Kao-Hua Liu</p>
@@ -331,6 +330,6 @@
       <p>Chih-Hsien Kuang and Kao-Hua Liu. <cite>Mindfulness Pad: Designing Pressure Sensing and Haptic Cues for Classroom Problematic Smartphone Use Intervention</cite>. IEEE GCCE 2026, pp. 696–700.</p>
     </section>
   </main>
-  <script src="../assets/language.js"></script>
+  <script src="../assets/language.js"></script><script defer src="../assets/motion.js"></script>
 </body>
 </html>

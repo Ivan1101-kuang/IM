@@ -1,17 +1,17 @@
+/* Geist, shared by every page. Copyright 2024 The Geist Project Authors, SIL Open Font License 1.1 (https://openfontlicense.org). Chinese uses the system font. */
+@font-face { font-family: Geist; src: url("fonts/geist.woff") format("woff"); font-weight: 100 900; font-display: swap; }
+:root { --sans: Geist, "Helvetica Neue", Arial, "Microsoft JhengHei", "PingFang TC", "Noto Sans TC", sans-serif; }
+
 /* Language switch (English / Traditional Chinese), shared by every page. */
-.lang-switch { min-width: 74px; min-height: 44px; padding: 0 12px; border: 1px solid rgba(232, 235, 240, .38); background: transparent; color: #e8ebf0; font: 13px/1 Inter, "Helvetica Neue", Arial, "Microsoft JhengHei", "PingFang TC", sans-serif; white-space: nowrap; cursor: pointer; }
+.lang-switch { min-width: 74px; min-height: 44px; padding: 0 12px; border: 1px solid rgba(232, 235, 240, .38); background: transparent; color: #e8ebf0; font: 14px/1 var(--sans); white-space: nowrap; cursor: pointer; }
 .lang-switch[hidden] { display: none; }
 .lang-switch:hover { border-color: #e8ebf0; background: #e8ebf0; color: #080808; }
 .lang-switch:focus-visible { outline: 2px solid #e8ebf0; outline-offset: 3px; }
 .header .back { margin-inline-start: auto; }
 
-html[lang="zh-Hant"] { --mono: Inter, "Helvetica Neue", Arial, "Microsoft JhengHei", "PingFang TC", "Noto Sans TC", sans-serif; }
-html[lang="zh-Hant"] :is(body, .nav a, .toplabel, .cta, .meta, .hint, .text-link) { font-family: Inter, "Helvetica Neue", Arial, "Microsoft JhengHei", "PingFang TC", "Noto Sans TC", sans-serif; }
-html[lang="zh-Hant"] :is(.nav a, .toplabel, .cta, .meta, .hint, .text-link, .back, .label) { font-size: 13px; letter-spacing: .04em; }
 html[lang="zh-Hant"] :is(h2, h3, .about-lead) { letter-spacing: 0; }
 html[lang="zh-Hant"] .closing .about-lead { line-height: 1.5; }
 html[lang="zh-Hant"] :is(.section p, .topic p, .detail p) { line-height: 1.75; }
 /* Product names keep their tight English spacing. */
-html[lang="zh-Hant"] :is(.work-copy, .research-copy) h3 { letter-spacing: -.04em; }
+html[lang="zh-Hant"] :is(.work-copy, .research-copy) h3 { letter-spacing: -.03em; }
 html[lang="zh-Hant"] .lede { max-width: none; text-wrap: balance; word-break: auto-phrase; }
-html[lang="zh-Hant"] .text-link { font-size: 15px; }
